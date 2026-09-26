@@ -56,8 +56,12 @@ def discover_references(data_dir: Path) -> list[Path]:
     for path in sorted(root.rglob("*")):
         if path.is_file() and path.suffix.lower() in REAL_SUFFIXES:
             # The evaluator raises on duplicate stems, so keep the first one.
-            by_stem.setdefault(path.stem, path)
+            by_stem.setdefault(reference_stem(path), path)
     return list(by_stem.values())
+
+
+def reference_stem(path: Path) -> str:
+    return path.stem[: -len("_real")] if path.stem.endswith("_real") else path.stem
 
 
 def build(args: argparse.Namespace) -> Path:
@@ -93,8 +97,10 @@ def build(args: argparse.Namespace) -> Path:
         if index % 50 == 0 or index == len(scenes):
             print(f"  {index}/{len(scenes)} translated")
 
+    # The dataset names real photos <stem>_real.jpg, but the evaluator pairs
+    # reference/ with generated/ by exact stem, so strip the suffix.
     for path in references:
-        shutil.copy(path, submission / "reference" / path.name)
+        shutil.copy(path, submission / "reference" / f"{reference_stem(path)}{path.suffix}")
 
     (submission / "generated" / "generation_times.json").write_text(json.dumps({
         "total_seconds": total_seconds,
@@ -108,7 +114,7 @@ def build(args: argparse.Namespace) -> Path:
 
     # The evaluator only scores failures for stems that have a generated image,
     # a label, and a real reference image with the same stem.
-    scored = {stem for stem, _, _ in scenes} & {path.stem for path in references}
+    scored = {stem for stem, _, _ in scenes} & {reference_stem(path) for path in references}
     print(f"Wrote {submission}")
     print(f"Translation time: {total_seconds:.2f} s ({total_seconds / len(scenes):.4f} s/scene)")
     print(f"Scenes with a same-stem real reference (used for failure rate): {len(scored)}")
