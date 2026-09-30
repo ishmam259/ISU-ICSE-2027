@@ -56,6 +56,9 @@ def _load_dataset_with_real_folder(data_dir: Path, image_kind: str) -> list[tupl
                 image_path = real_dir / f"{stem}.jpg"
             else:
                 image_path = images_dir / f"{stem}.jpg"
+            # The HF dataset names real images <stem>_real.jpg
+            if not image_path.exists():
+                image_path = image_path.with_name(f"{stem}_real.jpg")
             if image_path.exists():
                 scenes.append((stem, image_path, json.loads(label_path.read_text())))
 

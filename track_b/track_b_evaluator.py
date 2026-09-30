@@ -62,13 +62,17 @@ def load_dataset(data_dir, image_kind):
 	data_dir = Path(data_dir)
 	labels_dir = data_dir / "labels" if (data_dir / "labels").is_dir() else data_dir
 	images_dir = data_dir / "images" if (data_dir / "images").is_dir() else data_dir
+	real_dir = data_dir / "real" if (data_dir / "real").is_dir() else images_dir
 	scenes = []
 	for label_path in sorted(labels_dir.glob("*.json")):
 		stem = label_path.stem
 		if stem.endswith("_label"):
 			stem = stem[: -len("_label")]
 		if image_kind in ("real", "both"):
-			image_path = images_dir / f"{stem}.jpg"
+			image_path = real_dir / f"{stem}.jpg"
+			# The HF dataset names real images <stem>_real.jpg
+			if not image_path.exists():
+				image_path = real_dir / f"{stem}_real.jpg"
 			if image_path.exists():
 				scenes.append((stem, image_path, json.loads(label_path.read_text())))
 		if image_kind in ("synthetic", "both"):
