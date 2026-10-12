@@ -32,7 +32,9 @@ of a class depends only on the exposure (identical between scenes with the same 
 
 ## Quality (see `decode_summary.json`)
 
-- Label-constrained, object found when labelled: **96.2%** on a 152-scene sample; full numbers in `decode_summary.json`.
+- Label-constrained, object found when labelled, all 1,060 scenes: **95.8%** (4,468/4,666). **60 scored scenes: 168/172; the 4
+  misses are exactly the 4 cola bottles.** Per class: driver belt, phones, baby seat, baby, cola can, co-driver, rear-left
+  passenger and belts 100%; suitcase 530/533; rear-right passenger 499/508; cola bottle 79/133; rear-right belt 132/264.
 - Without labels, presence agreement is ~91% because several classes become nearly the same colour after tone mapping
   (baby_seat ≈ car_interior, suitcase ≈ exterior, cola_bottle ≈ seat at exposure 2.0). Colour alone cannot separate
   them, so **always decode with labels**.
