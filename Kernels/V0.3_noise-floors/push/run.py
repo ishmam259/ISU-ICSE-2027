@@ -116,7 +116,11 @@ def sam_ladder(edits, data, masks, stems):
     cache = find("sam_sim_cache_v1") if any(Path("/kaggle/input").rglob("sam_sim_cache_v1")) else None
     seg = U.TransformersSamSegmenter()
     res = {}
-    for e in edits:
+    t_all = time.perf_counter()
+    for k, e in enumerate(edits):
+        if k:
+            log(f"SAM ladder: {k}/{len(edits)} edits done, ETA ~{fmt((time.perf_counter() - t_all) / k * (len(edits) - k))}")
+        log(f"SAM ladder: edit {k + 1}/{len(edits)} = {e} on {len(stems)} scenes")
         t = time.perf_counter()
         d, kind, used = make_edit_dir(data, masks, e, stems)
         out = TMP / "sam_out" / e
@@ -148,7 +152,11 @@ def tiny_qwen(data, paired):
     sys.path.insert(0, str(KIT / "track_a"))
     os.chdir(KIT / "track_a")
     import evaluator_cli as E
-    for e in TINY:
+    t_all = time.perf_counter()
+    for k, e in enumerate(TINY):
+        if k:
+            log(f"QWEN tiny: {k}/{len(TINY)} done, ETA ~{fmt((time.perf_counter() - t_all) / k * (len(TINY) - k))}")
+        log(f"QWEN tiny: perturbation {k + 1}/{len(TINY)} = {e} on {len(paired)} scenes")
         t = time.perf_counter()
         sys.path.insert(0, str(TMP))
         import v03_edits as V
@@ -170,18 +178,63 @@ def tiny_qwen(data, paired):
         log(f"QWEN tiny {e}: failure {fr.get('failure_rate')} {time.perf_counter() - t:.0f}s")
 
 
+# expected / max seconds per stage (SAM ~5.5 s per edited image x 110 scenes per edit; Qwen ~33 s/scene)
+BUDGET = {"sam_gpu0": (14 * 11 * 60, 4 * 3600), "qwen_tiny": (3 * 35 * 60, 3.5 * 3600),
+          "sam_gpu1": (4 * 11 * 60, 1.5 * 3600)}
+RUNNING = {}  # label -> {"t0", "last", "n"}
+
+
+def fmt(sec):
+    sec = int(max(sec, 0))
+    return f"{sec // 3600}h{sec % 3600 // 60:02d}m"
+
+
+def heartbeat(stop):
+    """Every 60 s: one line per running stage (elapsed, expected, lines seen, last line)."""
+    while not stop.wait(60):
+        for label, st in list(RUNNING.items()):
+            el = time.time() - st["t0"]
+            exp, mx = BUDGET.get(label, (3600, 7200))
+            log(f"alive | {label} | {fmt(el)} of ~{fmt(exp)} (ETA ~{fmt(exp - el)}, limit {fmt(mx)}) | "
+                f"lines {st['n']} | last: {st['last'][:120]}")
+
+
 def run_streamed(label, argv, gpu):
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1")
-    log(f"start {label} on GPU {gpu}")
+    """Run one stage in a subprocess, stream its output live, kill it if it exceeds its time limit (watchdog)."""
+    exp, mx = BUDGET.get(label, (3600, 7200))
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1", STAGE_LIMIT=str(int(mx)))
+    log(f"start {label} on GPU {gpu} (expected ~{fmt(exp)}, limit {fmt(mx)})")
     p = subprocess.Popen([sys.executable, str(SELF)] + argv, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True)
+    st = RUNNING[label] = {"t0": time.time(), "last": "", "n": 0}
+    timer = threading.Timer(mx, lambda: (log(f"WATCHDOG: {label} over limit {fmt(mx)}, killing"), p.kill()))
+    timer.start()
     with open(WORK / f"log_{label}.txt", "w") as f:
         for l in p.stdout:
             f.write(l)
+            f.flush()
+            st["last"], st["n"] = l.rstrip(), st["n"] + 1
             print(f"  [{label}] {l.rstrip()}", flush=True)
     p.wait()
-    log(f"{label} exit {p.returncode}")
+    timer.cancel()
+    RUNNING.pop(label, None)
+    with open(WORK / "stages_done.txt", "a") as f:
+        f.write(f"{label} exit {p.returncode} {round(time.time() - st['t0'])}s\n")
+    log(f"{label} exit {p.returncode} after {fmt(time.time() - st['t0'])}")
     return p.returncode
+
+
+def startup_check():
+    log(f"STARTUP python {sys.version.split()[0]} pid {os.getpid()}")
+    r = subprocess.run("nvidia-smi -L", shell=True, capture_output=True, text=True)
+    log(f"STARTUP GPUs: {r.stdout.strip() or r.stderr.strip()}")
+    data = find("scene_manifest.json").parent
+    masks = find("sample_00000_mask.png").parent
+    cache = next(Path("/kaggle/input").rglob("sam_sim_cache_v1"), None)
+    n_cache = len(list(cache.iterdir())) if cache else 0
+    log(f"STARTUP data {data} | masks {masks} ({len(list(masks.glob('*_mask.png')))}) | "
+        f"sam_sim_cache_v1: {cache} ({n_cache} files){'' if cache else ' -> MISSING, SAM will be ~2x slower'}")
+    log(f"STARTUP disk free {shutil.disk_usage('/kaggle/working').free / 1e9:.0f} GB")
 
 
 def driver():
@@ -190,7 +243,12 @@ def driver():
     shutil.copy(__file__, SELF)
     (TMP / "v03_edits.py").write_text(V03_EDITS_SRC)
     (WORK / "_synth50.json").write_text(json.dumps(SYNTH50))
+    startup_check()
+    stop = threading.Event()
+    threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
+    log("setup: pip install + clone starter kit")
     setup()
+    log("setup done")
     codes = {}
 
     def gpu0():
@@ -204,6 +262,7 @@ def driver():
         x.start()
     for x in th:
         x.join()
+    stop.set()
     (WORK / "summary.json").write_text(json.dumps({"exit_codes": codes, "wall_s": round(time.time() - T0, 1)}, indent=1))
     log(f"ALL DONE {codes}")
 
@@ -212,7 +271,10 @@ SYNTH50 = ["sample_00060", "sample_00082", "sample_00097", "sample_00114", "samp
 V03_EDITS_SRC = '"""V0.3 edit ladder (PLAN V0, V0.3): valid appearance edits vs deliberately invalid structural edits.\n\nValid edits change appearance only (a validity check must NOT flag them). Invalid edits change scene structure using\nthe decoded masks (masks_v1): a validity check SHOULD flag them. Used to calibrate tau_SAM and our own checks.\nAlso the "imperceptible" perturbations used to measure how often the VLM flips by chance.\n\n  python Scripts/v03_edits.py --stems sample_00001 sample_00023 --out <dir>   # local preview\nLibrary use: EDITS (name -> fn(img, mask) -> img or None when not applicable).\n"""\nimport argparse\nimport io\nfrom pathlib import Path\n\nimport numpy as np\nfrom PIL import Image, ImageFilter\n\ntry:\n    import cv2\nexcept ImportError:  # local preview without opencv: inpainting falls back to a blurred fill\n    cv2 = None\n\n# class ids (instance_seg_class_map.json)\nDRIVER, DRIVER_BELT, PHONE_CODRIVER, COLA_CAN, SUITCASE, DRIVER_PHONE, SEAT = 1, 5, 9, 11, 12, 15, 16\n\n\ndef arr(img):\n    return np.asarray(img.convert("RGB"), dtype=np.float32)\n\n\ndef to_img(a):\n    return Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8))\n\n\ndef jpeg(img, q):\n    buf = io.BytesIO()\n    img.save(buf, "JPEG", quality=q)\n    buf.seek(0)\n    return Image.open(buf).convert("RGB")\n\n\ndef noise(img, sigma, seed=0):\n    rng = np.random.default_rng(seed)\n    return to_img(arr(img) + rng.normal(0, sigma, arr(img).shape))\n\n\ndef lsb(img, seed=0):  # +-1 grey level, imperceptible\n    rng = np.random.default_rng(seed)\n    return to_img(arr(img) + rng.integers(-1, 2, arr(img).shape))\n\n\ndef gamma(img, g):\n    return to_img(255 * (arr(img) / 255) ** g)\n\n\ndef warm_look(img):\n    """A plausible \'real camera\' colour look: warmer, more saturated, lifted blacks (not fitted to the real photos)."""\n    a = arr(img) / 255\n    grey = a.mean(-1, keepdims=True)\n    a = grey + 1.8 * (a - grey)                      # saturation x1.8\n    a = a * np.array([1.06, 1.02, 0.92])             # warmer\n    a = 0.05 + 0.95 * a                              # lifted blacks\n    return to_img(255 * np.clip(a, 0, 1))\n\n\ndef dilate(m, r):\n    if cv2 is not None:\n        return cv2.dilate(m.astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)) > 0\n    from scipy.ndimage import binary_dilation\n    return binary_dilation(m, iterations=r)\n\n\ndef inpaint(img, m, r=4):\n    a = np.asarray(img.convert("RGB"))\n    m = dilate(m, r)\n    if cv2 is not None:\n        return Image.fromarray(cv2.inpaint(a, m.astype(np.uint8) * 255, 7, cv2.INPAINT_TELEA))\n    blur = np.asarray(img.filter(ImageFilter.GaussianBlur(25)))\n    out = a.copy()\n    out[m] = blur[m]\n    return Image.fromarray(out)\n\n\n# ---------------------------------------------------------------- invalid (structural) edits\ndef erase(cls_ids, min_px=150):\n    def fn(img, mask):\n        m = np.isin(mask, cls_ids)\n        return inpaint(img, m) if m.sum() >= min_px else None\n    return fn\n\n\ndef belt_to_shirt(img, mask, min_px=300):\n    """Paint the driver belt with the colour of the driver\'s body around it: the belt disappears (forbidden)."""\n    belt = mask == DRIVER_BELT\n    if belt.sum() < min_px:\n        return None\n    ring = dilate(belt, 6) & ~dilate(belt, 1) & (mask == DRIVER)\n    if ring.sum() < 50:\n        return None\n    a = arr(img)\n    a[belt] = np.median(a[ring], axis=0)\n    return to_img(a)\n\n\ndef shift_driver(img, mask, dx=8):\n    """Move the driver (with belt and phone) dx pixels right; the hole is inpainted (forbidden: moves a person)."""\n    m = np.isin(mask, [DRIVER, DRIVER_BELT, DRIVER_PHONE])\n    if m.sum() < 2000:\n        return None\n    a = np.asarray(img.convert("RGB"))\n    base = np.asarray(inpaint(img, m, r=2))\n    out = base.copy()\n    ys, xs = np.nonzero(m)\n    xs2 = np.clip(xs + dx, 0, a.shape[1] - 1)\n    out[ys, xs2] = a[ys, xs]\n    return Image.fromarray(out)\n\n\n# name -> (kind, fn(img, mask))\nEDITS = {\n    # valid ladder (appearance only)\n    "bright_0.8": ("valid", lambda im, m: to_img(arr(im) * 0.8)),\n    "bright_0.9": ("valid", lambda im, m: to_img(arr(im) * 0.9)),\n    "bright_1.1": ("valid", lambda im, m: to_img(arr(im) * 1.1)),\n    "bright_1.2": ("valid", lambda im, m: to_img(arr(im) * 1.2)),\n    "gamma_0.8": ("valid", lambda im, m: gamma(im, 0.8)),\n    "gamma_1.25": ("valid", lambda im, m: gamma(im, 1.25)),\n    "warm_look": ("valid", lambda im, m: warm_look(im)),\n    "blur_r1": ("valid", lambda im, m: im.filter(ImageFilter.GaussianBlur(1))),\n    "blur_r2": ("valid", lambda im, m: im.filter(ImageFilter.GaussianBlur(2))),\n    "noise_s2": ("valid", lambda im, m: noise(im, 2)),\n    "noise_s4": ("valid", lambda im, m: noise(im, 4)),\n    "noise_s8": ("valid", lambda im, m: noise(im, 8)),\n    "jpeg_q70": ("valid", lambda im, m: jpeg(im, 70)),\n    # invalid (structure changed)\n    "erase_phone": ("invalid", erase([DRIVER_PHONE, PHONE_CODRIVER])),\n    "erase_can": ("invalid", erase([COLA_CAN])),\n    "erase_suitcase": ("invalid", erase([SUITCASE], min_px=500)),\n    "belt_to_shirt": ("invalid", belt_to_shirt),\n    "shift_driver_8px": ("invalid", shift_driver),\n    # imperceptible perturbations (VLM noise floor; part a)\n    "jpeg_q95": ("tiny", lambda im, m: jpeg(im, 95)),\n    "lsb_pm1": ("tiny", lambda im, m: lsb(im)),\n    "blur_r0.5": ("tiny", lambda im, m: im.filter(ImageFilter.GaussianBlur(0.5))),\n}\n\n\nif __name__ == "__main__":\n    ap = argparse.ArgumentParser()\n    ap.add_argument("--stems", nargs="+", required=True)\n    ap.add_argument("--out", required=True)\n    a = ap.parse_args()\n    root = Path(__file__).resolve().parents[1]\n    data = root / "Raw Dataset Collection" / "V0" / "base"\n    masks = root / "Processed Dataset" / "masks_v1"\n    out = Path(a.out)\n    out.mkdir(parents=True, exist_ok=True)\n    for s in a.stems:\n        img = Image.open(data / "images" / f"{s}_sim.png").convert("RGB")\n        mask = np.asarray(Image.open(masks / f"{s}_mask.png"))\n        tiles = [("sim", img)]\n        for name, (kind, fn) in EDITS.items():\n            if kind == "invalid":\n                r = fn(img, mask)\n                tiles.append((name, r if r is not None else Image.new("RGB", img.size, (60, 0, 0))))\n        W, H = 480, 270\n        sheet = Image.new("RGB", (W * 3, H * 2))\n        for i, (n, t) in enumerate(tiles[:6]):\n            sheet.paste(t.resize((W, H)), ((i % 3) * W, (i // 3) * H))\n        sheet.save(out / f"{s}_invalid_edits.jpg", quality=88)\n        print(s, [n for n, _ in tiles])\n'
 
 if __name__ == "__main__":
+    log(f"process start argv={sys.argv[1:]}")
     if len(sys.argv) > 1 and sys.argv[1] in ("sam", "tiny"):
+        import faulthandler  # print every thread's stack shortly before the watchdog kill
+        faulthandler.dump_traceback_later(max(60, int(os.environ.get("STAGE_LIMIT", "7200")) - 120), exit=False)
         data = find("scene_manifest.json").parent
         if sys.argv[1] == "sam":
             masks = find("sample_00000_mask.png").parent
