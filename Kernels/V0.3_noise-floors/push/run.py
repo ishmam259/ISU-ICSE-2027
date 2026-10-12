@@ -113,8 +113,19 @@ def sam_ladder(edits, data, masks, stems):
     patch_pins()
     sys.path.insert(0, str(KIT / "track_a"))
     import image_metrics_utils as U
-    cache = find("sam_sim_cache_v1") if any(Path("/kaggle/input").rglob("sam_sim_cache_v1")) else None
     seg = U.TransformersSamSegmenter()
+    # SAM the untouched renders once (identical pair -> one SAM pass per scene), then reuse for every edit
+    prime = TMP / "sam_prime"
+    for n in ("simulated", "generated"):
+        (prime / n).mkdir(parents=True, exist_ok=True)
+    for s in stems:
+        for n, name in (("simulated", f"{s}_sim.png"), ("generated", f"{s}.png")):
+            shutil.copy(data / "images" / f"{s}_sim.png", prime / n / name)
+    t = time.perf_counter()
+    log(f"SAM prime: partitions of {len(stems)} untouched renders (reused by every edit)")
+    U.evaluate_validity(prime / "simulated", prime / "generated", seg, TMP / "sam_prime_out")
+    cache = TMP / "sam_prime_out" / "simulated"
+    log(f"SAM prime done {time.perf_counter() - t:.0f}s, {len(list(cache.glob('*_labels.npy')))} cached")
     res = {}
     t_all = time.perf_counter()
     for k, e in enumerate(edits):
@@ -127,7 +138,7 @@ def sam_ladder(edits, data, masks, stems):
         if cache is not None:  # pre-fill the simulated side so SAM only runs on the edited images
             (out / "simulated").mkdir(parents=True, exist_ok=True)
             for s in used:
-                for suf in ("_segments.png", "_cache.json"):
+                for suf in ("_segments.png", "_cache.json", "_labels.npy"):
                     f = cache / f"{s}_sim{suf}"
                     if not f.exists():
                         f = cache / f"{s}{suf}"
@@ -179,8 +190,8 @@ def tiny_qwen(data, paired):
 
 
 # expected / max seconds per stage (SAM ~5.5 s per edited image x 110 scenes per edit; Qwen ~33 s/scene)
-BUDGET = {"sam_gpu0": (14 * 11 * 60, 4 * 3600), "qwen_tiny": (3 * 35 * 60, 3.5 * 3600),
-          "sam_gpu1": (4 * 11 * 60, 1.5 * 3600)}
+BUDGET = {"sam_gpu0": (15 * 11 * 60, 4 * 3600), "qwen_tiny": (3 * 35 * 60, 3.5 * 3600),
+          "sam_gpu1": (5 * 11 * 60, 1.5 * 3600)}
 RUNNING = {}  # label -> {"t0", "last", "n"}
 
 
@@ -230,10 +241,7 @@ def startup_check():
     log(f"STARTUP GPUs: {r.stdout.strip() or r.stderr.strip()}")
     data = find("scene_manifest.json").parent
     masks = find("sample_00000_mask.png").parent
-    cache = next(Path("/kaggle/input").rglob("sam_sim_cache_v1"), None)
-    n_cache = len(list(cache.iterdir())) if cache else 0
-    log(f"STARTUP data {data} | masks {masks} ({len(list(masks.glob('*_mask.png')))}) | "
-        f"sam_sim_cache_v1: {cache} ({n_cache} files){'' if cache else ' -> MISSING, SAM will be ~2x slower'}")
+    log(f"STARTUP data {data} | masks {masks} ({len(list(masks.glob('*_mask.png')))})")
     log(f"STARTUP disk free {shutil.disk_usage('/kaggle/working').free / 1e9:.0f} GB")
 
 

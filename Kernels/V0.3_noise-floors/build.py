@@ -17,6 +17,6 @@ meta = {"id": "farhantahsinkhan/isu-v0-3-noise-floors", "title": "isu-v0-3-noise
         "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
         "enable_internet": True, "machine_shape": "NvidiaTeslaT4",
         "dataset_sources": ["farhantahsinkhan/isu-challenge-base-v0", "farhantahsinkhan/isu-masks-v1"],
-        "competition_sources": [], "kernel_sources": ["farhantahsinkhan/isu-v0-0-identity"], "model_sources": []}
+        "competition_sources": [], "kernel_sources": [], "model_sources": []}
 (push / "kernel-metadata.json").write_text(json.dumps(meta, indent=1))
 print("built", push, len(synth), "synth scenes")
