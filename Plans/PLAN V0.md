@@ -583,3 +583,9 @@ Evidence for the real-photo decision:
 - Still to confirm with the organisers (question 5 in the email draft).
 - Labels: `translate(simulated_image, stem, label, **kwargs)` (participant_starter.ipynb, cell 10) passes the label to
   the generator, so label-aware edits look intended (question 3 in the email draft).
+
+### Update 2026-10-12: primary VLM
+
+Farhan spoke with the organisers: the focus is on **Qwen2.5-VL-3B**. F_q is the failure number that decides every
+experiment and the final selection. Moondream2 (F_m) is still reported and used as a secondary guardrail, but the
+§3.3 rule "no drop on the other VLM" becomes a warning to investigate, not a condition for evidence.

@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- <name>: <what is running, where, expected finish>
+- Farhan: V0.2 eval-harness smoke (5 scenes, Qwen + Moondream), Kaggle kernel isu-v0-2-eval-harness, pushed 2026-10-12, est. < 1 h
 
 ## Best scores (Track A objectives)
 

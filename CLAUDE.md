@@ -84,8 +84,55 @@ with something written here, his latest instruction wins.
 | `canny/`, `depth/png/` | 1,060 each | auxiliary channels, pixel-aligned with the render |
 | `scene_manifest.json` | 1 | keys `summary`, `records`, `failures` |
 
-<fill in after the V0 deep dive: feature distributions, which features vary, null patterns, sim vs real differences
-for the 60 paired scenes, baseline failure rate of untouched renders, instance-seg classes, anything odd>
+### V0.1 deep dive (2026-10-12; `Scripts/track_a_deep_dive.py` → `Processed Dataset/deep_dive_v1/stats.json`)
+
+**The 60 scored scenes (00000–00059) are a special subset**, unlike the other 1,000:
+
+| | 60 paired (scored) | 1,000 synthetic |
+|---|---|---|
+| env | GARAGE 60/60 | URBAN/HIGHWAY/NATURE/COUNTRYSIDE ≈ 25% each |
+| passengers (co-driver, rear L, rear R) | none | 25.6% / 50.7% / 50.8% |
+| drivers | 3 real people (F 1.67 m ×33, M 1.94 m ×20, M 1.78 m ×7) | continuous |
+| lighting | 4 fixed settings; exposure 2.0 (38) or 0.0 (22) | exposure mostly 1.1 (547), continuous 1.1–2.0 |
+| driver belt YES | 23 (10 with a BLACK shirt) | 46.7% |
+| suitcase YES | 27, all REAR_SEAT | 50.6% (6 on co-driver seat, pose null by design) |
+| baby seat YES | 45 (33 front-, 12 rear-facing) | 48.4% |
+
+- Scored features per paired scene: 11–14. The three passenger-presence answers are always NO, so a VLM that reads a
+  baby seat or suitcase as a person flips them.
+- **Feature (Hamming) diversity is fixed at 0.2806 if all 60 fail**; only 40 distinct scored vectors among the 60. Our
+  diversity lever is visual (CLIP).
+- `sample_00023` and `sample_00026` have identical labels (repeatability probe; both in half B).
+- Labels are internally consistent (no null-pattern violations except suitcase pose = null for co-driver-seat suitcases,
+  by design).
+
+**Sim vs real photometrics** (480×270 means; per lighting setting):
+
+| Setting (light_front, env, exposure) | n | sim mean | real mean | sim sat | real sat |
+|---|---|---|---|---|---|
+| 0.0, 0.5, 2.0 | 22 | 87.2 | 91.1 | 9.7 | 27.0 |
+| 0.5, 0.5, 2.0 | 16 | 90.3 | 97.9 | 9.4 | 27.1 |
+| 0.0, 1.0, 0.0 | 12 | 62.5 | 88.3 | 11.5 | 28.3 |
+| 0.5, 1.0, 0.0 | 10 | 63.9 | 90.8 | 11.7 | 28.3 |
+
+- **The real camera auto-exposes**: all real photos average 88–98 whatever the setting; renders at exposure 0.0 are
+  much darker (62–64). A camera model must normalise exposure from the image, not from the label.
+- Real photos: ~2.7× more saturated, warmer (B lower), lifted blacks (p1 8–19 vs 1–9), blown-out windows (p99 237–253 vs
+  165–195), smoother (lower gradient), stronger fisheye, red point artefacts, JPEG softness.
+- Contact sheets of all 60 pairs: `Processed Dataset/deep_dive_v1/contact_sheets/`. Seen by eye: **a black belt on a black
+  shirt is nearly invisible in the real photos** (e.g. 00039) but clear in the render; the blanket hides more of the baby
+  in the real photos; real framing is wider. Paired labels matched their photos in the scenes checked.
+
+**Masks** (`Processed Dataset/masks_v1/`, README there): the instance-seg PNGs are tone-mapped and anti-aliased, so a
+decoder was built. Label-constrained, ≈ 96% of labelled objects are found; drivers, belts, phones, baby seats,
+suitcases, rear passengers verified by eye. **Limitation: the cola bottle at exposure 2.0 (4 of the 60 scored scenes)
+has the seat's colour and cannot be masked** → protect the co-driver seat region and rely on SAM + eyeball checks.
+
+**Splits** (`Processed Dataset/splits_v1/`, md5 in README): halves A/B (30/30, max feature imbalance 2 scenes) and
+`synth100`.
+
+Still to measure in V0.0/V0.3 (Kaggle): baseline failure rate of untouched renders (Qwen primary), VLM repeatability,
+realism metrics of sim vs real, SAM validity threshold.
 
 ## 3. Metric and validation
 
@@ -104,6 +151,10 @@ Source of truth: `Competition Info & Starter Files/Starterkit-ICSE-2027/track_a/
 - **Diversity**: mean pairwise Hamming distance of feature vectors of failing scenes; CLIP ViT-B/32 mean cosine
   distance of failing images.
 - **Efficiency**: `generation_times.json` → seconds per scene.
+
+**Primary model: Qwen2.5-VL-3B (decided 2026-10-12, after Farhan spoke with the organisers).** Our failure rate and
+every success/failure decision are judged on Qwen. Moondream2 is a secondary guardrail only: report it, never optimise
+for it, and treat a large drop on it as a warning sign, not a veto.
 
 How we validate (replaces OOF):
 1. Every generator run produces the full submission folder and is scored with
