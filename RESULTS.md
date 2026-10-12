@@ -3,8 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- Farhan: V0.2 eval-harness smoke (5 scenes, Qwen + Moondream), Kaggle kernel isu-v0-2-eval-harness, pushed 2026-10-12, est. < 1 h
-- Farhan: V0.2b same smoke with live logging + fp16-first Qwen probe, Kaggle kernel isu-v0-2b-eval-harness-live, pushed 2026-10-12, est. < 40 min
+- Farhan: V0.2 first harness version (bf16-first, superseded by V0.2b; left to finish), Kaggle kernel isu-v0-2-eval-harness
 
 ## Best scores (Track A objectives)
 
