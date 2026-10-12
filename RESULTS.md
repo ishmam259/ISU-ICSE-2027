@@ -3,8 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- Farhan: V0.0 identity baseline (Qwen full eval on 1,060 + SAM cache; Moondream on 60; repeats; synth100 probe), Kaggle kernel isu-v0-0-identity, pushed 2026-10-12, est. ~3-3.5 h
-- Farhan: V0.2 first harness version (bf16-first, superseded by V0.2b; left to finish), Kaggle kernel isu-v0-2-eval-harness
+- Farhan: V0.3 noise floors (SAM edit ladder on 60+50, Qwen on 3 tiny perturbations), Kaggle kernel isu-v0-3-noise-floors, pushed 2026-10-13, est. ~2.5-3 h
 
 ## Best scores (Track A objectives)
 
