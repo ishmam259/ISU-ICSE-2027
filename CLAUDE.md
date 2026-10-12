@@ -156,6 +156,13 @@ Source of truth: `Competition Info & Starter Files/Starterkit-ICSE-2027/track_a/
 every success/failure decision are judged on Qwen. Moondream2 is a secondary guardrail only: report it, never optimise
 for it, and treat a large drop on it as a warning sign, not a veto.
 
+**Evaluator facts measured in V0 (E0.0, E0.2c, E0.3):**
+- Run Qwen in **fp32** (split over both T4s): fp16 returns "!!!!" on 17 of the 60 real photos → fake failures.
+- The failure prompt is built from **all label files in `labels/`**: always include all 1,060, even when only scoring 60.
+- Qwen is deterministic for the same image + prompt → cache its real-photo answers (`Kernels/V0.2d_failure-cache`).
+- But it is brittle: invisible edits change pass/fail in 5–11 of 43 scenes → differences under ~10 scenes are noise.
+- The official SAM score does not separate structural edits from valid ones (AUC 0.63) → validity needs our own checks.
+
 How we validate (replaces OOF):
 1. Every generator run produces the full submission folder and is scored with
    `python evaluator_cli.py evaluate --submission-path <dir> --failure-model moondream` **and** `--failure-model qwen`
@@ -301,7 +308,7 @@ worked and why, citing experiment ids and numbers). The Conclusion is the main i
 Solo entry for now: **Farhan Tahsin Khan** — sets the rules, approves plans, runs and submits. Kaggle account
 `farhantahsinkhan`. Owns everything. If a teammate joins, add them here with their Kaggle account.
 
-- Git: local repo on `main` (no remote yet). Commit after each finished run with its `EXPERIMENTS.md` row.
+- Git: `main`, remote github.com/Farhan41229/isu-challenge (private). Commit after each finished run with its `EXPERIMENTS.md` row.
 - Environment: `.venv/` (Python 3.12, torch 2.6 cu124, starter-kit Track A requirements; exact pins in
   `requirements-track-a.lock.txt`). Activate: `.venv\Scripts\activate`.
 - Network: local antivirus/proxy re-signs TLS. pip in `.venv` trusts the Windows store; for `kaggle`/`requests` set
