@@ -213,6 +213,14 @@ def decode(stem, model, constrain=True):
         cls[both & (xx >= 480)] = ID["driver_seatbelt"]
     if "cola_bottle" in allow:
         cls[both & (xx < 480)] = ID["cola_bottle"]
+    # side prior: driver_phone sits with the driver (image right); co-driver-seat objects on the left. At exposure
+    # 0.0 the colour table confuses driver_phone with cola_bottle (they co-occur), so a driver_phone blob centred on
+    # the co-driver side is relabelled as the co-driver-seat object the label allows.
+    dp = cls == ID["driver_phone"]
+    if dp.sum() and xx[dp].mean() < 480:
+        left = dp & (xx < 480)
+        target = next((c for c in ("cola_bottle", "phone_codriver", "cola_can") if c in allow), None)
+        cls[left] = ID[target] if target else ID["seat"]
     return cls, dist
 
 
