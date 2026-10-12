@@ -1,0 +1,4 @@
+# Two people append rows to the experiment log in parallel. "union" merge keeps both sides' new lines,
+# so parallel appends never produce a merge conflict. Rule: rows are append-only (never edit another
+# person's row); write a row only when the run has finished and has numbers.
+EXPERIMENTS.md merge=union
