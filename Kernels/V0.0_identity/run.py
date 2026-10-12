@@ -211,6 +211,7 @@ def synth_probe(data, dtype_name):
             vocab.setdefault(k, set()).add(M._normalize(v))
     a = U.Qwen25VLAnalyzer()
     rows = []
+    t_all = time.perf_counter()
     for i, s in enumerate(SYNTH100, 1):
         t = time.perf_counter()
         pred, raw = a.classify_features(Image.open(data / "images" / f"{s}_sim.png").convert("RGB"), vocab)
@@ -219,7 +220,7 @@ def synth_probe(data, dtype_name):
                      "match": {k: M._normalize(pred.get(k)) == M._normalize(v) for k, v in exp.items()},
                      "seconds": round(time.perf_counter() - t, 2)})
         if i % 10 == 0:
-            log(f"synth100 {i}/100")
+            log(f"synth100 {i}/100 ETA ~{fmt((time.perf_counter() - t_all) / i * (100 - i))}")
     acc = {}
     for r in rows:
         for k, ok in r["match"].items():
@@ -324,18 +325,64 @@ def driver():
     print("SUMMARY", json.dumps(summary, indent=1), flush=True)
 
 
+# expected / max seconds per stage (V0.2b timings: SAM 7.2 s/scene, realism ~5.4 s/scene, Qwen ~33 s/scene)
+BUDGET = {"qwen_all": (4.4 * 3600, 6.5 * 3600), "moondream_60": (35 * 60, 80 * 60), "moondream_rep2": (20 * 60, 50 * 60),
+          "qwen_rep2": (35 * 60, 75 * 60), "synth100": (30 * 60, 70 * 60)}
+RUNNING = {}  # label -> {"t0", "last", "n"}
+
+
+def fmt(sec):
+    sec = int(max(sec, 0))
+    return f"{sec // 3600}h{sec % 3600 // 60:02d}m"
+
+
+def heartbeat(stop):
+    """Every 60 s: one line per running stage (elapsed, expected, lines seen, files written, last line)."""
+    while not stop.wait(60):
+        for label, st in list(RUNNING.items()):
+            el = time.time() - st["t0"]
+            exp, mx = BUDGET.get(label, (3600, 7200))
+            out = TMP / "out" / label
+            nfiles = sum(1 for _ in out.rglob("*")) if out.exists() else 0
+            log(f"alive | {label} | {fmt(el)} of ~{fmt(exp)} (ETA ~{fmt(exp - el)}, limit {fmt(mx)}) | "
+                f"lines {st['n']} | files {nfiles} | last: {st['last'][:120]}")
+
+
 def run_streamed(label, argv, gpu):
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1")
-    log(f"start {label} on GPU {gpu}")
+    """Run one stage in a subprocess, stream its output live, kill it if it exceeds its time limit (watchdog)."""
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1",
+               STAGE_LIMIT=str(int(BUDGET.get(label, (3600, 7200))[1])))
+    exp, mx = BUDGET.get(label, (3600, 7200))
+    log(f"start {label} on GPU {gpu} (expected ~{fmt(exp)}, limit {fmt(mx)})")
     p = subprocess.Popen([sys.executable, str(SELF)] + argv, env=env, stdout=subprocess.PIPE,
-                         stderr=subprocess.STDOUT, text=True)
+                         stderr=subprocess.STDOUT, text=True)  # text mode also splits tqdm progress updates
+    st = RUNNING[label] = {"t0": time.time(), "last": "", "n": 0}
+    import threading
+    timer = threading.Timer(mx, lambda: (log(f"WATCHDOG: {label} over limit {fmt(mx)}, killing"), p.kill()))
+    timer.start()
     with open(WORK / f"log_{label}.txt", "w") as f:
         for l in p.stdout:
             f.write(l)
+            f.flush()
+            st["last"], st["n"] = l.rstrip(), st["n"] + 1
             print(f"  [{label}] {l.rstrip()}", flush=True)
     p.wait()
-    log(f"{label} exit {p.returncode}")
+    timer.cancel()
+    RUNNING.pop(label, None)
+    (WORK / "stages_done.txt").open("a").write(f"{label} exit {p.returncode} {round(time.time() - st['t0'])}s" + chr(10))
+    log(f"{label} exit {p.returncode} after {fmt(time.time() - st['t0'])}")
     return p.returncode
+
+
+def startup_check():
+    log(f"STARTUP python {sys.version.split()[0]} pid {os.getpid()}")
+    r = subprocess.run("nvidia-smi -L", shell=True, capture_output=True, text=True)
+    log(f"STARTUP GPUs: {r.stdout.strip() or r.stderr.strip()}")
+    data = find_data()
+    n = {d: len(list((data / d).iterdir())) for d in ("images", "real", "labels")}
+    log(f"STARTUP data at {data}: {n}")
+    du = shutil.disk_usage("/kaggle/working")
+    log(f"STARTUP disk free {du.free / 1e9:.0f} GB")
 
 
 def driver_v00():
@@ -343,8 +390,12 @@ def driver_v00():
     WORK.mkdir(exist_ok=True)
     TMP.mkdir(parents=True, exist_ok=True)
     shutil.copy(__file__, SELF)
-    log("setup")
+    startup_check()
+    stop = threading.Event()
+    threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
+    log("setup: pip install + clone starter kit")
     setup()
+    log("setup done")
     data = find_data()
     allst = stems_for(data, "all")
     paired = stems_for(data, "paired60")
@@ -371,12 +422,16 @@ def driver_v00():
         x.start()
     for x in th:
         x.join()
+    stop.set()
     (WORK / "summary.json").write_text(json.dumps({"exit_codes": codes, "wall_s": round(time.time() - T0, 1)}, indent=1))
     log(f"ALL DONE {codes}")
 
 
 if __name__ == "__main__":
+    log(f"process start argv={sys.argv[1:]}")
     if len(sys.argv) > 1 and sys.argv[1] in ("eval", "failonly", "synth"):
+        import faulthandler  # print every thread's stack shortly before the watchdog kill
+        faulthandler.dump_traceback_later(max(60, int(os.environ.get("STAGE_LIMIT", "7200")) - 120), exit=False)
         import argparse
         ap = argparse.ArgumentParser()
         ap.add_argument("cmd")
