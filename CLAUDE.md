@@ -45,7 +45,7 @@ with something written here, his latest instruction wins.
 | Data | HF `ISU-Test/isu-challenge-dataset`: base (branch `main`, 1,060 scenes, 60 of them with a real photo) in `Raw Dataset Collection/V0/base/`; extended (5,000 synthetic, not downloaded, optional) |
 | Metric | Four objectives, Pareto-ranked: failure rate ↑, realism ↑, diversity ↑, efficiency (generation time) ↓; tie-break weights failure 0.3 / realism 0.4 / diversity 0.3. Plus a validity check (SAM structure). Details §3 |
 | Output format | `submissions/<team>/{simulated,generated,reference,labels}/` + `generation_times.json`; one generated RGB image per simulated image, same size (960×540), framing, viewpoint; `generated/<stem>.png` pairs with `simulated/<stem>_sim.png` |
-| Deadline | **27 Nov 2026** participant submission (time/timezone not stated — ask organisers); 4 Dec 2026 solution paper |
+| Deadline | **27 Nov 2026** participant submission (time/timezone not stated — ask organisers; we plan in Asia/Dhaka, UTC+6, assuming the earliest reading); 4 Dec 2026 solution paper |
 | Submissions | Single final submission through a platform announced later; automated integrity/reproducibility checks + manual review |
 | Team | Solo: Farhan Tahsin Khan (team name: <fill in when registering>) |
 | External data | Allowed if documented and license-compliant |

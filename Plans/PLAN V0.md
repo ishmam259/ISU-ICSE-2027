@@ -555,3 +555,31 @@ dataset card raises privacy, Q-F10). Page limit and template: Q-O12.
 
 <!-- To be filled when this plan's experiments are done: Results (every experiment, all objectives, verdict) and
 Observations (what worked and why, citing experiment ids and numbers). -->
+
+## Farhan's answers to the open questions (2026-10-12)
+
+| Question | Decision |
+|---|---|
+| Plan approval | Pending |
+| Team name, registration and organiser emails | Later, not now |
+| Compute | Kaggle GPUs only. No GPU rental, no paid APIs |
+| Timezone | Asia/Dhaka (UTC+6) for all deadline planning |
+| Belt-contrast edits | Ask the organisers first: draft in `Competition Info & Starter Files/Organiser email draft - allowed transforms.md`. Until answered, belt edits stay out of any submission candidate (V1.0 may still measure them for research) |
+| Fast classical vs slow diffusion | Decide from measured metrics: compare camera-match (V0.4) against the diffusion pilot (V3.0/V3.1) on validity, realism, failure, diversity and s/scene, at the V1 re-plan and the V3 go/no-go gate |
+| Use of the 60 real photos | Checked against the rules (see below). Domain-level use: yes. A scene's own photo as generator input: no |
+
+Evidence for the real-photo decision:
+- `track_a/README.md:50-51`: "Real images are a target distribution and do not need one-to-one filename pairing."
+  The starter notebook copies them into `reference/` "as a separate reference distribution" (participant_starter.ipynb,
+  cell 12). Using them as the target domain (colour statistics, style transfer, fine-tuning) is what they are for.
+- README FAQ (Track B, line 291): the real images are "provided for training and validation and are released under
+  the MIT license". Website: "Provided data are released under the MIT License."
+- The organisers' own paper (ISU-Test §5.1) fine-tuned style transfer on simulated images plus one real scene.
+- Against own-photo input: final evaluation uses "a withheld extended dataset" (README) and generation time is
+  re-measured on g6e.2xlarge, so the generator must work on scenes that have no real photo. The 1,000 scenes
+  00060–01059 have none either. Pasting the scene's own photo also makes the VLM answer the same on both images, so it
+  lowers our failure rate (the evaluator's `identical_inputs` branch, track_a_metrics.py:318). It is pointless and
+  looks like leakage.
+- Still to confirm with the organisers (question 5 in the email draft).
+- Labels: `translate(simulated_image, stem, label, **kwargs)` (participant_starter.ipynb, cell 10) passes the label to
+  the generator, so label-aware edits look intended (question 3 in the email draft).
