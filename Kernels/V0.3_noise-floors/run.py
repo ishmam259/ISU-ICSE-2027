@@ -116,7 +116,11 @@ def sam_ladder(edits, data, masks, stems):
     cache = find("sam_sim_cache_v1") if any(Path("/kaggle/input").rglob("sam_sim_cache_v1")) else None
     seg = U.TransformersSamSegmenter()
     res = {}
-    for e in edits:
+    t_all = time.perf_counter()
+    for k, e in enumerate(edits):
+        if k:
+            log(f"SAM ladder: {k}/{len(edits)} edits done, ETA ~{fmt((time.perf_counter() - t_all) / k * (len(edits) - k))}")
+        log(f"SAM ladder: edit {k + 1}/{len(edits)} = {e} on {len(stems)} scenes")
         t = time.perf_counter()
         d, kind, used = make_edit_dir(data, masks, e, stems)
         out = TMP / "sam_out" / e
@@ -148,7 +152,11 @@ def tiny_qwen(data, paired):
     sys.path.insert(0, str(KIT / "track_a"))
     os.chdir(KIT / "track_a")
     import evaluator_cli as E
-    for e in TINY:
+    t_all = time.perf_counter()
+    for k, e in enumerate(TINY):
+        if k:
+            log(f"QWEN tiny: {k}/{len(TINY)} done, ETA ~{fmt((time.perf_counter() - t_all) / k * (len(TINY) - k))}")
+        log(f"QWEN tiny: perturbation {k + 1}/{len(TINY)} = {e} on {len(paired)} scenes")
         t = time.perf_counter()
         sys.path.insert(0, str(TMP))
         import v03_edits as V
@@ -170,18 +178,63 @@ def tiny_qwen(data, paired):
         log(f"QWEN tiny {e}: failure {fr.get('failure_rate')} {time.perf_counter() - t:.0f}s")
 
 
+# expected / max seconds per stage (SAM ~5.5 s per edited image x 110 scenes per edit; Qwen ~33 s/scene)
+BUDGET = {"sam_gpu0": (14 * 11 * 60, 4 * 3600), "qwen_tiny": (3 * 35 * 60, 3.5 * 3600),
+          "sam_gpu1": (4 * 11 * 60, 1.5 * 3600)}
+RUNNING = {}  # label -> {"t0", "last", "n"}
+
+
+def fmt(sec):
+    sec = int(max(sec, 0))
+    return f"{sec // 3600}h{sec % 3600 // 60:02d}m"
+
+
+def heartbeat(stop):
+    """Every 60 s: one line per running stage (elapsed, expected, lines seen, last line)."""
+    while not stop.wait(60):
+        for label, st in list(RUNNING.items()):
+            el = time.time() - st["t0"]
+            exp, mx = BUDGET.get(label, (3600, 7200))
+            log(f"alive | {label} | {fmt(el)} of ~{fmt(exp)} (ETA ~{fmt(exp - el)}, limit {fmt(mx)}) | "
+                f"lines {st['n']} | last: {st['last'][:120]}")
+
+
 def run_streamed(label, argv, gpu):
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1")
-    log(f"start {label} on GPU {gpu}")
+    """Run one stage in a subprocess, stream its output live, kill it if it exceeds its time limit (watchdog)."""
+    exp, mx = BUDGET.get(label, (3600, 7200))
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1", STAGE_LIMIT=str(int(mx)))
+    log(f"start {label} on GPU {gpu} (expected ~{fmt(exp)}, limit {fmt(mx)})")
     p = subprocess.Popen([sys.executable, str(SELF)] + argv, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True)
+    st = RUNNING[label] = {"t0": time.time(), "last": "", "n": 0}
+    timer = threading.Timer(mx, lambda: (log(f"WATCHDOG: {label} over limit {fmt(mx)}, killing"), p.kill()))
+    timer.start()
     with open(WORK / f"log_{label}.txt", "w") as f:
         for l in p.stdout:
             f.write(l)
+            f.flush()
+            st["last"], st["n"] = l.rstrip(), st["n"] + 1
             print(f"  [{label}] {l.rstrip()}", flush=True)
     p.wait()
-    log(f"{label} exit {p.returncode}")
+    timer.cancel()
+    RUNNING.pop(label, None)
+    with open(WORK / "stages_done.txt", "a") as f:
+        f.write(f"{label} exit {p.returncode} {round(time.time() - st['t0'])}s\n")
+    log(f"{label} exit {p.returncode} after {fmt(time.time() - st['t0'])}")
     return p.returncode
+
+
+def startup_check():
+    log(f"STARTUP python {sys.version.split()[0]} pid {os.getpid()}")
+    r = subprocess.run("nvidia-smi -L", shell=True, capture_output=True, text=True)
+    log(f"STARTUP GPUs: {r.stdout.strip() or r.stderr.strip()}")
+    data = find("scene_manifest.json").parent
+    masks = find("sample_00000_mask.png").parent
+    cache = next(Path("/kaggle/input").rglob("sam_sim_cache_v1"), None)
+    n_cache = len(list(cache.iterdir())) if cache else 0
+    log(f"STARTUP data {data} | masks {masks} ({len(list(masks.glob('*_mask.png')))}) | "
+        f"sam_sim_cache_v1: {cache} ({n_cache} files){'' if cache else ' -> MISSING, SAM will be ~2x slower'}")
+    log(f"STARTUP disk free {shutil.disk_usage('/kaggle/working').free / 1e9:.0f} GB")
 
 
 def driver():
@@ -190,7 +243,12 @@ def driver():
     shutil.copy(__file__, SELF)
     (TMP / "v03_edits.py").write_text(V03_EDITS_SRC)
     (WORK / "_synth50.json").write_text(json.dumps(SYNTH50))
+    startup_check()
+    stop = threading.Event()
+    threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
+    log("setup: pip install + clone starter kit")
     setup()
+    log("setup done")
     codes = {}
 
     def gpu0():
@@ -204,6 +262,7 @@ def driver():
         x.start()
     for x in th:
         x.join()
+    stop.set()
     (WORK / "summary.json").write_text(json.dumps({"exit_codes": codes, "wall_s": round(time.time() - T0, 1)}, indent=1))
     log(f"ALL DONE {codes}")
 
@@ -212,7 +271,10 @@ SYNTH50 = []        # filled at build time (first 50 of splits_v1/synth100 taken
 V03_EDITS_SRC = ""  # filled at build time (Scripts/v03_edits.py)
 
 if __name__ == "__main__":
+    log(f"process start argv={sys.argv[1:]}")
     if len(sys.argv) > 1 and sys.argv[1] in ("sam", "tiny"):
+        import faulthandler  # print every thread's stack shortly before the watchdog kill
+        faulthandler.dump_traceback_later(max(60, int(os.environ.get("STAGE_LIMIT", "7200")) - 120), exit=False)
         data = find("scene_manifest.json").parent
         if sys.argv[1] == "sam":
             masks = find("sample_00000_mask.png").parent
