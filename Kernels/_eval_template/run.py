@@ -279,7 +279,9 @@ def st_moon(data):
     os.chdir(KIT / "track_a")
     import image_metrics_utils as U
     import track_a_metrics as M
-    cache, n = seeded_cache("moondream_cache.json")
+    # Moondream is NOT repeatable across Kaggle sessions (V0.4 full vs eval-regression: real-photo answers equal in only
+    # 21/60), so its cache is never seeded from other runs: candidate and ref are compared within this run only.
+    cache = REP / "moondream_cache_this_run.json"
     an = CachedAnalyzer(cache, lambda: U.MoondreamAnalyzer(revision="2025-06-21", device="cuda", seed=0))
     for role in ("candidate", "ref"):
         name = CONFIG[role]
