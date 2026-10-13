@@ -259,8 +259,8 @@ def load_student(path, device="cuda"):
 
 
 @torch.inference_mode()
-def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True):
-    """Input attacks -> student -> low light -> camera model."""
+def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None):
+    """Input attacks -> student -> low light -> camera model [-> LED specks if `led` is given]."""
     device = next(net.parameters()).device
     x = torch.from_numpy(student_input(data_dir, stem)).permute(2, 0, 1)[None].to(device).float() / 255
     h, w = x.shape[-2:]
@@ -269,4 +269,168 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True):
         y = net(x)
     gen = (y[0, :, :h, :w].float().clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()
     gen = attack_low_light(gen, class_map(data_dir, stem))
-    return apply_camera(gen, camera, seed) if use_camera else gen
+    if not use_camera:
+        return gen
+    out = apply_camera(gen, camera, seed)
+    if led is not None:
+        from .camera_model import add_led_dots
+
+        out = add_led_dots(out, led, seed)
+    return out
+
+
+# --- student v3 / v3b: EPE-style adversarial fine-tuning -------------------------
+# Following "Enhancing Photorealism Enhancement" (Richter et al.):
+#  * compare in the same domain: the student output passes through a differentiable
+#    low light + camera model (LUT, vignette, blur) before the discriminator, because real
+#    photos include the camera and the raw student output does not (student v2's failure);
+#  * matched patches: each synthetic patch is paired with its nearest real patch in VGG space;
+#  * a perceptual discriminator on frozen VGG-16 features;
+#  * v3b: real photos have the red LED specks inpainted away (v3 learned to paint red blobs),
+#    and the specks are painted deterministically afterwards (camera_model.add_led_dots).
+
+PATCH = 256
+
+
+class DiffCamera(nn.Module):
+    """Differentiable low light + camera model (LUT, vignette, blur; no noise/JPEG)."""
+
+    def __init__(self, cam, size=(540, 960)):
+        super().__init__()
+        from .camera_model import radial_grid
+
+        self.register_buffer("lut", torch.tensor(cam["lut"], dtype=torch.float32) / 255)
+        gain = np.clip(np.polyval(cam["vignette"], radial_grid(size) ** 2), 0.3, 1.3)
+        self.register_buffer("vignette", torch.tensor(gain, dtype=torch.float32)[None, None])
+        s = max(cam["blur_sigma"], 1e-3)
+        r = int(np.ceil(3 * s))
+        k = torch.exp(-torch.arange(-r, r + 1, dtype=torch.float32) ** 2 / (2 * s * s))
+        self.register_buffer("kernel", k / k.sum())
+        self.radius = r
+
+    def lut_apply(self, x):
+        pos = x.clamp(0, 1) * 255
+        lo = pos.floor().clamp(0, 254)
+        frac = pos - lo
+        lo = lo.long()
+        return torch.stack([self.lut[c][lo[:, c]] + (self.lut[c][lo[:, c] + 1] - self.lut[c][lo[:, c]]) * frac[:, c]
+                            for c in range(3)], 1)
+
+    def forward(self, x, gain, vig):
+        y = self.lut_apply(x * gain) * vig
+        k, r = self.kernel, self.radius
+        y = F.conv2d(F.pad(y, (r, r, 0, 0), mode="replicate"), k.view(1, 1, 1, -1).repeat(3, 1, 1, 1), groups=3)
+        y = F.conv2d(F.pad(y, (0, 0, r, r), mode="replicate"), k.view(1, 1, -1, 1).repeat(3, 1, 1, 1), groups=3)
+        return y.clamp(0, 1)
+
+
+class VGGFeatureDiscriminator(nn.Module):
+    """Small trainable heads on frozen VGG-16 features (relu2_2, relu3_3, relu4_3)."""
+
+    def __init__(self):
+        super().__init__()
+        f = torchvision.models.vgg16(weights=torchvision.models.VGG16_Weights.IMAGENET1K_V1).features.eval()
+        self.slices = nn.ModuleList([f[:9], f[9:16], f[16:23]])
+        for p in self.slices.parameters():
+            p.requires_grad_(False)
+        sn = nn.utils.spectral_norm
+        self.heads = nn.ModuleList([
+            nn.Sequential(sn(nn.Conv2d(c, 128, 3, padding=1)), nn.LeakyReLU(0.2, True), sn(nn.Conv2d(128, 1, 1)))
+            for c in (128, 256, 512)
+        ])
+
+    def forward(self, x):
+        h = (x - IMAGENET_MEAN.to(x)) / IMAGENET_STD.to(x)
+        outs = []
+        for s, head in zip(self.slices, self.heads):
+            h = s(h)
+            outs.append(head(h).flatten(1))
+        return torch.cat(outs, 1)
+
+
+@torch.no_grad()
+def _patch_embed(imgs, coords, vgg):
+    embs = []
+    for i in range(0, len(coords), 64):
+        batch = torch.stack([imgs[n, :, y:y + PATCH, x:x + PATCH] for n, y, x in coords[i:i + 64]]).float() / 255
+        embs.append(F.normalize(vgg((batch - IMAGENET_MEAN.to(batch)) / IMAGENET_STD.to(batch)).mean((2, 3)), dim=1))
+    return torch.cat(embs)
+
+
+def build_matched_pairs(fake_imgs, real_imgs, per_fake=20, per_real=60, keep=0.5, seed=0):
+    """Pair each sampled fake patch with its nearest real patch (VGG relu4_3); keep the best `keep` fraction."""
+    g = np.random.default_rng(seed)
+    _, _, h, w = fake_imgs.shape
+
+    def coords(n, k):
+        return [(i, int(g.integers(0, h - PATCH)), int(g.integers(0, w - PATCH))) for i in range(n) for _ in range(k)]
+
+    vgg = torchvision.models.vgg16(weights=torchvision.models.VGG16_Weights.IMAGENET1K_V1).features[:23].cuda().eval()
+    fc, rc = coords(len(fake_imgs), per_fake), coords(len(real_imgs), per_real)
+    sim = _patch_embed(fake_imgs, fc, vgg) @ _patch_embed(real_imgs, rc, vgg).T
+    best, idx = sim.max(1)
+    order = torch.argsort(best, descending=True)[: int(keep * len(fc))].tolist()
+    return [(fc[k], rc[int(idx[k])], float(best[k])) for k in order]
+
+
+def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path, out_path, clean_real=True,
+                     steps=3000, batch=12, lr_g=5e-5, lr_d=2e-4, lambda_perc=0.5, lambda_adv=0.02, log=print, seed=0):
+    """EPE-style fine-tune of a student. clean_real=True is v3b (LED specks removed from real photos).
+
+    Keep `real_stems` disjoint from the scenes used to compare methods (we trained the discriminator
+    on 0-29 and compared on 30-59), since the realism metrics use the same real photos.
+    """
+    import cv2
+
+    from .camera_model import remove_red_specks
+    from .segmentation import class_mask
+
+    torch.manual_seed(seed)
+    x, y = load_student_data(data_dir, teacher_dir, stems)
+    reals = [load_real(data_dir, s) for s in real_stems]
+    if clean_real:
+        reals = [remove_red_specks(r) for r in reals]
+    real = torch.from_numpy(np.stack(reals)).permute(0, 3, 1, 2).contiguous().cuda()
+    gain = torch.from_numpy(np.stack([
+        cv2.GaussianBlur(np.where(~class_mask(class_map(data_dir, s), ["exterior"]), 0.55, 1.0).astype(np.float32), (0, 0), 8)
+        for s in stems])).cuda()[:, None].half()
+    cam = DiffCamera(camera).cuda()
+    # Matching uses the teacher target after the camera model, the closest proxy for the student output
+    proxy = torch.stack([(cam(y[i:i + 1].float() / 255, gain[i:i + 1].float(), cam.vignette) * 255).round().byte()[0]
+                         for i in range(len(stems))])
+    pairs = build_matched_pairs(proxy, real, seed=seed)
+    del proxy
+    log(f"{len(pairs)} matched pairs, similarity {pairs[-1][2]:.3f}..{pairs[0][2]:.3f}")
+
+    net = StudentUNet(pretrained=False).cuda()
+    net.load_state_dict(torch.load(init_path, map_location="cuda"))
+    net.train()
+    disc = VGGFeatureDiscriminator().cuda().train()
+    perc = VGGPerceptual().cuda()
+    opt_g = torch.optim.Adam(net.parameters(), lr=lr_g, betas=(0.5, 0.999))
+    opt_d = torch.optim.Adam(disc.heads.parameters(), lr=lr_d, betas=(0.5, 0.999))
+    P = PATCH
+    for step in range(steps):
+        sel = [pairs[k] for k in np.random.randint(0, len(pairs), batch)]
+        xb = torch.stack([x[n, :, a:a + P, b:b + P] for (n, a, b), _, _ in sel]).float() / 255
+        yb = torch.stack([y[n, :, a:a + P, b:b + P] for (n, a, b), _, _ in sel]).float() / 255
+        gb = torch.stack([gain[n, :, a:a + P, b:b + P] for (n, a, b), _, _ in sel]).float()
+        vb = torch.stack([cam.vignette[0, :, a:a + P, b:b + P] for (n, a, b), _, _ in sel])
+        rb = torch.stack([real[n, :, a:a + P, b:b + P] for _, (n, a, b), _ in sel]).float() / 255
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            pred = net(xb).float()
+        fake = cam(pred, gb, vb)
+        loss_d = F.relu(1 - disc(rb)).mean() + F.relu(1 + disc(fake.detach())).mean()
+        opt_d.zero_grad(set_to_none=True)
+        loss_d.backward()
+        opt_d.step()
+        l1, lp = F.l1_loss(pred, yb), perc(pred, yb)
+        adv = -disc(fake).mean()
+        loss_g = l1 + lambda_perc * lp + lambda_adv * adv
+        opt_g.zero_grad(set_to_none=True)
+        loss_g.backward()
+        opt_g.step()
+        if step % 100 == 0 or step == steps - 1:
+            log(f"step {step} l1 {l1.item():.4f} perc {lp.item():.4f} adv {adv.item():.3f} d {loss_d.item():.3f}")
+    torch.save(net.state_dict(), out_path)
+    return net.eval()

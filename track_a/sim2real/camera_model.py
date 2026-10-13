@@ -9,6 +9,8 @@ appearance only, never geometry.
     blur         Gaussian sigma that matches real sharpness (Laplacian variance)
     noise        missing noise std (real residual minus synthetic residual)
     compression  JPEG round-trip
+    LED specks   optional: the real camera's small red points (fixed spots + random specks),
+                 fitted with fit_led_model and painted with add_led_dots
 """
 
 import cv2
@@ -100,3 +102,66 @@ def load_camera_model(path):
         "lut": z["lut"], "vignette": z["vignette"], "blur_sigma": float(z["blur_sigma"]),
         "noise": z["noise"], "jpeg_quality": int(z["jpeg_quality"]),
     }
+
+
+# --- LED specks ---------------------------------------------------------------
+# The real camera shows small saturated red points: about 10 fixed spots (hot pixels or LED
+# reflections, each present in 30-90% of photos) plus ~15 random specks per photo. A learned
+# discriminator latches onto them (student v3 painted red blobs), so they are painted here
+# deterministically instead, and removed from real photos before any discriminator sees them.
+
+def red_speck_mask(img, max_area=40):
+    """Small saturated red points (the real camera's LED / hot-pixel specks)."""
+    f = img.astype(np.int16)
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    cand = (r > 150) & (r - np.maximum(g, b) > 70) & ((r - cv2.medianBlur(img[..., 0], 9).astype(np.int16)) > 40)
+    n, comp, stats, _ = cv2.connectedComponentsWithStats(cand.astype(np.uint8))
+    keep = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] <= max_area]
+    return np.isin(comp, keep)
+
+
+def remove_red_specks(img):
+    """Inpaint the specks away (two passes catch partly removed ones)."""
+    out = img
+    for _ in range(2):
+        m = cv2.dilate(red_speck_mask(out).astype(np.uint8), np.ones((5, 5), np.uint8))
+        if not m.any():
+            break
+        out = cv2.inpaint(out, m, 3, cv2.INPAINT_TELEA)
+    return out
+
+
+def fit_led_model(data_dir, stems, min_frac=0.3):
+    """Fixed spots (position, how often they appear) and the rate and colour of random specks."""
+    masks = [red_speck_mask(load_real(data_dir, s)) for s in stems]
+    heat = cv2.GaussianBlur(cv2.dilate(np.sum(masks, 0).astype(np.float32), np.ones((7, 7), np.uint8)), (0, 0), 2)
+    n, comp, _, cent = cv2.connectedComponentsWithStats((heat >= min_frac * len(stems)).astype(np.uint8))
+    fixed = [(int(cx), int(cy), float(min(1.0, heat[int(cy), int(cx)] / len(stems)))) for cx, cy in cent[1:]]
+    fixed_area = np.isin(comp, list(range(1, n)))
+    colours, random_counts = [], []
+    for s, m in zip(stems, masks):
+        colours.append(load_real(data_dir, s)[m])
+        k, _, _, _ = cv2.connectedComponentsWithStats((m & ~fixed_area).astype(np.uint8))
+        random_counts.append(k - 1)
+    col = np.concatenate(colours).astype(np.float32)
+    return {"fixed": fixed, "random_rate": float(np.mean(random_counts)),
+            "colour": np.median(col, 0), "colour_std": col.std(0)}
+
+
+def add_led_dots(img, led, seed=0):
+    """Paint the camera's red specks: fixed spots with their observed frequency plus random ones."""
+    rng = np.random.default_rng(seed + 12345)
+    out = img.astype(np.float32).copy()
+    h, w = out.shape[:2]
+    pts = [(x, y) for x, y, p in led["fixed"] if rng.random() < p]
+    pts += [(int(rng.integers(0, w)), int(rng.integers(0, h))) for _ in range(rng.poisson(led["random_rate"]))]
+    m = 5  # dots are tiny: draw and blur only a small window around each one
+    for x, y in pts:
+        col = np.clip(led["colour"] + rng.normal(0, 1, 3) * led["colour_std"] * 0.5, 0, 255)
+        radius = 1 if rng.random() < 0.7 else 2
+        x0, y0, x1, y1 = max(0, x - m), max(0, y - m), min(w, x + m + 1), min(h, y + m + 1)
+        patch = np.zeros((y1 - y0, x1 - x0), np.float32)
+        cv2.circle(patch, (int(x - x0), int(y - y0)), radius, 1.0, -1)
+        a = cv2.GaussianBlur(patch, (0, 0), 0.6)[..., None]
+        out[y0:y1, x0:x1] = a * col + (1 - a) * out[y0:y1, x0:x1]
+    return np.clip(out, 0, 255).astype(np.uint8)

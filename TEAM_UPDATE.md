@@ -28,6 +28,10 @@ Everything new since the starter kit, in one place:
    - A GAN fine-tune against real photos (student v2) made realism *worse*. It's kept in the code for reproducibility but not used.
    - The trained checkpoint (about 100 MB) isn't in git; ask me for it.
 6. **NEW: image-editing models tested and rejected.** Qwen-Image-Edit-2509 gave the most realistic images and faces, but it **moves geometry** (SAM boundary F1 0.28–0.34 vs 0.59) and **sometimes invents people** (2 of 40 edits added a passenger or cloned the driver). That's the same problem the ISU-Test paper reported for NanoBanana and GPT-Image. Details are in the sim2real README.
+8. **NEW: student v3/v3b (EPE-style GAN), `train_student_v3` in `pipeline2.py`.** v2's plain GAN failed because its discriminator compared the student output *before* the camera model with real photos. v3 adds a **differentiable camera model**, a **VGG-feature discriminator** and **content-matched patches** (after Richter et al., *Enhancing Photorealism Enhancement*).
+   - On held-out scenes 30–59, v3b has the **best FID of any method** (135.5; Pipeline 1 averages 138 ± 8), **failure rate 0.83** (the highest) and validity as good as student v1 (SAM 0.63).
+   - v3 learned to paint the real camera's red LED specks as big blobs. v3b removes them from the real photos and paints realistic specks in the camera model instead (`camera_model.add_led_dots`).
+   - **Not solved yet:** v3b occasionally still paints a red blob on the driver, once over the phone. Next: copy protected regions back in Pipeline 2 and penalise new saturated red. Until that's fixed, **student v1 stays the safe main candidate**.
 7. **Faster class masks.** `segmentation.class_map` now classifies each unique colour once and caches the result. That's about 8× faster with identical output.
 
 ## Rules and facts from the organizers (Lev)

@@ -76,13 +76,19 @@ Multi-seed rows give mean ± standard deviation over seeds 0–2. "det." means d
 | Method (scenes 30–59) | Failure rate | KID ↓ | FID ↓ | SAM IoU |
 |---|---|---|---|---|
 | Pipeline 1 + v1 (3 seeds) | 0.711 ± 0.019 | 0.130 ± 0.019 | 138.3 ± 8.2 | 0.53 |
-| **Pipeline 2 student v1** | **0.767** | 0.137 | 141.6 | **0.64** |
-| Pipeline 2 student v2 (+ GAN) | 0.767 | 0.154 | 153.0 | 0.63 |
+| **Pipeline 2 student v1** | 0.767 | 0.137 | 141.6 | **0.64** |
+| Pipeline 2 student v2 (+ plain GAN) | 0.767 | 0.154 | 153.0 | 0.63 |
+| Pipeline 2 student v3 (+ EPE-style GAN) | **0.833** | **0.120** | 140.2 | 0.60 |
+| **Pipeline 2 student v3b** (v3, LED specks removed from real photos + painted) | **0.833** | 0.126 | **135.5** | 0.63 |
 
 **Current candidates:**
 - **Pipeline 2 student v1** is the main candidate. On unseen scenes its realism is within the teacher's seed noise. It has better validity and failure rate, it is deterministic and about 10× faster.
 - **Pipeline 1 + v1 at strength 0.35** is the realism-first alternative.
-- The GAN fine-tune (student v2) made realism worse. The discriminator seems to latch onto camera-level cues (tone, grain), not texture.
+- The plain GAN fine-tune (student v2) made realism worse. Its discriminator compared the raw student output, which comes before low light and the camera model, with real photos, so it learned the camera difference.
+- **Student v3/v3b** (`train_student_v3`) follow *Enhancing Photorealism Enhancement* (Richter et al.). The output goes through a **differentiable low light + camera model** (`DiffCamera`) before a **VGG-feature discriminator**, and synthetic and real patches are **matched by content** in VGG space.
+  - v3 improved KID but learned to paint the real camera's **red LED specks** as large blobs.
+  - v3b removes the specks from real photos before the discriminator and paints them deterministically (`camera_model.add_led_dots`, fitted with `fit_led_model`: about 10 fixed spots plus about 15 random specks per image). v3b has the best held-out FID and keeps student-v1 validity.
+  - **Known issue:** v3b still sometimes paints a red or magenta blob on the driver (once over the phone). Next fixes: copy protected regions back in Pipeline 2 (as Pipeline 1 does), and penalise newly generated saturated red.
 
 Findings from the ablation:
 - **`low_light` drives realism.** The real cabin is darker than the renders. VGG distance is about 0.52 with it and about 0.65 without, consistently across seeds.
