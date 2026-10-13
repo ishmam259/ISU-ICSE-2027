@@ -134,21 +134,25 @@ class TargetedState:
 
 
 def make_translator(camera, edits, ref_camera=None):
-    """camera: a CameraMatchTranslator (camera_v2). Returns a translate(image, aux) function with fallback.
+    """camera: a CameraMatchTranslator (camera_v2), or a function seed -> camera (V1.2 per-scene exposure).
+    edits: {family: strength}, or a function seed -> edits (V1.2 per-scene variation).
+    Returns a translate(image, aux) function with fallback.
     ref_camera (default: camera) is what the guards compare against and what a failing scene falls back to; V1.1's
     low-light variant runs its own camera but is still checked against camera_v2."""
     ref_camera = ref_camera or camera
+    assert not callable(ref_camera) or hasattr(ref_camera, "translate"), "ref_camera must be fixed"
 
     def translate(image, auxiliary_data=None):
         stem = (auxiliary_data or {}).get("stem", "")
         seed = int(stem[-5:]) if stem[-5:].isdigit() else 0
         ref = ref_camera.translate(image, {"stem": stem})
         try:
-            edited, mask = apply(image, stem, edits, seed)
+            edited, mask = apply(image, stem, edits(seed) if callable(edits) else edits, seed)
         except FileNotFoundError:
             TargetedState.fallbacks.append((stem, "no mask/depth"))
             return ref
-        out = camera.translate(edited, {"stem": stem})
+        cam = camera if hasattr(camera, "translate") else camera(seed)
+        out = cam.translate(edited, {"stem": stem})
         ok, why = guard(ref, out, mask)
         if not ok:
             TargetedState.fallbacks.append((stem, why))
