@@ -113,7 +113,6 @@ def run(ref, cands, n_boot=500, clip=False, validity=False):
                          "better": bool(hi < 0)}
         if validity:  # TEAM_UPDATE task 3a: our mask check (masks_v2) of the candidate vs the ref, per scene
             from validity_check import check, TAU
-            import numpy as np
             fails = []
             for s, ri, ci in zip(stems, res[ref + ":imgs"], res[name + ":imgs"]):
                 m = np.asarray(Image.open(targeted.MASKS / f"{s}_mask.png"))
