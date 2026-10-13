@@ -6,7 +6,6 @@ The eval template runs `make` on Kaggle inside the pinned environment (reports/r
 """
 import argparse
 import hashlib
-import io
 import json
 import sys
 from pathlib import Path
@@ -32,9 +31,11 @@ def make(translator, data, stems=STEMS):
     out = {}
     for s in stems:
         img = tr.translate(Image.open(Path(data) / "images" / f"{s}_sim.png").convert("RGB"), {"stem": s})
-        buf = io.BytesIO()
-        img.save(buf, "PNG")  # hash the encoded PNG, exactly what goes into generated/
-        out[s] = hashlib.sha256(buf.getvalue()).hexdigest()
+        # hash the decoded pixels, not the PNG bytes: zlib builds differ between Windows and Linux (same pixels,
+        # different compressed bytes; found 2026-10-13)
+        import numpy as np
+        a = np.ascontiguousarray(np.asarray(img.convert("RGB")))
+        out[s] = hashlib.sha256(str(a.shape).encode() + a.tobytes()).hexdigest()
     return {"translator": translator, "versions": versions(), "hashes": out}
 
 

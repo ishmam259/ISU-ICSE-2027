@@ -20,6 +20,7 @@ ap.add_argument("--tier", default="t1", choices=["t1", "t2"])
 ap.add_argument("--regression", action="store_true")
 ap.add_argument("--owner", default="farhantahsinkhan")
 ap.add_argument("--slug", required=True)
+ap.add_argument("--datasets", nargs="*", default=[], help="extra Kaggle datasets, e.g. owner/isu-masks-v2")
 ap.add_argument("--sources", nargs="*", default=["nasreenakhter229/isu-v0-2d-failure-cache",
                                                   "nasreenakhter229/isu-v0-4-camera-short"])
 a = ap.parse_args()
@@ -55,7 +56,7 @@ push.mkdir(exist_ok=True)
 (push / "run.py").write_text(t, encoding="utf-8")
 meta = {"id": f"{a.owner}/{a.slug}", "title": a.slug, "code_file": "run.py", "language": "python",
         "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_internet": True,
-        "machine_shape": "NvidiaTeslaT4", "dataset_sources": ["farhantahsinkhan/isu-challenge-base-v0"],
+        "machine_shape": "NvidiaTeslaT4", "dataset_sources": ["farhantahsinkhan/isu-challenge-base-v0"] + a.datasets,
         "competition_sources": [], "kernel_sources": a.sources, "model_sources": []}
 (push / "kernel-metadata.json").write_text(json.dumps(meta, indent=1))
 print("built", push, meta["id"], cfg)
