@@ -87,12 +87,23 @@ def class_mask(classes, names):
     return np.isin(classes, [SEG_CLASSES.index(n) for n in names])
 
 
-def protect_mask(data_dir, stem, classes, max_area=0.025, min_pixels=300, feather=3):
-    """Soft mask (1 = keep synthetic pixels): label-critical classes plus any other small region."""
+@functools.lru_cache(maxsize=2048)
+def _protect_mask_cached(data_dir, stem, max_area, min_pixels, feather):
     seg = _seg_image(data_dir, stem)
-    q = (seg.astype(np.int32) // 6).reshape(-1, 3)
-    _, inv, counts = np.unique(q, axis=0, return_inverse=True, return_counts=True)
-    small = (counts >= min_pixels) & (counts <= max_area * q.shape[0])
-    mask = small[inv.ravel()].reshape(seg.shape[:2]) | class_mask(classes, PROTECTED_CLASSES)
+    q = seg.astype(np.int32) // 6
+    packed = ((q[..., 0] << 16) | (q[..., 1] << 8) | q[..., 2]).ravel()  # 1-D unique is much faster
+    _, inv, counts = np.unique(packed, return_inverse=True, return_counts=True)
+    small = (counts >= min_pixels) & (counts <= max_area * packed.shape[0])
+    mask = small[inv].reshape(seg.shape[:2]) | class_mask(class_map(data_dir, stem), PROTECTED_CLASSES)
     mask = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8))
-    return cv2.GaussianBlur(mask.astype(np.float32), (0, 0), feather)
+    out = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), feather)
+    out.setflags(write=False)
+    return out
+
+
+def protect_mask(data_dir, stem, classes=None, max_area=0.025, min_pixels=300, feather=3):
+    """Soft mask (1 = keep synthetic pixels): label-critical classes plus any other small region. Cached.
+
+    `classes` is accepted for backward compatibility; the class map is looked up (cached) internally.
+    """
+    return _protect_mask_cached(str(data_dir), stem, max_area, min_pixels, feather)

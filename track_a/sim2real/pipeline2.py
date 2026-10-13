@@ -259,15 +259,26 @@ def load_student(path, device="cuda"):
 
 
 @torch.inference_mode()
-def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None):
-    """Input attacks -> student -> low light -> camera model [-> LED specks if `led` is given]."""
+def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, protect=False):
+    """Input attacks -> student [-> restore protected regions] -> low light -> camera [-> LED specks].
+
+    protect=True copies label-critical regions (phone, belt, small objects) back from the attacked
+    input, as Pipeline 1 does; use it with the v3c student. `led` is a fit_led_model() result.
+    """
     device = next(net.parameters()).device
     x = torch.from_numpy(student_input(data_dir, stem)).permute(2, 0, 1)[None].to(device).float() / 255
     h, w = x.shape[-2:]
     x = F.pad(x, (0, (-w) % 32, 0, (-h) % 32), mode="replicate")
     with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
         y = net(x)
-    gen = (y[0, :, :h, :w].float().clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()
+    if protect:
+        from .segmentation import protect_mask
+
+        gen = y[0, :, :h, :w].float().clamp(0, 1).permute(1, 2, 0).cpu().numpy() * 255
+        m = protect_mask(data_dir, stem)[..., None]
+        gen = np.clip(m * teacher_input(data_dir, stem).astype(np.float32) + (1 - m) * gen, 0, 255).astype(np.uint8)
+    else:
+        gen = (y[0, :, :h, :w].float().clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()
     gen = attack_low_light(gen, class_map(data_dir, stem))
     if not use_camera:
         return gen
@@ -373,9 +384,20 @@ def build_matched_pairs(fake_imgs, real_imgs, per_fake=20, per_real=60, keep=0.5
     return [(fc[k], rc[int(idx[k])], float(best[k])) for k in order]
 
 
+def _redness(x):
+    """How much a pixel is saturated red (0 for non-red pixels)."""
+    return F.relu(x[:, 0] - torch.maximum(x[:, 1], x[:, 2]) - 0.15)
+
+
 def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path, out_path, clean_real=True,
-                     steps=3000, batch=12, lr_g=5e-5, lr_d=2e-4, lambda_perc=0.5, lambda_adv=0.02, log=print, seed=0):
-    """EPE-style fine-tune of a student. clean_real=True is v3b (LED specks removed from real photos).
+                     steps=3000, batch=12, lr_g=5e-5, lr_d=2e-4, lambda_perc=0.5, lambda_adv=0.02, lambda_red=10.0,
+                     log=print, seed=0):
+    """EPE-style fine-tune of a student.
+
+    Defaults give v3c: clean_real=True removes LED specks from real photos (v3b) and lambda_red=10
+    penalises saturated red that the teacher target (after the same camera) does not have, which
+    stops the student painting red blobs. Use pipeline2(..., protect=True, led=...) at inference.
+    v3 = clean_real=False, lambda_red=0; v3b = clean_real=True, lambda_red=0.
 
     Keep `real_stems` disjoint from the scenes used to compare methods (we trained the discriminator
     on 0-29 and compared on 30-59), since the realism metrics use the same real photos.
@@ -427,6 +449,8 @@ def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path
         l1, lp = F.l1_loss(pred, yb), perc(pred, yb)
         adv = -disc(fake).mean()
         loss_g = l1 + lambda_perc * lp + lambda_adv * adv
+        if lambda_red:
+            loss_g = loss_g + lambda_red * F.relu(_redness(fake) - _redness(cam(yb, gb, vb))).mean()
         opt_g.zero_grad(set_to_none=True)
         loss_g.backward()
         opt_g.step()

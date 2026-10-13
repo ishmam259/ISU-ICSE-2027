@@ -165,3 +165,18 @@ def add_led_dots(img, led, seed=0):
         a = cv2.GaussianBlur(patch, (0, 0), 0.6)[..., None]
         out[y0:y1, x0:x1] = a * col + (1 - a) * out[y0:y1, x0:x1]
     return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def red_blob_pixels(img, ref, min_area=40):
+    """Pixels in saturated-red blobs larger than an LED speck that are not red in `ref`.
+
+    A sanity check for generated images (student v3 painted such blobs in 57/60 scenes, v3b in
+    44/60, v3c in 0/60). `ref` is the input the image was generated from.
+    """
+    f = img.astype(np.int16)
+    red = (f[..., 0] > 150) & (f[..., 0] - np.maximum(f[..., 1], f[..., 2]) > 70)
+    rf = ref.astype(np.int16)
+    was_red = rf[..., 0] - np.maximum(rf[..., 1], rf[..., 2]) > 40
+    new = red & ~cv2.dilate(was_red.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+    n, _, stats, _ = cv2.connectedComponentsWithStats(new.astype(np.uint8))
+    return int(sum(stats[i, cv2.CC_STAT_AREA] for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > min_area))

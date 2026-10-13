@@ -60,6 +60,9 @@ def main():
     parser.add_argument("--download", action="store_true", help="download the dataset first")
     parser.add_argument("--method", choices=("identity", "stage0", "pipeline1", "pipeline2"), default="pipeline1")
     parser.add_argument("--student", default="student_v1.pt", help="Pipeline 2 checkpoint (see train_student)")
+    parser.add_argument("--v3c", action="store_true",
+                        help="Pipeline 2 as used with the v3c student: restore protected regions and paint "
+                             "LED specks (fitted on real photos sample_00000-00029)")
     parser.add_argument("--name", help="submission folder name (default: the method)")
     parser.add_argument("--out-dir", default="submissions")
     parser.add_argument("--scenes", choices=("paired", "all"), default="paired",
@@ -97,7 +100,14 @@ def main():
         from .pipeline2 import load_student, pipeline2
 
         net = load_student(args.student)
-        translate = lambda stem: pipeline2(net, camera, data_dir, stem, seed=args.seed)  # noqa: E731
+        led = None
+        if args.v3c:
+            from .camera_model import fit_led_model
+
+            led = fit_led_model(data_dir, paired_stems(data_dir)[:30])
+        translate = lambda stem: pipeline2(  # noqa: E731
+            net, camera, data_dir, stem, seed=args.seed, led=led, protect=args.v3c
+        )
     else:
         from .pipeline1 import load_sd_pipeline, pipeline1
 

@@ -79,16 +79,27 @@ Multi-seed rows give mean ± standard deviation over seeds 0–2. "det." means d
 | **Pipeline 2 student v1** | 0.767 | 0.137 | 141.6 | **0.64** |
 | Pipeline 2 student v2 (+ plain GAN) | 0.767 | 0.154 | 153.0 | 0.63 |
 | Pipeline 2 student v3 (+ EPE-style GAN) | **0.833** | **0.120** | 140.2 | 0.60 |
-| **Pipeline 2 student v3b** (v3, LED specks removed from real photos + painted) | **0.833** | 0.126 | **135.5** | 0.63 |
+| Pipeline 2 student v3b (v3, LED specks removed from real photos + painted) | **0.833** | 0.126 | 135.5 | 0.63 |
+| **Pipeline 2 student v3c** (v3b + no-new-red penalty + protected regions) | 0.767 | 0.130 | **135.1** | **0.65** |
 
-**Current candidates:**
-- **Pipeline 2 student v1** is the main candidate. On unseen scenes its realism is within the teacher's seed noise. It has better validity and failure rate, it is deterministic and about 10× faster.
+**Candidates before v3c** (the main candidate is now v3c, see below):
+- **Pipeline 2 student v1:** on unseen scenes its realism is within the teacher's seed noise. It has better validity and failure rate, it is deterministic and about 10× faster.
 - **Pipeline 1 + v1 at strength 0.35** is the realism-first alternative.
 - The plain GAN fine-tune (student v2) made realism worse. Its discriminator compared the raw student output, which comes before low light and the camera model, with real photos, so it learned the camera difference.
 - **Student v3/v3b** (`train_student_v3`) follow *Enhancing Photorealism Enhancement* (Richter et al.). The output goes through a **differentiable low light + camera model** (`DiffCamera`) before a **VGG-feature discriminator**, and synthetic and real patches are **matched by content** in VGG space.
   - v3 improved KID but learned to paint the real camera's **red LED specks** as large blobs.
   - v3b removes the specks from real photos before the discriminator and paints them deterministically (`camera_model.add_led_dots`, fitted with `fit_led_model`: about 10 fixed spots plus about 15 random specks per image). v3b has the best held-out FID and keeps student-v1 validity.
-  - **Known issue:** v3b still sometimes paints a red or magenta blob on the driver (once over the phone). Next fixes: copy protected regions back in Pipeline 2 (as Pipeline 1 does), and penalise newly generated saturated red.
+  - v3b still painted red or magenta blobs (in 44/60 scenes by `camera_model.red_blob_pixels`; once over the phone).
+  - **v3c** (the `train_student_v3` defaults) adds a **no-new-red penalty** (saturated red the teacher target doesn't have) and, at inference, `pipeline2(..., protect=True, led=...)` copies the phone, belt and small objects back from the input. **Red blobs: 0/60.** v3/v3b's higher failure rates were partly caused by their own blobs.
+  - On all 60 scenes v3c has FID 118.0 (Pipeline 1 averages 120.0), KID 0.112, SAM 0.63 / boundary F1 0.74, failure 0.82, about 0.2 s/scene end to end.
+
+**Current main candidate: Pipeline 2 student v3c.** It has the best validity of any method, realism at or above Pipeline 1's on unseen scenes, no artifacts, and it is deterministic and fast. Build it with:
+
+```bash
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v1 --out student_v1.pt
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v1 --v3c-from student_v1.pt --out student_v3c.pt
+python -m sim2real.make_submission --data-dir ../data --method pipeline2 --student student_v3c.pt --v3c --name p2_v3c
+```
 
 Findings from the ablation:
 - **`low_light` drives realism.** The real cabin is darker than the renders. VGG distance is about 0.52 with it and about 0.65 without, consistently across seeds.

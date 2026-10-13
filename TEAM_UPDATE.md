@@ -24,14 +24,20 @@ Everything new since the starter kit, in one place:
 
 5. **NEW: Pipeline 2, a distilled one-step student** (`track_a/sim2real/pipeline2.py`, `train_student.py`). It's a U-Net with an ImageNet ResNet-34 encoder (RGB + canny + depth in), trained with L1 + VGG losses to copy Pipeline 1's outputs. It trains on the ~1,000 unpaired scenes only; the 60 paired scenes stay held out.
    - **About 10× faster than Pipeline 1, and deterministic.** The network itself is a few milliseconds; the rest is pre- and post-processing.
-   - **On scenes 30–59** (unseen by every model), it matches Pipeline 1's realism within seed noise (KID 0.137 vs 0.130 ± 0.019) and is **better on SAM validity (0.64 vs 0.53) and failure rate (0.77 vs 0.71)**. **It's now the main candidate.**
+   - **On scenes 30–59** (unseen by every model), it matches Pipeline 1's realism within seed noise (KID 0.137 vs 0.130 ± 0.019) and is **better on SAM validity (0.64 vs 0.53) and failure rate (0.77 vs 0.71)**. (Superseded by v3c, see point 9.)
    - A GAN fine-tune against real photos (student v2) made realism *worse*. It's kept in the code for reproducibility but not used.
    - The trained checkpoint (about 100 MB) isn't in git; ask me for it.
 6. **NEW: image-editing models tested and rejected.** Qwen-Image-Edit-2509 gave the most realistic images and faces, but it **moves geometry** (SAM boundary F1 0.28–0.34 vs 0.59) and **sometimes invents people** (2 of 40 edits added a passenger or cloned the driver). That's the same problem the ISU-Test paper reported for NanoBanana and GPT-Image. Details are in the sim2real README.
 8. **NEW: student v3/v3b (EPE-style GAN), `train_student_v3` in `pipeline2.py`.** v2's plain GAN failed because its discriminator compared the student output *before* the camera model with real photos. v3 adds a **differentiable camera model**, a **VGG-feature discriminator** and **content-matched patches** (after Richter et al., *Enhancing Photorealism Enhancement*).
    - On held-out scenes 30–59, v3b has the **best FID of any method** (135.5; Pipeline 1 averages 138 ± 8), **failure rate 0.83** (the highest) and validity as good as student v1 (SAM 0.63).
    - v3 learned to paint the real camera's red LED specks as big blobs. v3b removes them from the real photos and paints realistic specks in the camera model instead (`camera_model.add_led_dots`).
-   - **Not solved yet:** v3b occasionally still paints a red blob on the driver, once over the phone. Next: copy protected regions back in Pipeline 2 and penalise new saturated red. Until that's fixed, **student v1 stays the safe main candidate**.
+   - v3b still painted red blobs, in 44/60 scenes by our counter (`camera_model.red_blob_pixels`), once over the phone.
+9. **NEW: student v3c is now the MAIN CANDIDATE.** It's v3b plus a **no-new-red penalty** in training, and **protected-region compositing** in Pipeline 2 (phone, belt and small objects copied back from the input, as Pipeline 1 does).
+   - **Red blobs: 0/60** (v3b had 44/60). v3/v3b's higher failure rates were partly caused by their own blobs.
+   - **Scenes 30–59 (unseen):** failure 0.77, KID 0.130, **FID 135.1**, **SAM 0.65 / boundary F1 0.73**. That's the best validity of any method, and realism at or above Pipeline 1's (KID 0.130 ± 0.019, FID 138 ± 8).
+   - **All 60 scenes:** FID 118.0 vs Pipeline 1's 120.0.
+   - About 0.2 s/scene end to end, and deterministic.
+   - **How to build it:** see "Current main candidate" in `track_a/sim2real/README.md`. Use `train_student --v3c-from student_v1.pt`, then `make_submission --method pipeline2 --v3c`. The checkpoint isn't in git; ask me for it.
 7. **Faster class masks.** `segmentation.class_map` now classifies each unique colour once and caches the result. That's about 8× faster with identical output.
 
 ## Rules and facts from the organizers (Lev)
@@ -51,6 +57,6 @@ Everything new since the starter kit, in one place:
 
 ## Next
 
-1. Decide between student v1 (validity and speed) and Pipeline 1 (realism) once Lev answers how SAM validity is used.
+1. Confirm v3c with 3 seeds of the camera noise/LED painting, and get Lev's answer on how SAM validity is used.
 2. Generate all ~1,060 scenes for the actual submission.
 3. Optional: Pipeline 1 on a stronger base model (Qwen-Image + structure ControlNet) for more realism without geometry drift.
