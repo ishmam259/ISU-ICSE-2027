@@ -41,6 +41,7 @@ T0 = time.time()
 CONFIG = {"candidate": "camera_v1", "ref": "identity", "tier": "t1", "regression": False}  # set by build.py
 SOURCES = {}  # Scripts/<filename> -> source, filled by build.py (camera_model.py, translator.py, make_submission.py)
 ASSETS = {}   # path relative to the repo root -> text (e.g. Processed Dataset/camera_v1/params.json), filled by build.py
+GEN_REQS = ""  # requirements-generator.txt, filled by build.py; installed to TMP/genlibs, used only by the gen stage
 EXPECT = {}   # regression expectations, filled by build.py
 BUDGET = {"gen": (8 * 60, 45 * 60), "fail": (30 * 60, 120 * 60), "confirm": (10 * 60, 60 * 60),
           "moon": (25 * 60, 75 * 60), "sam": (12 * 60, 180 * 60), "realism": (4 * 60, 30 * 60),
@@ -195,6 +196,11 @@ def st_gen(data):
             {"total_seconds": total, "images": len(todo), "seconds_per_image": total / len(todo),
              "cli_seconds_per_scene": total / 60, "hardware": "kaggle cpu (1 process)"}, indent=1))
         log(f"gen DONE {role}={name}: {len(todo)} images, {total / len(todo):.3f} s/image")
+        import repro_check
+        r = repro_check.make(name, data)
+        REP.mkdir(parents=True, exist_ok=True)
+        (REP / f"repro_{name}.json").write_text(json.dumps(r, indent=1))
+        log(f"repro hashes {name}: {len(r['hashes'])} scenes, versions {r['versions']}")
 
 
 def st_fail(data):
@@ -444,6 +450,8 @@ def run_streamed(label):
     if label == "sam" and CONFIG["tier"] == "t2":
         exp, mx = 100 * 60, 180 * 60
     env = dict(os.environ, PYTHONUNBUFFERED="1", STAGE_LIMIT=str(int(mx)))
+    if label == "gen":  # pinned generator environment (PLAN V1 entry condition 6)
+        env["PYTHONPATH"] = str(TMP / "genlibs") + os.pathsep + env.get("PYTHONPATH", "")
     log(f"start {label} (expected ~{fmt(exp)}, limit {fmt(mx)})")
     p = subprocess.Popen([sys.executable, str(SELF), label], env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True)
@@ -490,6 +498,8 @@ def driver():
     sh('pip install -q "transformers>=4.57,<5" accelerate einops torch-fidelity torchmetrics scikit-image')
     if not KIT.exists():
         sh(f"git clone -q {STARTER_KIT[0]} {KIT} && git -C {KIT} checkout -q {STARTER_KIT[1]}")
+    (TMP / "requirements-generator.txt").write_text(GEN_REQS)
+    sh(f"pip install -q --no-deps --target {TMP / 'genlibs'} -r {TMP / 'requirements-generator.txt'}")
     log("setup done")
     order = ["gen", "fail", "confirm", "sam", "realism", "clip", "moon"] + (["verify"] if CONFIG["tier"] == "t2" else [])
     codes = {}

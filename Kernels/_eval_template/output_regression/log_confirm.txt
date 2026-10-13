@@ -1,0 +1,15 @@
+[    0.0s] process start argv=['confirm']
+[   10.2s] confirm: 4 changed scenes ['sample_00006', 'sample_00021', 'sample_00031', 'sample_00040']
+The image processor of type `Qwen2VLImageProcessor` is now loaded as a fast processor by default, even if the model checkpoint was saved with a slow processor. This is a breaking change and may produce slightly different outputs. To continue using the slow processor, instantiate this class with `use_fast=False`. Note that this behavior will be extended to all models in a future release.
+`torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
+Loading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.04s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.21s/it]
+Loading checkpoint shards: 100%|██████████| 2/2 [00:08<00:00,  4.18s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[   91.8s] confirm sample_00006: D+ votes {'candidate': [True, True, True], 'ref': [False, False, False]} genuine ['suitcase_location']
+[  153.7s] confirm sample_00021: D- votes {'candidate': [False, False, False], 'ref': [True, True, True]} genuine []
+[  214.3s] confirm sample_00031: D+ votes {'candidate': [True, True, True], 'ref': [False, False, False]} genuine ['driver_safety_belt']
+[  277.4s] confirm sample_00040: unconfirmed votes {'candidate': [False, False, False], 'ref': [True, False, False]} genuine []
+[  277.4s] confirm DONE: D+ 2 D- 1 net 1 genuine D+ 2

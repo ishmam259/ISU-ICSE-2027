@@ -37,7 +37,7 @@ expect = {
                                           .read_text())["sam_mean"]),
 }
 sources = {n: (root / "Scripts" / n).read_text(encoding="utf-8")
-           for n in ("camera_model.py", "translator.py", "make_submission.py")}
+           for n in ("camera_model.py", "translator.py", "make_submission.py", "repro_check.py")}
 assets = {str(p.relative_to(root)).replace("\\", "/"): p.read_text()
           for p in (root / "Processed Dataset").glob("camera_v*/params.json")}
 t = (here / "run.py").read_text(encoding="utf-8")
@@ -47,6 +47,7 @@ t = t.replace('CONFIG = {"candidate": "camera_v1", "ref": "identity", "tier": "t
 t = t.replace("SOURCES = {}  # Scripts/<filename>", f"SOURCES = {sources!r}  # Scripts/<filename>")
 t = t.replace("ASSETS = {}   # path relative", f"ASSETS = {assets!r}   # path relative")
 t = t.replace("EXPECT = {}   # regression", f"EXPECT = {expect!r}   # regression")
+t = t.replace('GEN_REQS = ""  # requirements', f"GEN_REQS = {(root / 'requirements-generator.txt').read_text()!r}  # requirements")
 push = here.parent / f"_push_{a.slug}"
 push.mkdir(exist_ok=True)
 (push / "run.py").write_text(t, encoding="utf-8")
