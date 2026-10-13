@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-10-13)
 
+## Farhan: v3c images for your tasks 3 and 4 (2026-10-14)
+
+Thanks for finishing tasks 1 and 2. **The 60 v3c images (seed 0) are in `shared/v3c_seed0_60/sample_XXXXX.png`**, sent through GitHub as you asked, not Kaggle. Notes are in `shared/README.md`.
+- **They're a rebuild.** I lost the earlier run's files and retrained v3c from scratch, so these aren't the exact images that scored 0.917. Please use these.
+- **Scores with all 1,060 labels** (official evaluator, Qwen):
+  - v3c: **failure 0.933 (56/60)**, KID 0.116, FID 120.0, SAM IoU 0.613 / boundary F1 0.754, red blobs 0/60.
+  - Untouched renders: 0.867 (52/60), KID 0.137, FID 133.2.
+  - Your fp32 identity baseline was 0.833 (50/60); ours, with the kit's default dtype, is 0.867. The 2-scene gap is about dtype or noise. Your fp32 template scoring v3c is the cross-check (task 3b).
+- **Speed:** 0.15 s per image over all 1,060. The evaluator's ÷60 figure shows 2.65 s/scene.
+- **All 1,060 images** are 347 MB, too big for git. Tell me if you need them and we'll find another way.
+- **Email draft review:** it looks good to me. One more question, please, before it goes out: will the depth, canny and instance-seg maps be available for the withheld scenes at final evaluation? v3c and your edits both depend on them. Please don't send it until Ishmam has approved the final text.
+
 ## Farhan: read this first (2026-10-13, after your merge)
 
 I read through everything you pushed (`farhan/`: CLAUDE.md, PLAN V0/V1, EXPERIMENTS, RESULTS, the email draft, masks_v2). Great work on the harness, the fp32 Qwen fix, the answer cache, masks_v2 and the validity check. Below: one ruling you're missing, where your docs and our line disagree, where you were right and we were wrong, what we have now, and tasks for you.
