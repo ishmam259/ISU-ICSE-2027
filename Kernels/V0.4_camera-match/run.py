@@ -5,6 +5,7 @@ folder (generated/ + generation_times.json) and checks it.
 Stages (each a subprocess with live log, 60 s heartbeat, time limit):
   gen      CPU: Scripts/camera_model.py (embedded) with params fitted on half A; timed -> generation_times.json
   fail60   GPU0+1: official evaluate_failure_rate, Qwen fp32, ALL 1,060 labels, answer cache seeded from V0.2d
+  moon60   (full only) Moondream guardrail on the 60: untouched renders and our images, official prompt
   sam60    official evaluate_validity (SAM) simulated vs generated on the 60
   realism  official evaluate_public_realism on the 60
   verify   (full only) 1,060 PNGs, 960x540 RGB, stems match, generation_times.json present
@@ -31,7 +32,7 @@ T0 = time.time()
 MODE = "short"  # set by build.py
 CAMERA_SRC = ""  # filled by build.py
 PARAMS = {}  # filled by build.py
-BUDGET = {"gen": (6 * 60, 40 * 60), "fail60": (20 * 60, 90 * 60), "sam60": (12 * 60, 45 * 60),
+BUDGET = {"gen": (6 * 60, 40 * 60), "fail60": (20 * 60, 90 * 60), "moon60": (25 * 60, 75 * 60), "sam60": (12 * 60, 45 * 60),
           "realism": (4 * 60, 30 * 60), "verify": (60, 15 * 60)}
 RUNNING = {}
 
@@ -94,7 +95,8 @@ def patch_pins(fp32_split=False):
 class CachedAnalyzer:
     """Kit Qwen analyzer behind a disk cache. Same outputs as the kit (Qwen is deterministic per image + prompt)."""
 
-    def __init__(self, cache_path):
+    def __init__(self, cache_path, factory=None):
+        self.factory = factory
         self.cache_path = Path(cache_path)
         self.cache = json.loads(self.cache_path.read_text()) if self.cache_path.exists() else {}
         self.inner = None
@@ -103,7 +105,7 @@ class CachedAnalyzer:
     def _model(self):
         if self.inner is None:
             import image_metrics_utils as U
-            self.inner = U.Qwen25VLAnalyzer()
+            self.inner = self.factory() if self.factory else U.Qwen25VLAnalyzer()
         return self.inner
 
     @staticmethod
@@ -189,6 +191,30 @@ def fail60(data):
     empty = [r["image"] for r in fr["images"] if not r["real_prediction"] or not r["generated_prediction"]]
     log(f"fail60 DONE: failure {fr['failures']}/{fr['executed']} = {fr['failure_rate']}, prompt {len(fr['prompt'])} chars, "
         f"cache hits {an.hits} misses {an.misses}, unparseable {len(empty)} {empty}, {time.perf_counter() - t:.0f}s")
+
+
+def moon60(data):
+    """Moondream guardrail (secondary VLM): official evaluate_failure_rate, all 1,060 labels, on the untouched
+    renders (baseline with the official prompt) and on our images. Real-photo answers are computed once (cache)."""
+    patch_pins()
+    sys.path.insert(0, str(KIT / "track_a"))
+    os.chdir(KIT / "track_a")
+    import image_metrics_utils as U
+    import track_a_metrics as M
+    an = CachedAnalyzer(WORK / "reports" / "moondream_cache.json",
+                        lambda: U.MoondreamAnalyzer(revision="2025-06-21", device="cuda", seed=0))
+    (WORK / "reports").mkdir(exist_ok=True)
+    out = {}
+    for tag in ("identity", "camera"):
+        F = folders60(data)
+        if tag == "identity":  # the untouched render as "generated"
+            for p in F["simulated"].glob("*_sim.png"):
+                shutil.copy(p, F["generated"] / p.name.replace("_sim.png", ".png"))
+        fr = M.evaluate_failure_rate(F, an)
+        (WORK / "reports" / f"report_moon60_{tag}.json").write_text(json.dumps({"failure_raw": fr}, indent=1, default=str))
+        out[tag] = f"{fr['failures']}/{fr['executed']}"
+        log(f"moon60 {tag}: failure {fr['failures']}/{fr['executed']} = {fr['failure_rate']}, prompt {len(fr['prompt'])} chars")
+    log(f"moon60 DONE {out} (cache hits {an.hits} misses {an.misses})")
 
 
 def sam60(data):
@@ -289,7 +315,7 @@ def driver():
     log("setup done")
     codes = {"gen": run_streamed("gen", ["gen"])}
     if codes["gen"] == 0:
-        for st in ("fail60", "sam60", "realism") + (("verify",) if MODE == "full" else ()):
+        for st in ("fail60", "sam60", "realism") + (("moon60", "verify") if MODE == "full" else ()):
             codes[st] = run_streamed(st, [st])
     stop.set()
     (WORK / "summary.json").write_text(json.dumps({"mode": MODE, "exit_codes": codes,
@@ -302,6 +328,6 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         import faulthandler  # print every thread's stack shortly before the watchdog kill
         faulthandler.dump_traceback_later(max(60, int(os.environ.get("STAGE_LIMIT", "7200")) - 120), exit=False)
-        {"gen": gen, "fail60": fail60, "sam60": sam60, "realism": realism, "verify": verify}[sys.argv[1]](find_data())
+        {"gen": gen, "fail60": fail60, "moon60": moon60, "sam60": sam60, "realism": realism, "verify": verify}[sys.argv[1]](find_data())
     else:
         driver()
