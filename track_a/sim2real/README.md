@@ -36,20 +36,24 @@ Pipeline 1 needs a CUDA GPU.
 
 These come from the official evaluator on the 60 paired scenes, with Qwen2.5-VL-3B as the failure model. KID and FID compare against the real images; SAM IoU is the class-agnostic structural validity between synthetic and generated images.
 
-| Method | Failure rate | KID ↓ | FID ↓ | SAM IoU |
-|---|---|---|---|---|
-| identity (raw synthetic) | 0.817 | 0.136 | 133.2 | 1.00 |
-| Stage 0 (camera model) | 0.733 | 0.130 | 131.9 | 0.71 |
-| Pipeline 1, no attacks | 0.700 | 0.098 | 117.4 | 0.56 |
-| Pipeline 1 + v1 attacks | 0.817 | **0.093** | **113.8** | 0.53 |
-| Pipeline 1 + v2 attacks, strength 0.20 | 0.817 | 0.122 | 121.4 | 0.60 |
+| Method | Seeds | Failure rate | KID ↓ | FID ↓ | SAM IoU |
+|---|---|---|---|---|---|
+| identity (raw synthetic) | – | 0.817 | 0.136 | 133.2 | 1.00 |
+| Stage 0 (camera model) | 1 | 0.733 | 0.130 | 131.9 | 0.71 |
+| Pipeline 1, no attacks | 1 | 0.700 | 0.098 | 117.4 | 0.56 |
+| **Pipeline 1 + v1 attacks** | 3 | **0.794 ± 0.025** | **0.102 ± 0.010** | **120.0 ± 5.6** | 0.52 ± 0.02 |
+| Pipeline 1 + v3 attacks | 3 | 0.778 ± 0.010 | 0.112 ± 0.009 | 123.4 ± 7.8 | 0.49 ± 0.02 |
+| Pipeline 1 + v3, strength 0.25 | 3 | 0.761 ± 0.051 | 0.122 ± 0.007 | 123.5 ± 5.1 | 0.56 ± 0.01 |
+| Pipeline 1 + v2, strength 0.20 | 1 | 0.817 | 0.122 | 121.4 | 0.60 |
+
+Multi-seed rows give mean ± standard deviation over seeds 0–2. **v1 at strength 0.35 is the current best.**
 
 Findings from the ablation:
-- **`low_light` drives realism.** The real cabin is darker than the renders.
+- **`low_light` drives realism.** The real cabin is darker than the renders. VGG distance is about 0.52 with it and about 0.65 without, consistently across seeds.
 - **`babyseat_camo` drives failures.** Baby-seat feature failures went from 26 to 35 of 45 scenes.
 - **The suitcase attacks have no effect.**
 - **`dark_shirt` is within noise.**
-- **Single-seed failure-rate differences under about 0.08 are noise.** Any input change shifts the diffusion output everywhere, so use several seeds.
+- **Single seeds are noisy on 60 images.** FID moves by 5–8 points, KID by about 0.01 and failure rate by up to 0.05 between diffusion seeds. Any input change shifts the diffusion output everywhere. Compare methods on 3 or more seeds, and trust KID, VGG distance and SAM IoU over a single FID number.
 
 ## Dataset and evaluator quirks we found
 
