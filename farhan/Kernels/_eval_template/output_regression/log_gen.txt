@@ -1,0 +1,5 @@
+[    0.0s] process start argv=['gen']
+[   23.9s] gen candidate=camera_v1 60/60 0.382 s/img ETA ~0h00m
+[   23.9s] gen DONE candidate=camera_v1: 60 images, 0.382 s/image
+[   36.9s] gen ref=identity 60/60 0.217 s/img ETA ~0h00m
+[   36.9s] gen DONE ref=identity: 60 images, 0.217 s/image

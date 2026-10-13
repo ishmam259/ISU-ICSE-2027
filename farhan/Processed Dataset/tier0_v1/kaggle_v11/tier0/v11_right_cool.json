@@ -1,0 +1,63 @@
+{
+ "ref": "camera_v2",
+ "kid_ref": 0.11414216274117583,
+ "cands": {
+  "v11_right_cool": {
+   "kid": 0.10921935350198142,
+   "fallbacks": [
+    [
+     "sample_00000",
+     "belt guard: contrast_keep 0.3356"
+    ],
+    [
+     "sample_00023",
+     "belt guard: contrast_keep 0.839"
+    ],
+    [
+     "sample_00030",
+     "belt guard: contrast_keep 0.8162"
+    ],
+    [
+     "sample_00054",
+     "belt guard: contrast_keep 0.8849"
+    ],
+    [
+     "sample_00056",
+     "belt guard: contrast_keep 0.8915"
+    ]
+   ],
+   "fallback_pct": 0.08333333333333333,
+   "s_per_img": 1.7446005994166665,
+   "A": {
+    "dkid": -0.005592643365019967,
+    "ci90": [
+     -0.01055728521879038,
+     1.1983942347735155e-05
+    ],
+    "kid_ref": 0.1162819837918243,
+    "non_inferior": true,
+    "better": false
+   },
+   "B": {
+    "dkid": -0.004028161282026321,
+    "ci90": [
+     -0.010356098945732395,
+     0.0006670945751708009
+    ],
+    "kid_ref": 0.10717453856548564,
+    "non_inferior": true,
+    "better": false
+   },
+   "all": {
+    "dkid": -0.0049228092391944145,
+    "ci90": [
+     -0.008636693920049865,
+     -0.0012762067810766053
+    ],
+    "kid_ref": 0.11414216274117583,
+    "non_inferior": true,
+    "better": true
+   }
+  }
+ }
+}

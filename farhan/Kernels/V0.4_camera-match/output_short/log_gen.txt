@@ -1,0 +1,4 @@
+[    0.0s] process start argv=['gen']
+[   20.5s] gen 50/60 0.389 s/img ETA ~0h00m
+[   24.3s] gen 60/60 0.387 s/img ETA ~0h00m
+[   24.3s] gen DONE 60 images, 0.387 s/scene

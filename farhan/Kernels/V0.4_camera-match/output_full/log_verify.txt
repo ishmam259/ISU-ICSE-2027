@@ -1,0 +1,2 @@
+[    0.0s] process start argv=['verify']
+[    1.0s] verify OK: 1060/1060 images, wrong size/mode 0, missing [], extra []

@@ -1,0 +1,102 @@
+"""Tier 0 for V1 generators (PLAN V1 §3.2, §4.3.3): validity/fallback + realism vs the reference, local CPU, no VLM.
+
+For each candidate translator on the 60 paired scenes (reported per half): fallback rate (targeted.TargetedState),
+Inception pool features of the generated images and of the 60 real photos, then KID(candidate) - KID(ref) with a
+paired bootstrap over scenes (500 resamples). Non-inferior: 90% CI upper bound of ΔKID <= +5% of KID(ref).
+
+  python Scripts/tier0_v1.py --ref camera_v2 --cands v10_shade_0.2 v10_shade_0.4 ...
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "Scripts"))
+DATA = Path(os.environ.get("ISU_DATA", ROOT / "Raw Dataset Collection" / "V0" / "base"))
+OUT = Path(os.environ.get("ISU_TIER0_OUT", ROOT / "Processed Dataset" / "tier0_v1"))
+
+
+def inception():
+    import torch
+    from torchmetrics.image.kid import KernelInceptionDistance
+    kid = KernelInceptionDistance(subset_size=2)
+    kid.inception.eval()
+
+    def feats(images):
+        out = []
+        with torch.no_grad():
+            for im in images:
+                t = torch.from_numpy(np.asarray(im.convert("RGB").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]
+                out.append(kid.inception(t).double().numpy()[0])
+        return np.stack(out)
+    return feats
+
+
+def kid_mmd(x, y):
+    """Unbiased polynomial-kernel MMD^2 (the KID estimator) between feature sets x (gen) and y (real)."""
+    d = x.shape[1]
+    k = lambda a, b: (a @ b.T / d + 1) ** 3
+    m, n = len(x), len(y)
+    kxx, kyy, kxy = k(x, x), k(y, y), k(x, y)
+    return ((kxx.sum() - np.trace(kxx)) / (m * (m - 1)) + (kyy.sum() - np.trace(kyy)) / (n * (n - 1))
+            - 2 * kxy.mean())
+
+
+def run(ref, cands, n_boot=500):
+    from translator import TRANSLATORS
+    import targeted
+    halves = json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text())
+    stems = sorted(halves["A"] + halves["B"])
+    feats = inception()
+    real = feats([Image.open(DATA / "real" / f"{s}_real.jpg") for s in stems])
+    res = {}
+    for name in [ref] + cands:
+        targeted.TargetedState.fallbacks = []
+        tr = TRANSLATORS[name]()
+        t = time.perf_counter()
+        imgs = [tr.translate(Image.open(DATA / "images" / f"{s}_sim.png").convert("RGB"), {"stem": s}) for s in stems]
+        sec = (time.perf_counter() - t) / len(stems)
+        res[name] = {"feats": feats(imgs), "fallbacks": list(targeted.TargetedState.fallbacks), "s_per_img": sec}
+        print(f"{name}: generated 60, {len(res[name]['fallbacks'])} fallbacks, {sec:.2f} s/img", flush=True)
+    rng = np.random.default_rng(0)
+    rf = res[ref]["feats"]
+    out = {"ref": ref, "kid_ref": float(kid_mmd(rf, real)), "cands": {}}
+    for name in cands:
+        cf = res[name]["feats"]
+        row = {"kid": float(kid_mmd(cf, real)), "fallbacks": res[name]["fallbacks"],
+               "fallback_pct": len(res[name]["fallbacks"]) / len(stems), "s_per_img": res[name]["s_per_img"]}
+        for half in ("A", "B", "all"):
+            idx = np.array([i for i, s in enumerate(stems) if half == "all" or s in halves[half]])
+            deltas = []
+            for _ in range(n_boot):
+                b = rng.choice(idx, len(idx), replace=True)
+                deltas.append(kid_mmd(cf[b], real[b]) - kid_mmd(rf[b], real[b]))
+            deltas = np.array(deltas)
+            k_ref = kid_mmd(rf[idx], real[idx])
+            lo, hi = np.percentile(deltas, [5, 95])
+            row[half] = {"dkid": float(kid_mmd(cf[idx], real[idx]) - k_ref), "ci90": [float(lo), float(hi)],
+                         "kid_ref": float(k_ref), "non_inferior": bool(hi <= 0.05 * abs(k_ref)),
+                         "better": bool(hi < 0)}
+        out["cands"][name] = row
+        print(f"  {name}: fallback {row['fallback_pct']:.0%}  dKID all {row['all']['dkid']:+.4f} "
+              f"CI90 [{row['all']['ci90'][0]:+.4f},{row['all']['ci90'][1]:+.4f}]  non-inf A/B "
+              f"{row['A']['non_inferior']}/{row['B']['non_inferior']}  better A/B {row['A']['better']}/{row['B']['better']}",
+              flush=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    tag = "_".join(cands)[:80]
+    (OUT / f"{tag}.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ref", default="camera_v2")
+    ap.add_argument("--cands", nargs="+", required=True)
+    a = ap.parse_args()
+    run(a.ref, a.cands)

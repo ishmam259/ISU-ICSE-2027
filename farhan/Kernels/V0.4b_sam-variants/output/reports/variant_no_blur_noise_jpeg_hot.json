@@ -1,0 +1,18 @@
+{
+ "variant": "no_blur_noise_jpeg_hot",
+ "overrides": {
+  "blur": 0,
+  "noise": 0,
+  "jpeg_quality": 100,
+  "hot_pixels": 0
+ },
+ "sam_mean": 0.20069236079464772,
+ "sam_p95": 0.29186769638035126,
+ "sam_max": 0.3931530964425106,
+ "R_win": 11,
+ "fid": 129.9619903564453,
+ "kid": 0.12517963349819183,
+ "fid_sim": 133.1941375732422,
+ "kid_sim": 0.13623100519180298,
+ "seconds": 820
+}

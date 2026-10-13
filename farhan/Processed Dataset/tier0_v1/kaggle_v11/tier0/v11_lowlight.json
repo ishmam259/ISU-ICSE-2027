@@ -1,0 +1,67 @@
+{
+ "ref": "camera_v2",
+ "kid_ref": 0.11414216274117583,
+ "cands": {
+  "v11_lowlight": {
+   "kid": 0.1342029487244365,
+   "fallbacks": [
+    [
+     "sample_00028",
+     "mask check: {'object': 'baby_seat', 'px': 36696, 'edge_corr': 0.9575, 'contrast_keep': 0.1731, 'pass': False}"
+    ],
+    [
+     "sample_00036",
+     "belt guard: contrast_keep 0.7755"
+    ],
+    [
+     "sample_00037",
+     "belt guard: contrast_keep 0.7083"
+    ],
+    [
+     "sample_00043",
+     "belt guard: contrast_keep 0.6896"
+    ],
+    [
+     "sample_00048",
+     "belt guard: contrast_keep 0.3661"
+    ],
+    [
+     "sample_00057",
+     "mask check: {'object': 'baby_seat', 'px': 37386, 'edge_corr': 0.9631, 'contrast_keep': 0.0738, 'pass': False}"
+    ]
+   ],
+   "fallback_pct": 0.1,
+   "s_per_img": 1.7408432851333335,
+   "A": {
+    "dkid": 0.019837450234336806,
+    "ci90": [
+     0.010932297602791552,
+     0.028870183285312597
+    ],
+    "kid_ref": 0.1162819837918243,
+    "non_inferior": false,
+    "better": false
+   },
+   "B": {
+    "dkid": 0.02021099624441325,
+    "ci90": [
+     0.011401489157638478,
+     0.02760572833563004
+    ],
+    "kid_ref": 0.10717453856548564,
+    "non_inferior": false,
+    "better": false
+   },
+   "all": {
+    "dkid": 0.020060785983260665,
+    "ci90": [
+     0.014252094939401118,
+     0.02589519077554052
+    ],
+    "kid_ref": 0.11414216274117583,
+    "non_inferior": false,
+    "better": false
+   }
+  }
+ }
+}

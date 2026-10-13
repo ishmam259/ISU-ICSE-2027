@@ -1,0 +1,384 @@
+[    0.0s] process start argv=['sam']
+  [sam1] [    0.0s] process start argv=['sam_worker', '60', '1', '2']
+  [sam0] [    0.0s] process start argv=['sam_worker', '60', '0', '2']
+  [sam0] Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [sam0] Device set to use cuda:0
+  [sam1] Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+  [sam1] Device set to use cuda:0
+  [sam0] mapping: {'simulated': {'sample_00000': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00000_sim.png'), 'sample_00002': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00002_sim.png'), 'sample_00004': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00004_sim.png'), 'sample_00006': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00006_sim.png'), 'sample_00008': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00008_sim.png'), 'sample_00010': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00010_sim.png'), 'sample_00012': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00012_sim.png'), 'sample_00014': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00014_sim.png'), 'sample_00016': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00016_sim.png'), 'sample_00018': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00018_sim.png'), 'sample_00020': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00020_sim.png'), 'sample_00022': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00022_sim.png'), 'sample_00024': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00024_sim.png'), 'sample_00026': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00026_sim.png'), 'sample_00028': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00028_sim.png'), 'sample_00030': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00030_sim.png'), 'sample_00032': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00032_sim.png'), 'sample_00034': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00034_sim.png'), 'sample_00036': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00036_sim.png'), 'sample_00038': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00038_sim.png'), 'sample_00040': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00040_sim.png'), 'sample_00042': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00042_sim.png'), 'sample_00044': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00044_sim.png'), 'sample_00046': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00046_sim.png'), 'sample_00048': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00048_sim.png'), 'sample_00050': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00050_sim.png'), 'sample_00052': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00052_sim.png'), 'sample_00054': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00054_sim.png'), 'sample_00056': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00056_sim.png'), 'sample_00058': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00058_sim.png')}, 'generated': {'sample_00000': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00000.png'), 'sample_00002': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00002.png'), 'sample_00004': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00004.png'), 'sample_00006': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00006.png'), 'sample_00008': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00008.png'), 'sample_00010': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00010.png'), 'sample_00012': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00012.png'), 'sample_00014': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00014.png'), 'sample_00016': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00016.png'), 'sample_00018': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00018.png'), 'sample_00020': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00020.png'), 'sample_00022': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00022.png'), 'sample_00024': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00024.png'), 'sample_00026': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00026.png'), 'sample_00028': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00028.png'), 'sample_00030': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00030.png'), 'sample_00032': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00032.png'), 'sample_00034': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00034.png'), 'sample_00036': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00036.png'), 'sample_00038': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00038.png'), 'sample_00040': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00040.png'), 'sample_00042': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00042.png'), 'sample_00044': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00044.png'), 'sample_00046': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00046.png'), 'sample_00048': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00048.png'), 'sample_00050': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00050.png'), 'sample_00052': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00052.png'), 'sample_00054': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00054.png'), 'sample_00056': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00056.png'), 'sample_00058': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00058.png')}}
+  [sam0] common stems: {'sample_00002', 'sample_00056', 'sample_00010', 'sample_00012', 'sample_00050', 'sample_00058', 'sample_00018', 'sample_00048', 'sample_00032', 'sample_00034', 'sample_00038', 'sample_00036', 'sample_00020', 'sample_00054', 'sample_00042', 'sample_00000', 'sample_00006', 'sample_00016', 'sample_00046', 'sample_00026', 'sample_00008', 'sample_00022', 'sample_00028', 'sample_00014', 'sample_00052', 'sample_00030', 'sample_00040', 'sample_00024', 'sample_00004', 'sample_00044'}
+  [sam0] Found 30 pairs for segmentation evaluation.
+  [sam0] Pair details: {'stem': 'sample_00000', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00000_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00000.png')}
+  [sam0] Processing pair 1/30: sample_00000
+  [sam1] mapping: {'simulated': {'sample_00001': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00001_sim.png'), 'sample_00003': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00003_sim.png'), 'sample_00005': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00005_sim.png'), 'sample_00007': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00007_sim.png'), 'sample_00009': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00009_sim.png'), 'sample_00011': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00011_sim.png'), 'sample_00013': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00013_sim.png'), 'sample_00015': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00015_sim.png'), 'sample_00017': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00017_sim.png'), 'sample_00019': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00019_sim.png'), 'sample_00021': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00021_sim.png'), 'sample_00023': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00023_sim.png'), 'sample_00025': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00025_sim.png'), 'sample_00027': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00027_sim.png'), 'sample_00029': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00029_sim.png'), 'sample_00031': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00031_sim.png'), 'sample_00033': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00033_sim.png'), 'sample_00035': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00035_sim.png'), 'sample_00037': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00037_sim.png'), 'sample_00039': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00039_sim.png'), 'sample_00041': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00041_sim.png'), 'sample_00043': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00043_sim.png'), 'sample_00045': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00045_sim.png'), 'sample_00047': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00047_sim.png'), 'sample_00049': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00049_sim.png'), 'sample_00051': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00051_sim.png'), 'sample_00053': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00053_sim.png'), 'sample_00055': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00055_sim.png'), 'sample_00057': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00057_sim.png'), 'sample_00059': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00059_sim.png')}, 'generated': {'sample_00001': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00001.png'), 'sample_00003': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00003.png'), 'sample_00005': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00005.png'), 'sample_00007': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00007.png'), 'sample_00009': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00009.png'), 'sample_00011': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00011.png'), 'sample_00013': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00013.png'), 'sample_00015': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00015.png'), 'sample_00017': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00017.png'), 'sample_00019': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00019.png'), 'sample_00021': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00021.png'), 'sample_00023': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00023.png'), 'sample_00025': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00025.png'), 'sample_00027': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00027.png'), 'sample_00029': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00029.png'), 'sample_00031': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00031.png'), 'sample_00033': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00033.png'), 'sample_00035': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00035.png'), 'sample_00037': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00037.png'), 'sample_00039': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00039.png'), 'sample_00041': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00041.png'), 'sample_00043': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00043.png'), 'sample_00045': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00045.png'), 'sample_00047': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00047.png'), 'sample_00049': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00049.png'), 'sample_00051': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00051.png'), 'sample_00053': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00053.png'), 'sample_00055': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00055.png'), 'sample_00057': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00057.png'), 'sample_00059': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00059.png')}}
+  [sam1] common stems: {'sample_00003', 'sample_00049', 'sample_00057', 'sample_00015', 'sample_00041', 'sample_00047', 'sample_00011', 'sample_00055', 'sample_00039', 'sample_00025', 'sample_00007', 'sample_00021', 'sample_00019', 'sample_00001', 'sample_00035', 'sample_00059', 'sample_00053', 'sample_00017', 'sample_00005', 'sample_00033', 'sample_00013', 'sample_00051', 'sample_00027', 'sample_00029', 'sample_00009', 'sample_00037', 'sample_00045', 'sample_00031', 'sample_00043', 'sample_00023'}
+  [sam1] Found 30 pairs for segmentation evaluation.
+  [sam1] Pair details: {'stem': 'sample_00001', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00001_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00001.png')}
+  [sam1] Processing pair 1/30: sample_00001
+  [sam1]   SAM simulated vs generated: 1/30 - sample_00001 (running SAM)
+  [sam0]   SAM simulated vs generated: 1/30 - sample_00000 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00002', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00002_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00002.png')}
+  [sam0] Processing pair 2/30: sample_00002
+  [sam0]   SAM simulated vs generated: 2/30 - sample_00002 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00003', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00003_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00003.png')}
+  [sam1] Processing pair 2/30: sample_00003
+  [sam1]   SAM simulated vs generated: 2/30 - sample_00003 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00004', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00004_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00004.png')}
+  [sam0] Processing pair 3/30: sample_00004
+  [sam0]   SAM simulated vs generated: 3/30 - sample_00004 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00005', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00005_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00005.png')}
+  [sam1] Processing pair 3/30: sample_00005
+  [sam1]   SAM simulated vs generated: 3/30 - sample_00005 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00006', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00006_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00006.png')}
+  [sam0] Processing pair 4/30: sample_00006
+  [sam0]   SAM simulated vs generated: 4/30 - sample_00006 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00007', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00007_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00007.png')}
+  [sam1] Processing pair 4/30: sample_00007
+  [sam1]   SAM simulated vs generated: 4/30 - sample_00007 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00008', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00008_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00008.png')}
+  [sam0] Processing pair 5/30: sample_00008
+  [sam0]   SAM simulated vs generated: 5/30 - sample_00008 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00009', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00009_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00009.png')}
+  [sam1] Processing pair 5/30: sample_00009
+  [sam1]   SAM simulated vs generated: 5/30 - sample_00009 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00010', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00010_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00010.png')}
+  [sam0] Processing pair 6/30: sample_00010
+  [sam0]   SAM simulated vs generated: 6/30 - sample_00010 (running SAM)
+  [sam0] You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+  [sam1] Pair details: {'stem': 'sample_00011', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00011_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00011.png')}
+  [sam1] Processing pair 6/30: sample_00011
+  [sam1]   SAM simulated vs generated: 6/30 - sample_00011 (running SAM)
+  [sam1] You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+  [sam0] Pair details: {'stem': 'sample_00012', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00012_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00012.png')}
+  [sam0] Processing pair 7/30: sample_00012
+  [sam0]   SAM simulated vs generated: 7/30 - sample_00012 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00013', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00013_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00013.png')}
+  [sam1] Processing pair 7/30: sample_00013
+  [sam1]   SAM simulated vs generated: 7/30 - sample_00013 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00014', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00014_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00014.png')}
+  [sam0] Processing pair 8/30: sample_00014
+  [sam0]   SAM simulated vs generated: 8/30 - sample_00014 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00015', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00015_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00015.png')}
+  [sam1] Processing pair 8/30: sample_00015
+  [sam1]   SAM simulated vs generated: 8/30 - sample_00015 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00016', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00016_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00016.png')}
+  [sam0] Processing pair 9/30: sample_00016
+  [sam0]   SAM simulated vs generated: 9/30 - sample_00016 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00017', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00017_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00017.png')}
+  [sam1] Processing pair 9/30: sample_00017
+  [sam1]   SAM simulated vs generated: 9/30 - sample_00017 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00018', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00018_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00018.png')}
+  [sam0] Processing pair 10/30: sample_00018
+  [sam0]   SAM simulated vs generated: 10/30 - sample_00018 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00019', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00019_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00019.png')}
+  [sam1] Processing pair 10/30: sample_00019
+  [sam1]   SAM simulated vs generated: 10/30 - sample_00019 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00020', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00020_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00020.png')}
+  [sam0] Processing pair 11/30: sample_00020
+  [sam0]   SAM simulated vs generated: 11/30 - sample_00020 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00021', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00021_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00021.png')}
+  [sam1] Processing pair 11/30: sample_00021
+  [sam1]   SAM simulated vs generated: 11/30 - sample_00021 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00022', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00022_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00022.png')}
+  [sam0] Processing pair 12/30: sample_00022
+  [sam0]   SAM simulated vs generated: 12/30 - sample_00022 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00023', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00023_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00023.png')}
+  [sam1] Processing pair 12/30: sample_00023
+  [sam1]   SAM simulated vs generated: 12/30 - sample_00023 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00024', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00024_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00024.png')}
+  [sam0] Processing pair 13/30: sample_00024
+  [sam0]   SAM simulated vs generated: 13/30 - sample_00024 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00025', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00025_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00025.png')}
+  [sam1] Processing pair 13/30: sample_00025
+  [sam1]   SAM simulated vs generated: 13/30 - sample_00025 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00026', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00026_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00026.png')}
+  [sam0] Processing pair 14/30: sample_00026
+  [sam0]   SAM simulated vs generated: 14/30 - sample_00026 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00027', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00027_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00027.png')}
+  [sam1] Processing pair 14/30: sample_00027
+  [sam1]   SAM simulated vs generated: 14/30 - sample_00027 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00028', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00028_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00028.png')}
+  [sam0] Processing pair 15/30: sample_00028
+  [sam0]   SAM simulated vs generated: 15/30 - sample_00028 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00029', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00029_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00029.png')}
+  [sam1] Processing pair 15/30: sample_00029
+  [sam1]   SAM simulated vs generated: 15/30 - sample_00029 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00030', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00030_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00030.png')}
+  [sam0] Processing pair 16/30: sample_00030
+  [sam0]   SAM simulated vs generated: 16/30 - sample_00030 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00031', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00031_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00031.png')}
+  [sam1] Processing pair 16/30: sample_00031
+  [sam1]   SAM simulated vs generated: 16/30 - sample_00031 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00032', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00032_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00032.png')}
+  [sam0] Processing pair 17/30: sample_00032
+  [sam0]   SAM simulated vs generated: 17/30 - sample_00032 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00033', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00033_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00033.png')}
+  [sam1] Processing pair 17/30: sample_00033
+  [sam1]   SAM simulated vs generated: 17/30 - sample_00033 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00034', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00034_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00034.png')}
+  [sam0] Processing pair 18/30: sample_00034
+  [sam0]   SAM simulated vs generated: 18/30 - sample_00034 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00035', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00035_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00035.png')}
+  [sam1] Processing pair 18/30: sample_00035
+  [sam1]   SAM simulated vs generated: 18/30 - sample_00035 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00036', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00036_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00036.png')}
+  [sam0] Processing pair 19/30: sample_00036
+  [sam0]   SAM simulated vs generated: 19/30 - sample_00036 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00037', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00037_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00037.png')}
+  [sam1] Processing pair 19/30: sample_00037
+  [sam1]   SAM simulated vs generated: 19/30 - sample_00037 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00038', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00038_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00038.png')}
+  [sam0] Processing pair 20/30: sample_00038
+  [sam0]   SAM simulated vs generated: 20/30 - sample_00038 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00039', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00039_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00039.png')}
+  [sam1] Processing pair 20/30: sample_00039
+  [sam1]   SAM simulated vs generated: 20/30 - sample_00039 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00040', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00040_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00040.png')}
+  [sam0] Processing pair 21/30: sample_00040
+  [sam0]   SAM simulated vs generated: 21/30 - sample_00040 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00041', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00041_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00041.png')}
+  [sam1] Processing pair 21/30: sample_00041
+  [sam1]   SAM simulated vs generated: 21/30 - sample_00041 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00042', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00042_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00042.png')}
+  [sam0] Processing pair 22/30: sample_00042
+  [sam0]   SAM simulated vs generated: 22/30 - sample_00042 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00043', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00043_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00043.png')}
+  [sam1] Processing pair 22/30: sample_00043
+  [sam1]   SAM simulated vs generated: 22/30 - sample_00043 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00044', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00044_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00044.png')}
+  [sam0] Processing pair 23/30: sample_00044
+  [sam0]   SAM simulated vs generated: 23/30 - sample_00044 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00045', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00045_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00045.png')}
+  [sam1] Processing pair 23/30: sample_00045
+  [sam1]   SAM simulated vs generated: 23/30 - sample_00045 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00046', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00046_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00046.png')}
+  [sam0] Processing pair 24/30: sample_00046
+  [sam0]   SAM simulated vs generated: 24/30 - sample_00046 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00047', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00047_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00047.png')}
+  [sam1] Processing pair 24/30: sample_00047
+  [sam1]   SAM simulated vs generated: 24/30 - sample_00047 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00048', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00048_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00048.png')}
+  [sam0] Processing pair 25/30: sample_00048
+  [sam0]   SAM simulated vs generated: 25/30 - sample_00048 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00049', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00049_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00049.png')}
+  [sam1] Processing pair 25/30: sample_00049
+  [sam1]   SAM simulated vs generated: 25/30 - sample_00049 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00050', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00050_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00050.png')}
+  [sam0] Processing pair 26/30: sample_00050
+  [sam0]   SAM simulated vs generated: 26/30 - sample_00050 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00051', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00051_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00051.png')}
+  [sam1] Processing pair 26/30: sample_00051
+  [sam1]   SAM simulated vs generated: 26/30 - sample_00051 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00052', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00052_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00052.png')}
+  [sam0] Processing pair 27/30: sample_00052
+  [sam0]   SAM simulated vs generated: 27/30 - sample_00052 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00053', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00053_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00053.png')}
+  [sam1] Processing pair 27/30: sample_00053
+  [sam1]   SAM simulated vs generated: 27/30 - sample_00053 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00054', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00054_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00054.png')}
+  [sam0] Processing pair 28/30: sample_00054
+  [sam0]   SAM simulated vs generated: 28/30 - sample_00054 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00055', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00055_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00055.png')}
+  [sam1] Processing pair 28/30: sample_00055
+  [sam1]   SAM simulated vs generated: 28/30 - sample_00055 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00056', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00056_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00056.png')}
+  [sam0] Processing pair 29/30: sample_00056
+  [sam0]   SAM simulated vs generated: 29/30 - sample_00056 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00057', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00057_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00057.png')}
+  [sam1] Processing pair 29/30: sample_00057
+  [sam1]   SAM simulated vs generated: 29/30 - sample_00057 (running SAM)
+  [sam0] Pair details: {'stem': 'sample_00058', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_0/s/sample_00058_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_0/g/sample_00058.png')}
+  [sam0] Processing pair 30/30: sample_00058
+  [sam0]   SAM simulated vs generated: 30/30 - sample_00058 (running SAM)
+  [sam1] Pair details: {'stem': 'sample_00059', 'simulated': PosixPath('/tmp/isu/sam_camera_v1_1/s/sample_00059_sim.png'), 'generated': PosixPath('/tmp/isu/sam_camera_v1_1/g/sample_00059.png')}
+  [sam1] Processing pair 30/30: sample_00059
+  [sam1]   SAM simulated vs generated: 30/30 - sample_00059 (running SAM)
+  [sam0] mapping: {'simulated': {'sample_00000': PosixPath('/tmp/isu/sam_identity_0/s/sample_00000_sim.png'), 'sample_00002': PosixPath('/tmp/isu/sam_identity_0/s/sample_00002_sim.png'), 'sample_00004': PosixPath('/tmp/isu/sam_identity_0/s/sample_00004_sim.png'), 'sample_00006': PosixPath('/tmp/isu/sam_identity_0/s/sample_00006_sim.png'), 'sample_00008': PosixPath('/tmp/isu/sam_identity_0/s/sample_00008_sim.png'), 'sample_00010': PosixPath('/tmp/isu/sam_identity_0/s/sample_00010_sim.png'), 'sample_00012': PosixPath('/tmp/isu/sam_identity_0/s/sample_00012_sim.png'), 'sample_00014': PosixPath('/tmp/isu/sam_identity_0/s/sample_00014_sim.png'), 'sample_00016': PosixPath('/tmp/isu/sam_identity_0/s/sample_00016_sim.png'), 'sample_00018': PosixPath('/tmp/isu/sam_identity_0/s/sample_00018_sim.png'), 'sample_00020': PosixPath('/tmp/isu/sam_identity_0/s/sample_00020_sim.png'), 'sample_00022': PosixPath('/tmp/isu/sam_identity_0/s/sample_00022_sim.png'), 'sample_00024': PosixPath('/tmp/isu/sam_identity_0/s/sample_00024_sim.png'), 'sample_00026': PosixPath('/tmp/isu/sam_identity_0/s/sample_00026_sim.png'), 'sample_00028': PosixPath('/tmp/isu/sam_identity_0/s/sample_00028_sim.png'), 'sample_00030': PosixPath('/tmp/isu/sam_identity_0/s/sample_00030_sim.png'), 'sample_00032': PosixPath('/tmp/isu/sam_identity_0/s/sample_00032_sim.png'), 'sample_00034': PosixPath('/tmp/isu/sam_identity_0/s/sample_00034_sim.png'), 'sample_00036': PosixPath('/tmp/isu/sam_identity_0/s/sample_00036_sim.png'), 'sample_00038': PosixPath('/tmp/isu/sam_identity_0/s/sample_00038_sim.png'), 'sample_00040': PosixPath('/tmp/isu/sam_identity_0/s/sample_00040_sim.png'), 'sample_00042': PosixPath('/tmp/isu/sam_identity_0/s/sample_00042_sim.png'), 'sample_00044': PosixPath('/tmp/isu/sam_identity_0/s/sample_00044_sim.png'), 'sample_00046': PosixPath('/tmp/isu/sam_identity_0/s/sample_00046_sim.png'), 'sample_00048': PosixPath('/tmp/isu/sam_identity_0/s/sample_00048_sim.png'), 'sample_00050': PosixPath('/tmp/isu/sam_identity_0/s/sample_00050_sim.png'), 'sample_00052': PosixPath('/tmp/isu/sam_identity_0/s/sample_00052_sim.png'), 'sample_00054': PosixPath('/tmp/isu/sam_identity_0/s/sample_00054_sim.png'), 'sample_00056': PosixPath('/tmp/isu/sam_identity_0/s/sample_00056_sim.png'), 'sample_00058': PosixPath('/tmp/isu/sam_identity_0/s/sample_00058_sim.png')}, 'generated': {'sample_00000': PosixPath('/tmp/isu/sam_identity_0/g/sample_00000.png'), 'sample_00002': PosixPath('/tmp/isu/sam_identity_0/g/sample_00002.png'), 'sample_00004': PosixPath('/tmp/isu/sam_identity_0/g/sample_00004.png'), 'sample_00006': PosixPath('/tmp/isu/sam_identity_0/g/sample_00006.png'), 'sample_00008': PosixPath('/tmp/isu/sam_identity_0/g/sample_00008.png'), 'sample_00010': PosixPath('/tmp/isu/sam_identity_0/g/sample_00010.png'), 'sample_00012': PosixPath('/tmp/isu/sam_identity_0/g/sample_00012.png'), 'sample_00014': PosixPath('/tmp/isu/sam_identity_0/g/sample_00014.png'), 'sample_00016': PosixPath('/tmp/isu/sam_identity_0/g/sample_00016.png'), 'sample_00018': PosixPath('/tmp/isu/sam_identity_0/g/sample_00018.png'), 'sample_00020': PosixPath('/tmp/isu/sam_identity_0/g/sample_00020.png'), 'sample_00022': PosixPath('/tmp/isu/sam_identity_0/g/sample_00022.png'), 'sample_00024': PosixPath('/tmp/isu/sam_identity_0/g/sample_00024.png'), 'sample_00026': PosixPath('/tmp/isu/sam_identity_0/g/sample_00026.png'), 'sample_00028': PosixPath('/tmp/isu/sam_identity_0/g/sample_00028.png'), 'sample_00030': PosixPath('/tmp/isu/sam_identity_0/g/sample_00030.png'), 'sample_00032': PosixPath('/tmp/isu/sam_identity_0/g/sample_00032.png'), 'sample_00034': PosixPath('/tmp/isu/sam_identity_0/g/sample_00034.png'), 'sample_00036': PosixPath('/tmp/isu/sam_identity_0/g/sample_00036.png'), 'sample_00038': PosixPath('/tmp/isu/sam_identity_0/g/sample_00038.png'), 'sample_00040': PosixPath('/tmp/isu/sam_identity_0/g/sample_00040.png'), 'sample_00042': PosixPath('/tmp/isu/sam_identity_0/g/sample_00042.png'), 'sample_00044': PosixPath('/tmp/isu/sam_identity_0/g/sample_00044.png'), 'sample_00046': PosixPath('/tmp/isu/sam_identity_0/g/sample_00046.png'), 'sample_00048': PosixPath('/tmp/isu/sam_identity_0/g/sample_00048.png'), 'sample_00050': PosixPath('/tmp/isu/sam_identity_0/g/sample_00050.png'), 'sample_00052': PosixPath('/tmp/isu/sam_identity_0/g/sample_00052.png'), 'sample_00054': PosixPath('/tmp/isu/sam_identity_0/g/sample_00054.png'), 'sample_00056': PosixPath('/tmp/isu/sam_identity_0/g/sample_00056.png'), 'sample_00058': PosixPath('/tmp/isu/sam_identity_0/g/sample_00058.png')}}
+  [sam0] common stems: {'sample_00002', 'sample_00056', 'sample_00010', 'sample_00012', 'sample_00050', 'sample_00058', 'sample_00018', 'sample_00048', 'sample_00032', 'sample_00034', 'sample_00038', 'sample_00036', 'sample_00020', 'sample_00054', 'sample_00042', 'sample_00000', 'sample_00006', 'sample_00016', 'sample_00046', 'sample_00026', 'sample_00008', 'sample_00022', 'sample_00028', 'sample_00014', 'sample_00052', 'sample_00030', 'sample_00040', 'sample_00024', 'sample_00004', 'sample_00044'}
+  [sam0] Found 30 pairs for segmentation evaluation.
+  [sam0] Pair details: {'stem': 'sample_00000', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00000_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00000.png')}
+  [sam0] Processing pair 1/30: sample_00000
+  [sam0]   SAM simulated vs generated: 1/30 - sample_00000 (cached)
+  [sam0] Pair details: {'stem': 'sample_00002', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00002_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00002.png')}
+  [sam0] Processing pair 2/30: sample_00002
+  [sam1] mapping: {'simulated': {'sample_00001': PosixPath('/tmp/isu/sam_identity_1/s/sample_00001_sim.png'), 'sample_00003': PosixPath('/tmp/isu/sam_identity_1/s/sample_00003_sim.png'), 'sample_00005': PosixPath('/tmp/isu/sam_identity_1/s/sample_00005_sim.png'), 'sample_00007': PosixPath('/tmp/isu/sam_identity_1/s/sample_00007_sim.png'), 'sample_00009': PosixPath('/tmp/isu/sam_identity_1/s/sample_00009_sim.png'), 'sample_00011': PosixPath('/tmp/isu/sam_identity_1/s/sample_00011_sim.png'), 'sample_00013': PosixPath('/tmp/isu/sam_identity_1/s/sample_00013_sim.png'), 'sample_00015': PosixPath('/tmp/isu/sam_identity_1/s/sample_00015_sim.png'), 'sample_00017': PosixPath('/tmp/isu/sam_identity_1/s/sample_00017_sim.png'), 'sample_00019': PosixPath('/tmp/isu/sam_identity_1/s/sample_00019_sim.png'), 'sample_00021': PosixPath('/tmp/isu/sam_identity_1/s/sample_00021_sim.png'), 'sample_00023': PosixPath('/tmp/isu/sam_identity_1/s/sample_00023_sim.png'), 'sample_00025': PosixPath('/tmp/isu/sam_identity_1/s/sample_00025_sim.png'), 'sample_00027': PosixPath('/tmp/isu/sam_identity_1/s/sample_00027_sim.png'), 'sample_00029': PosixPath('/tmp/isu/sam_identity_1/s/sample_00029_sim.png'), 'sample_00031': PosixPath('/tmp/isu/sam_identity_1/s/sample_00031_sim.png'), 'sample_00033': PosixPath('/tmp/isu/sam_identity_1/s/sample_00033_sim.png'), 'sample_00035': PosixPath('/tmp/isu/sam_identity_1/s/sample_00035_sim.png'), 'sample_00037': PosixPath('/tmp/isu/sam_identity_1/s/sample_00037_sim.png'), 'sample_00039': PosixPath('/tmp/isu/sam_identity_1/s/sample_00039_sim.png'), 'sample_00041': PosixPath('/tmp/isu/sam_identity_1/s/sample_00041_sim.png'), 'sample_00043': PosixPath('/tmp/isu/sam_identity_1/s/sample_00043_sim.png'), 'sample_00045': PosixPath('/tmp/isu/sam_identity_1/s/sample_00045_sim.png'), 'sample_00047': PosixPath('/tmp/isu/sam_identity_1/s/sample_00047_sim.png'), 'sample_00049': PosixPath('/tmp/isu/sam_identity_1/s/sample_00049_sim.png'), 'sample_00051': PosixPath('/tmp/isu/sam_identity_1/s/sample_00051_sim.png'), 'sample_00053': PosixPath('/tmp/isu/sam_identity_1/s/sample_00053_sim.png'), 'sample_00055': PosixPath('/tmp/isu/sam_identity_1/s/sample_00055_sim.png'), 'sample_00057': PosixPath('/tmp/isu/sam_identity_1/s/sample_00057_sim.png'), 'sample_00059': PosixPath('/tmp/isu/sam_identity_1/s/sample_00059_sim.png')}, 'generated': {'sample_00001': PosixPath('/tmp/isu/sam_identity_1/g/sample_00001.png'), 'sample_00003': PosixPath('/tmp/isu/sam_identity_1/g/sample_00003.png'), 'sample_00005': PosixPath('/tmp/isu/sam_identity_1/g/sample_00005.png'), 'sample_00007': PosixPath('/tmp/isu/sam_identity_1/g/sample_00007.png'), 'sample_00009': PosixPath('/tmp/isu/sam_identity_1/g/sample_00009.png'), 'sample_00011': PosixPath('/tmp/isu/sam_identity_1/g/sample_00011.png'), 'sample_00013': PosixPath('/tmp/isu/sam_identity_1/g/sample_00013.png'), 'sample_00015': PosixPath('/tmp/isu/sam_identity_1/g/sample_00015.png'), 'sample_00017': PosixPath('/tmp/isu/sam_identity_1/g/sample_00017.png'), 'sample_00019': PosixPath('/tmp/isu/sam_identity_1/g/sample_00019.png'), 'sample_00021': PosixPath('/tmp/isu/sam_identity_1/g/sample_00021.png'), 'sample_00023': PosixPath('/tmp/isu/sam_identity_1/g/sample_00023.png'), 'sample_00025': PosixPath('/tmp/isu/sam_identity_1/g/sample_00025.png'), 'sample_00027': PosixPath('/tmp/isu/sam_identity_1/g/sample_00027.png'), 'sample_00029': PosixPath('/tmp/isu/sam_identity_1/g/sample_00029.png'), 'sample_00031': PosixPath('/tmp/isu/sam_identity_1/g/sample_00031.png'), 'sample_00033': PosixPath('/tmp/isu/sam_identity_1/g/sample_00033.png'), 'sample_00035': PosixPath('/tmp/isu/sam_identity_1/g/sample_00035.png'), 'sample_00037': PosixPath('/tmp/isu/sam_identity_1/g/sample_00037.png'), 'sample_00039': PosixPath('/tmp/isu/sam_identity_1/g/sample_00039.png'), 'sample_00041': PosixPath('/tmp/isu/sam_identity_1/g/sample_00041.png'), 'sample_00043': PosixPath('/tmp/isu/sam_identity_1/g/sample_00043.png'), 'sample_00045': PosixPath('/tmp/isu/sam_identity_1/g/sample_00045.png'), 'sample_00047': PosixPath('/tmp/isu/sam_identity_1/g/sample_00047.png'), 'sample_00049': PosixPath('/tmp/isu/sam_identity_1/g/sample_00049.png'), 'sample_00051': PosixPath('/tmp/isu/sam_identity_1/g/sample_00051.png'), 'sample_00053': PosixPath('/tmp/isu/sam_identity_1/g/sample_00053.png'), 'sample_00055': PosixPath('/tmp/isu/sam_identity_1/g/sample_00055.png'), 'sample_00057': PosixPath('/tmp/isu/sam_identity_1/g/sample_00057.png'), 'sample_00059': PosixPath('/tmp/isu/sam_identity_1/g/sample_00059.png')}}
+  [sam1] common stems: {'sample_00003', 'sample_00049', 'sample_00057', 'sample_00015', 'sample_00041', 'sample_00047', 'sample_00011', 'sample_00055', 'sample_00039', 'sample_00025', 'sample_00007', 'sample_00021', 'sample_00019', 'sample_00001', 'sample_00035', 'sample_00059', 'sample_00053', 'sample_00017', 'sample_00005', 'sample_00033', 'sample_00013', 'sample_00051', 'sample_00027', 'sample_00029', 'sample_00009', 'sample_00037', 'sample_00045', 'sample_00031', 'sample_00043', 'sample_00023'}
+  [sam1] Found 30 pairs for segmentation evaluation.
+  [sam1] Pair details: {'stem': 'sample_00001', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00001_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00001.png')}
+  [sam1] Processing pair 1/30: sample_00001
+  [sam0]   SAM simulated vs generated: 2/30 - sample_00002 (cached)
+  [sam0] Pair details: {'stem': 'sample_00004', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00004_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00004.png')}
+  [sam0] Processing pair 3/30: sample_00004
+  [sam1]   SAM simulated vs generated: 1/30 - sample_00001 (cached)
+  [sam1] Pair details: {'stem': 'sample_00003', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00003_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00003.png')}
+  [sam1] Processing pair 2/30: sample_00003
+  [sam0]   SAM simulated vs generated: 3/30 - sample_00004 (cached)
+  [sam0] Pair details: {'stem': 'sample_00006', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00006_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00006.png')}
+  [sam0] Processing pair 4/30: sample_00006
+  [sam1]   SAM simulated vs generated: 2/30 - sample_00003 (cached)
+  [sam1] Pair details: {'stem': 'sample_00005', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00005_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00005.png')}
+  [sam1] Processing pair 3/30: sample_00005
+  [sam0]   SAM simulated vs generated: 4/30 - sample_00006 (cached)
+  [sam0] Pair details: {'stem': 'sample_00008', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00008_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00008.png')}
+  [sam0] Processing pair 5/30: sample_00008
+  [sam1]   SAM simulated vs generated: 3/30 - sample_00005 (cached)
+  [sam1] Pair details: {'stem': 'sample_00007', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00007_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00007.png')}
+  [sam1] Processing pair 4/30: sample_00007
+  [sam0]   SAM simulated vs generated: 5/30 - sample_00008 (cached)
+  [sam0] Pair details: {'stem': 'sample_00010', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00010_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00010.png')}
+  [sam0] Processing pair 6/30: sample_00010
+  [sam1]   SAM simulated vs generated: 4/30 - sample_00007 (cached)
+  [sam1] Pair details: {'stem': 'sample_00009', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00009_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00009.png')}
+  [sam1] Processing pair 5/30: sample_00009
+  [sam0]   SAM simulated vs generated: 6/30 - sample_00010 (cached)
+  [sam0] Pair details: {'stem': 'sample_00012', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00012_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00012.png')}
+  [sam0] Processing pair 7/30: sample_00012
+  [sam1]   SAM simulated vs generated: 5/30 - sample_00009 (cached)
+  [sam1] Pair details: {'stem': 'sample_00011', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00011_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00011.png')}
+  [sam1] Processing pair 6/30: sample_00011
+  [sam0]   SAM simulated vs generated: 7/30 - sample_00012 (cached)
+  [sam0] Pair details: {'stem': 'sample_00014', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00014_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00014.png')}
+  [sam0] Processing pair 8/30: sample_00014
+  [sam1]   SAM simulated vs generated: 6/30 - sample_00011 (cached)
+  [sam1] Pair details: {'stem': 'sample_00013', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00013_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00013.png')}
+  [sam1] Processing pair 7/30: sample_00013
+  [sam0]   SAM simulated vs generated: 8/30 - sample_00014 (cached)
+  [sam0] Pair details: {'stem': 'sample_00016', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00016_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00016.png')}
+  [sam0] Processing pair 9/30: sample_00016
+  [sam1]   SAM simulated vs generated: 7/30 - sample_00013 (cached)
+  [sam1] Pair details: {'stem': 'sample_00015', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00015_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00015.png')}
+  [sam1] Processing pair 8/30: sample_00015
+  [sam0]   SAM simulated vs generated: 9/30 - sample_00016 (cached)
+  [sam0] Pair details: {'stem': 'sample_00018', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00018_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00018.png')}
+  [sam0] Processing pair 10/30: sample_00018
+  [sam1]   SAM simulated vs generated: 8/30 - sample_00015 (cached)
+  [sam1] Pair details: {'stem': 'sample_00017', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00017_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00017.png')}
+  [sam1] Processing pair 9/30: sample_00017
+  [sam0]   SAM simulated vs generated: 10/30 - sample_00018 (cached)
+  [sam0] Pair details: {'stem': 'sample_00020', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00020_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00020.png')}
+  [sam0] Processing pair 11/30: sample_00020
+  [sam1]   SAM simulated vs generated: 9/30 - sample_00017 (cached)
+  [sam1] Pair details: {'stem': 'sample_00019', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00019_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00019.png')}
+  [sam1] Processing pair 10/30: sample_00019
+  [sam0]   SAM simulated vs generated: 11/30 - sample_00020 (cached)
+  [sam0] Pair details: {'stem': 'sample_00022', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00022_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00022.png')}
+  [sam0] Processing pair 12/30: sample_00022
+  [sam1]   SAM simulated vs generated: 10/30 - sample_00019 (cached)
+  [sam1] Pair details: {'stem': 'sample_00021', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00021_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00021.png')}
+  [sam1] Processing pair 11/30: sample_00021
+  [sam0]   SAM simulated vs generated: 12/30 - sample_00022 (cached)
+  [sam0] Pair details: {'stem': 'sample_00024', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00024_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00024.png')}
+  [sam0] Processing pair 13/30: sample_00024
+  [sam1]   SAM simulated vs generated: 11/30 - sample_00021 (cached)
+  [sam1] Pair details: {'stem': 'sample_00023', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00023_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00023.png')}
+  [sam1] Processing pair 12/30: sample_00023
+  [sam0]   SAM simulated vs generated: 13/30 - sample_00024 (cached)
+  [sam0] Pair details: {'stem': 'sample_00026', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00026_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00026.png')}
+  [sam0] Processing pair 14/30: sample_00026
+  [sam1]   SAM simulated vs generated: 12/30 - sample_00023 (cached)
+  [sam1] Pair details: {'stem': 'sample_00025', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00025_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00025.png')}
+  [sam1] Processing pair 13/30: sample_00025
+  [sam0]   SAM simulated vs generated: 14/30 - sample_00026 (cached)
+  [sam0] Pair details: {'stem': 'sample_00028', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00028_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00028.png')}
+  [sam0] Processing pair 15/30: sample_00028
+  [sam1]   SAM simulated vs generated: 13/30 - sample_00025 (cached)
+  [sam1] Pair details: {'stem': 'sample_00027', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00027_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00027.png')}
+  [sam1] Processing pair 14/30: sample_00027
+  [sam0]   SAM simulated vs generated: 15/30 - sample_00028 (cached)
+  [sam0] Pair details: {'stem': 'sample_00030', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00030_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00030.png')}
+  [sam0] Processing pair 16/30: sample_00030
+  [sam1]   SAM simulated vs generated: 14/30 - sample_00027 (cached)
+  [sam1] Pair details: {'stem': 'sample_00029', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00029_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00029.png')}
+  [sam1] Processing pair 15/30: sample_00029
+  [sam0]   SAM simulated vs generated: 16/30 - sample_00030 (cached)
+  [sam0] Pair details: {'stem': 'sample_00032', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00032_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00032.png')}
+  [sam0] Processing pair 17/30: sample_00032
+  [sam1]   SAM simulated vs generated: 15/30 - sample_00029 (cached)
+  [sam1] Pair details: {'stem': 'sample_00031', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00031_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00031.png')}
+  [sam1] Processing pair 16/30: sample_00031
+  [sam0]   SAM simulated vs generated: 17/30 - sample_00032 (cached)
+  [sam0] Pair details: {'stem': 'sample_00034', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00034_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00034.png')}
+  [sam0] Processing pair 18/30: sample_00034
+  [sam1]   SAM simulated vs generated: 16/30 - sample_00031 (cached)
+  [sam1] Pair details: {'stem': 'sample_00033', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00033_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00033.png')}
+  [sam1] Processing pair 17/30: sample_00033
+  [sam0]   SAM simulated vs generated: 18/30 - sample_00034 (cached)
+  [sam0] Pair details: {'stem': 'sample_00036', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00036_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00036.png')}
+  [sam0] Processing pair 19/30: sample_00036
+  [sam1]   SAM simulated vs generated: 17/30 - sample_00033 (cached)
+  [sam1] Pair details: {'stem': 'sample_00035', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00035_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00035.png')}
+  [sam1] Processing pair 18/30: sample_00035
+  [sam0]   SAM simulated vs generated: 19/30 - sample_00036 (cached)
+  [sam0] Pair details: {'stem': 'sample_00038', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00038_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00038.png')}
+  [sam0] Processing pair 20/30: sample_00038
+  [sam1]   SAM simulated vs generated: 18/30 - sample_00035 (cached)
+  [sam1] Pair details: {'stem': 'sample_00037', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00037_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00037.png')}
+  [sam1] Processing pair 19/30: sample_00037
+  [sam0]   SAM simulated vs generated: 20/30 - sample_00038 (cached)
+  [sam0] Pair details: {'stem': 'sample_00040', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00040_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00040.png')}
+  [sam0] Processing pair 21/30: sample_00040
+  [sam1]   SAM simulated vs generated: 19/30 - sample_00037 (cached)
+  [sam1] Pair details: {'stem': 'sample_00039', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00039_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00039.png')}
+  [sam1] Processing pair 20/30: sample_00039
+  [sam0]   SAM simulated vs generated: 21/30 - sample_00040 (cached)
+  [sam0] Pair details: {'stem': 'sample_00042', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00042_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00042.png')}
+  [sam0] Processing pair 22/30: sample_00042
+  [sam1]   SAM simulated vs generated: 20/30 - sample_00039 (cached)
+  [sam1] Pair details: {'stem': 'sample_00041', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00041_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00041.png')}
+  [sam1] Processing pair 21/30: sample_00041
+  [sam0]   SAM simulated vs generated: 22/30 - sample_00042 (cached)
+  [sam0] Pair details: {'stem': 'sample_00044', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00044_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00044.png')}
+  [sam0] Processing pair 23/30: sample_00044
+  [sam1]   SAM simulated vs generated: 21/30 - sample_00041 (cached)
+  [sam1] Pair details: {'stem': 'sample_00043', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00043_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00043.png')}
+  [sam1] Processing pair 22/30: sample_00043
+  [sam0]   SAM simulated vs generated: 23/30 - sample_00044 (cached)
+  [sam0] Pair details: {'stem': 'sample_00046', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00046_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00046.png')}
+  [sam0] Processing pair 24/30: sample_00046
+  [sam1]   SAM simulated vs generated: 22/30 - sample_00043 (cached)
+  [sam1] Pair details: {'stem': 'sample_00045', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00045_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00045.png')}
+  [sam1] Processing pair 23/30: sample_00045
+  [sam0]   SAM simulated vs generated: 24/30 - sample_00046 (cached)
+  [sam0] Pair details: {'stem': 'sample_00048', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00048_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00048.png')}
+  [sam0] Processing pair 25/30: sample_00048
+  [sam1]   SAM simulated vs generated: 23/30 - sample_00045 (cached)
+  [sam1] Pair details: {'stem': 'sample_00047', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00047_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00047.png')}
+  [sam1] Processing pair 24/30: sample_00047
+  [sam0]   SAM simulated vs generated: 25/30 - sample_00048 (cached)
+  [sam0] Pair details: {'stem': 'sample_00050', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00050_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00050.png')}
+  [sam0] Processing pair 26/30: sample_00050
+  [sam1]   SAM simulated vs generated: 24/30 - sample_00047 (cached)
+  [sam1] Pair details: {'stem': 'sample_00049', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00049_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00049.png')}
+  [sam1] Processing pair 25/30: sample_00049
+  [sam0]   SAM simulated vs generated: 26/30 - sample_00050 (cached)
+  [sam0] Pair details: {'stem': 'sample_00052', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00052_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00052.png')}
+  [sam0] Processing pair 27/30: sample_00052
+  [sam1]   SAM simulated vs generated: 25/30 - sample_00049 (cached)
+  [sam1] Pair details: {'stem': 'sample_00051', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00051_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00051.png')}
+  [sam1] Processing pair 26/30: sample_00051
+  [sam0]   SAM simulated vs generated: 27/30 - sample_00052 (cached)
+  [sam0] Pair details: {'stem': 'sample_00054', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00054_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00054.png')}
+  [sam0] Processing pair 28/30: sample_00054
+  [sam1]   SAM simulated vs generated: 26/30 - sample_00051 (cached)
+  [sam1] Pair details: {'stem': 'sample_00053', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00053_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00053.png')}
+  [sam1] Processing pair 27/30: sample_00053
+  [sam0]   SAM simulated vs generated: 28/30 - sample_00054 (cached)
+  [sam0] Pair details: {'stem': 'sample_00056', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00056_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00056.png')}
+  [sam0] Processing pair 29/30: sample_00056
+  [sam1]   SAM simulated vs generated: 27/30 - sample_00053 (cached)
+  [sam1] Pair details: {'stem': 'sample_00055', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00055_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00055.png')}
+  [sam1] Processing pair 28/30: sample_00055
+  [sam0]   SAM simulated vs generated: 29/30 - sample_00056 (cached)
+  [sam0] Pair details: {'stem': 'sample_00058', 'simulated': PosixPath('/tmp/isu/sam_identity_0/s/sample_00058_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_0/g/sample_00058.png')}
+  [sam0] Processing pair 30/30: sample_00058
+  [sam1]   SAM simulated vs generated: 28/30 - sample_00055 (cached)
+  [sam1] Pair details: {'stem': 'sample_00057', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00057_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00057.png')}
+  [sam1] Processing pair 29/30: sample_00057
+  [sam0]   SAM simulated vs generated: 30/30 - sample_00058 (cached)
+  [sam1]   SAM simulated vs generated: 29/30 - sample_00057 (cached)
+  [sam1] Pair details: {'stem': 'sample_00059', 'simulated': PosixPath('/tmp/isu/sam_identity_1/s/sample_00059_sim.png'), 'generated': PosixPath('/tmp/isu/sam_identity_1/g/sample_00059.png')}
+  [sam1] Processing pair 30/30: sample_00059
+  [sam1]   SAM simulated vs generated: 30/30 - sample_00059 (cached)
+[  470.7s] sam candidate: n=60 mean 0.249 p95 0.328 max 0.365 <=0.10 0.0%
+[  470.7s] sam ref: n=60 mean 0.000 p95 0.000 max 0.000 <=0.10 100.0%
+[  470.7s] sam DONE: images over ref+0.10: 60

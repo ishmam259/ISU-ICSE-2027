@@ -1,0 +1,26 @@
+{
+ "candidate": {
+  "official_failing": {
+   "mean_cosine_distance": 0.10050135105848312,
+   "images": 50,
+   "model": "openai/clip-vit-base-patch32"
+  },
+  "fixed_60": {
+   "mean_cosine_distance": 0.10234399139881134,
+   "images": 60,
+   "model": "openai/clip-vit-base-patch32"
+  }
+ },
+ "ref": {
+  "official_failing": {
+   "mean_cosine_distance": 0.07817110419273376,
+   "images": 50,
+   "model": "openai/clip-vit-base-patch32"
+  },
+  "fixed_60": {
+   "mean_cosine_distance": 0.08263608813285828,
+   "images": 60,
+   "model": "openai/clip-vit-base-patch32"
+  }
+ }
+}
