@@ -36,3 +36,15 @@ The evaluator builds the allowed-values list from all label files in `labels/`. 
 characters (adds belt questions for co-driver/rear passengers, CO_DRIVER_SEAT suitcase location); with only the 60 it is
 788. The V0.0 full run (1,060) and its failure-only repeat (60) therefore asked different questions — that, not
 randomness, explains most of their differences. **Every future failure run must put all 1,060 labels in `labels/`.**
+
+## V0.3b — the 3 missing edits (Kaggle `isu-v0-3b-sam-rest`, 43 min, both stages exit 0)
+
+| Edit | Kind | n | mean | max |
+|---|---|---|---|---|
+| noise σ8 | valid | 110 | 0.273 | 0.540 |
+| JPEG q70 | valid | 110 | 0.260 | 0.538 |
+| erase_phone | invalid | 73 | 0.038 | 0.254 |
+
+Confirms the V0.3 conclusion: SAM barely reacts to erasing a phone (0.038, lower than any valid edit) but reacts strongly
+to JPEG compression and noise. **JPEG q70 alone scores like V0.4's whole camera model (0.249)** → JPEG artefacts are a
+prime suspect for V0.4's high SAM score.
