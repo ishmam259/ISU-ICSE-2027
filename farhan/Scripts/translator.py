@@ -72,6 +72,35 @@ class TargetedTranslator(Translator):
 # V1.0 strength grid (chosen at T0 on validity + realism only, never on Qwen; PLAN V1 §4.3.2a)
 V10 = {f"v10_{fam}_{s}": {fam: float(s)} for fam in ("shade", "glare", "fabric") for s in ("0.2", "0.4")}
 
+class RelightTranslator(Translator):
+    """V1.1: depth-based relighting at constant mean exposure (Scripts/relight.py), then camera_v2 (or a low-light
+    camera), guards + fallback vs camera_v2 (targeted.make_translator)."""
+
+    def __init__(self, params, camera_override=None):
+        import relight
+        import targeted
+        targeted.FAMILIES["relight"] = lambda a, m, d, s, seed: relight.relight(a, m, d, **s)
+        ref = CameraMatchTranslator.from_params(CAMERA_V1)
+        cam = CameraMatchTranslator(dict(json.loads(CAMERA_V1.read_text()), **camera_override)) if camera_override else ref
+        self.fn = targeted.make_translator(cam, {"relight": params}, ref_camera=ref)
+
+    def translate(self, image, auxiliary_data=None):
+        return self.fn(image, auxiliary_data)
+
+
+# V1.1 grid (chosen at T0 on validity + realism only, never on Qwen). Low light: the camera exposes 25% darker
+# (gain capped by max_gain) with doubled sensor noise; the relight underneath is the soft left-window setting.
+V11 = {
+    "v11_left_soft": ({"side": -1, "s": 0.3, "hard": 14, "temp": 0.5}, None),
+    "v11_right_soft": ({"side": 1, "s": 0.3, "hard": 14, "temp": 0.5}, None),
+    "v11_left_hard": ({"side": -1, "s": 0.5, "hard": 4, "temp": 1.0}, None),
+    "v11_right_cool": ({"side": 1, "s": 0.5, "hard": 8, "temp": -1.0}, None),
+    "v11_right_cool_0.35": ({"side": 1, "s": 0.35, "hard": 8, "temp": -1.0}, None),
+}
+_target = json.loads(CAMERA_V1.read_text())["target_mean"] if CAMERA_V1.exists() else None
+V11["v11_lowlight"] = ({"side": -1, "s": 0.3, "hard": 14, "temp": 0.0},
+                       {"target_mean": 0.75 * _target, "noise": 4.0} if _target else None)
+
 TRANSLATORS = {
     "identity": lambda: IdentityTranslator(),
     "camera_v1": lambda: CameraMatchTranslator.from_params(CAMERA_V1),
@@ -79,3 +108,4 @@ TRANSLATORS = {
     "camera_safe": lambda: CameraMatchTranslator(dict(json.loads(CAMERA_V1.read_text()), **SAFE)),
 }
 TRANSLATORS.update({k: (lambda e=e: TargetedTranslator(e)) for k, e in V10.items()})
+TRANSLATORS.update({k: (lambda p=p, c=c: RelightTranslator(p, c)) for k, (p, c) in V11.items()})

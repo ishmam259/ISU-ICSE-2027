@@ -8,6 +8,7 @@ paired bootstrap over scenes (500 resamples). Non-inferior: 90% CI upper bound o
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -17,8 +18,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Scripts"))
-DATA = ROOT / "Raw Dataset Collection" / "V0" / "base"
-OUT = ROOT / "Processed Dataset" / "tier0_v1"
+DATA = Path(os.environ.get("ISU_DATA", ROOT / "Raw Dataset Collection" / "V0" / "base"))
+OUT = Path(os.environ.get("ISU_TIER0_OUT", ROOT / "Processed Dataset" / "tier0_v1"))
 
 
 def inception():

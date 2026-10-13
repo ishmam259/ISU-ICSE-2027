@@ -133,12 +133,16 @@ class TargetedState:
     fallbacks = []
 
 
-def make_translator(camera, edits):
-    """camera: a CameraMatchTranslator (camera_v2). Returns a translate(image, aux) function with fallback."""
+def make_translator(camera, edits, ref_camera=None):
+    """camera: a CameraMatchTranslator (camera_v2). Returns a translate(image, aux) function with fallback.
+    ref_camera (default: camera) is what the guards compare against and what a failing scene falls back to; V1.1's
+    low-light variant runs its own camera but is still checked against camera_v2."""
+    ref_camera = ref_camera or camera
+
     def translate(image, auxiliary_data=None):
         stem = (auxiliary_data or {}).get("stem", "")
         seed = int(stem[-5:]) if stem[-5:].isdigit() else 0
-        ref = camera.translate(image, {"stem": stem})
+        ref = ref_camera.translate(image, {"stem": stem})
         try:
             edited, mask = apply(image, stem, edits, seed)
         except FileNotFoundError:

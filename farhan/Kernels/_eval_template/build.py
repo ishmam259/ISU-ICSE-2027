@@ -18,6 +18,7 @@ ap.add_argument("--candidate", required=True, nargs="+")
 ap.add_argument("--ref", default="identity")
 ap.add_argument("--tier", default="t1", choices=["t1", "t2"])
 ap.add_argument("--regression", action="store_true")
+ap.add_argument("--proxy", action="store_true", help="V1.6: third-VLM proxy (Qwen2.5-VL-7B 4-bit) instead of fail..moon")
 ap.add_argument("--owner", default="farhantahsinkhan")
 ap.add_argument("--slug", required=True)
 ap.add_argument("--datasets", nargs="*", default=[], help="extra Kaggle datasets, e.g. owner/isu-masks-v2")
@@ -39,12 +40,13 @@ expect = {
 }
 sources = {n: (root / "Scripts" / n).read_text(encoding="utf-8")
            for n in ("camera_model.py", "translator.py", "make_submission.py", "repro_check.py", "targeted.py",
-                     "validity_check.py")}
+                     "validity_check.py", "relight.py")}
 assets = {str(p.relative_to(root)).replace("\\", "/"): p.read_text()
           for p in list((root / "Processed Dataset").glob("camera_v*/params.json"))
           + [root / "Processed Dataset" / "validity_v1" / "thresholds.json"]}
 t = (here / "run.py").read_text(encoding="utf-8")
-cfg = {"candidate": a.candidate if len(a.candidate) > 1 else a.candidate[0], "ref": a.ref, "tier": a.tier, "regression": a.regression}
+cfg = {"candidate": a.candidate if len(a.candidate) > 1 else a.candidate[0], "ref": a.ref, "tier": a.tier, "regression": a.regression,
+       **({"proxy": True} if a.proxy else {})}
 t = t.replace('CONFIG = {"candidate": "camera_v1", "ref": "identity", "tier": "t1", "regression": False}  # set by build.py',
               f"CONFIG = {cfg!r}")
 t = t.replace("SOURCES = {}  # Scripts/<filename>", f"SOURCES = {sources!r}  # Scripts/<filename>")

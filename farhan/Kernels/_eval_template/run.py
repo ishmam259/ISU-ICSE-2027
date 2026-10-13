@@ -17,6 +17,9 @@ Stages (each a subprocess: live log, 60 s heartbeat, time limit):
   realism   official evaluate_public_realism on the 60 (candidate)
   clip      official clip_visual_diversity: on the candidate's own failing set (official) and on the fixed 60
   verify    (t2) Scripts/make_submission.verify on the folder
+  proxy     (CONFIG["proxy"], V1.6) third-VLM proxy instead of fail..moon: Qwen2.5-VL-7B in 4-bit (nf4, fp32 compute:
+            fp16 overflowed on Qwen-3B, E0.2c) split over both GPUs, official failure stage on the 60 for every
+            candidate and the ref, own answer cache; pilot gate = unparseable real-photo answers and s/answer
 """
 import json
 import os
@@ -30,7 +33,9 @@ from pathlib import Path
 STARTER_KIT = ("https://github.com/isu-challenge/Starterkit-ICSE-2027.git", "2ea8759e82e623e998d00871e0382c9b3f25c4e6")
 PINS = {"Qwen/Qwen2.5-VL-3B-Instruct": "66285546d2b821cf421d4f5eb2576359d3770cd3",
         "facebook/sam-vit-base": "70c1a07f894ebb5b307fd9eaaee97b9dfc16068f",
-        "openai/clip-vit-base-patch32": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"}
+        "openai/clip-vit-base-patch32": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+        "Qwen/Qwen2.5-VL-7B-Instruct": "cc594898137f460bfe9f0759e9844b3ce807cfb5"}  # apache-2.0
+PROXY_MODEL = "Qwen/Qwen2.5-VL-7B-Instruct"
 TMP = Path("/tmp/isu")
 WORK = Path("/kaggle/working")
 KIT = TMP / "starterkit"
@@ -45,7 +50,7 @@ GEN_REQS = ""  # requirements-generator.txt, filled by build.py; installed to TM
 EXPECT = {}   # regression expectations, filled by build.py
 BUDGET = {"gen": (8 * 60, 45 * 60), "fail": (30 * 60, 120 * 60), "confirm": (10 * 60, 60 * 60),
           "moon": (25 * 60, 75 * 60), "sam": (12 * 60, 180 * 60), "realism": (4 * 60, 30 * 60),
-          "clip": (2 * 60, 20 * 60), "verify": (2 * 60, 20 * 60)}
+          "clip": (2 * 60, 20 * 60), "verify": (2 * 60, 20 * 60), "proxy": (120 * 60, 300 * 60)}
 RUNNING = {}
 CANDS = CONFIG["candidate"] if isinstance(CONFIG["candidate"], list) else [CONFIG["candidate"]]
 
@@ -80,7 +85,7 @@ def stems(data):
     return allst, [s for s in allst if (data / "real" / f"{s}_real.jpg").exists()]
 
 
-def patch_pins(fp32_split=False):
+def patch_pins(fp32_split=False, proxy4bit=False):
     import torch
     import transformers
     for cls in ("AutoProcessor", "Qwen2_5_VLForConditionalGeneration", "CLIPModel", "CLIPProcessor"):
@@ -92,6 +97,13 @@ def patch_pins(fp32_split=False):
                 if isinstance(name, str) and name in PINS and "revision" not in kw:
                     kw["revision"] = PINS[name]
                 if cls == "Qwen2_5_VLForConditionalGeneration" and fp32_split:
+                    kw["torch_dtype"] = torch.float32
+                    kw["device_map"] = "auto"
+                    kw["max_memory"] = {i: "13GiB" for i in range(torch.cuda.device_count())}
+                if cls == "Qwen2_5_VLForConditionalGeneration" and proxy4bit:
+                    from transformers import BitsAndBytesConfig
+                    kw["quantization_config"] = BitsAndBytesConfig(
+                        load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float32)
                     kw["torch_dtype"] = torch.float32
                     kw["device_map"] = "auto"
                     kw["max_memory"] = {i: "13GiB" for i in range(torch.cuda.device_count())}
@@ -224,6 +236,36 @@ def st_fail(data):
         bad = [r["image"] for r in fr["images"] if not r["real_prediction"] or not r["generated_prediction"]]
         log(f"fail {role}={name}: {fr['failures']}/{fr['executed']} prompt {len(fr['prompt'])} chars, unparseable {bad}")
     log(f"fail DONE cache hits {an.hits} misses {an.misses}")
+
+
+def st_proxy(data):
+    """V1.6: the third VLM on the 60, every candidate + the ref, one process (the model loads once)."""
+    patch_pins(proxy4bit=True)
+    sys.path.insert(0, str(KIT / "track_a"))
+    os.chdir(KIT / "track_a")
+    import image_metrics_utils as U
+    import track_a_metrics as M
+    cache, n = seeded_cache("qwen7b4_cache.json")
+    an = CachedAnalyzer(cache, lambda: U.Qwen25VLAnalyzer(model_name=PROXY_MODEL))
+    log(f"proxy: {PROXY_MODEL}@{PINS[PROXY_MODEL][:8]} 4-bit, {n} cached answers")
+    out = {"model": PROXY_MODEL, "revision": PINS[PROXY_MODEL], "runs": {}}
+    for name in CANDS + [CONFIG["ref"]]:
+        t0, m0 = time.time(), an.misses
+        fr = M.evaluate_failure_rate(folders(data, name, "60"), an)
+        (REP / f"proxy60_{name}.json").write_text(json.dumps({"failure_raw": fr}, indent=1, default=str))
+        bad_real = [r["image"] for r in fr["images"] if not r["real_prediction"]]
+        bad_gen = [r["image"] for r in fr["images"] if not r["generated_prediction"]]
+        new = an.misses - m0
+        out["runs"][name] = {"failures": fr["failures"], "executed": fr["executed"], "unparseable_real": bad_real,
+                             "unparseable_generated": bad_gen, "new_answers": new,
+                             "s_per_answer": (time.time() - t0) / max(new, 1),
+                             "flags": {r["image"]: r["failure"] for r in fr["images"]}}
+        log(f"proxy {name}: {fr['failures']}/{fr['executed']} unparseable real {len(bad_real)} gen {len(bad_gen)} "
+            f"{out['runs'][name]['s_per_answer']:.1f} s/answer ({new} new)")
+    first = out["runs"][CANDS[0]]
+    out["pilot_pass"] = len(first["unparseable_real"]) <= 2
+    (REP / "proxy_summary.json").write_text(json.dumps(out, indent=1))
+    log(f"proxy DONE pilot {'PASS' if out['pilot_pass'] else 'FAIL'} (unparseable real {len(first['unparseable_real'])} <= 2)")
 
 
 def st_confirm(data):
@@ -480,7 +522,7 @@ def run_streamed(label, cand_name=None):
 
 
 STAGES = {"gen": st_gen, "fail": st_fail, "confirm": st_confirm, "moon": st_moon, "sam": st_sam,
-          "realism": st_realism, "clip": st_clip, "verify": st_verify}
+          "realism": st_realism, "clip": st_clip, "verify": st_verify, "proxy": st_proxy}
 
 
 def driver():
@@ -513,10 +555,14 @@ def driver():
         sh(f"git clone -q {STARTER_KIT[0]} {KIT} && git -C {KIT} checkout -q {STARTER_KIT[1]}")
     (TMP / "requirements-generator.txt").write_text(GEN_REQS)
     sh(f"pip install -q --no-deps --target {TMP / 'genlibs'} -r {TMP / 'requirements-generator.txt'}")
+    if CONFIG.get("proxy"):
+        sh('pip install -q "bitsandbytes==0.45.5"')
     log("setup done")
     order = ["gen", "fail", "confirm", "sam", "realism", "clip", "moon"] + (["verify"] if CONFIG["tier"] == "t2" else [])
     codes = {"gen": run_streamed("gen")}
-    if codes["gen"] == 0:
+    if codes["gen"] == 0 and CONFIG.get("proxy"):
+        codes["proxy"] = run_streamed("proxy")
+    elif codes["gen"] == 0:
         for c in CANDS:
             for st in order[1:]:
                 codes[f"{st}:{c}"] = run_streamed(st, c)
