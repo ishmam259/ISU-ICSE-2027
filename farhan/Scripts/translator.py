@@ -201,6 +201,7 @@ TRANSLATORS = {
 }
 TRANSLATORS.update({k: (lambda e=e: TargetedTranslator(e)) for k, e in V10.items()})
 # Clothing colour (Lev 2026-10-03). Belt floor: 0.9 = PLAN V1 guard; 0.6 = belt still clearly visible (decision pending)
+# PARKED 2026-10-13 (E1.0-shirt-T0 invalid: colour-based shirt mask hits skin/face). Needs a real clothing mask.
 TRANSLATORS.update({f"v10_shirt_{s}_belt{b}": (lambda s=s, b=b: TargetedTranslator({"shirt": s}, belt_min=b))
                     for s in (0.5, 0.8) for b in (0.9, 0.6)})
 TRANSLATORS.update({k: (lambda p=p, c=c: RelightTranslator(p, c)) for k, (p, c) in V11.items()})
