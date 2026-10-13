@@ -24,3 +24,10 @@ Findings:
 - The first two pushes of a new kernel on nasreenakhter229 failed at start-up with an empty log; re-push worked.
 - Contact sheet: `Processed Dataset/camera_v1/contact_sheet_v04.jpg`. Submission folder: `submissions/v04_camera_v1/`
   (gitignored), rebuilt locally by `Scripts/make_submission.py`.
+
+## Reproducibility check (2026-10-13)
+Rebuilt all 1,060 locally with `Scripts/make_submission.py` (verify OK, 0.29 s/image on the laptop) and compared with
+the 580 images downloaded from the Kaggle full run: **229 identical, 351 differ by at most 11 grey levels** (not
+bitwise). Likely cause: different Pillow / libjpeg-turbo / numpy builds (JPEG round-trip, Gaussian blur, RNG). Action
+for the final package (PLAN V0 V4.1): pin Pillow + numpy versions in the generator environment and regenerate the
+final folder in that pinned environment; until then, the Kaggle folder and the local folder are not interchangeable.
