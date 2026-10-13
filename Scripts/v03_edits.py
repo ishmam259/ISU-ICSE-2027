@@ -151,7 +151,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     root = Path(__file__).resolve().parents[1]
     data = root / "Raw Dataset Collection" / "V0" / "base"
-    masks = root / "Processed Dataset" / "masks_v1"
+    masks = root / "Processed Dataset" / "masks_v2"
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for s in a.stems:

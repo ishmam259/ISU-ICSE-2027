@@ -1,6 +1,6 @@
 """Our own per-image structure check (replaces SAM as the validity gate; V0.3 showed SAM AUC = 0.63).
 
-For every annotated object in the decoded mask (masks_v1: people, belts, phones, bottle, can, suitcase, baby seat),
+For every annotated object in the decoded mask (masks_v2: people, belts, phones, bottle, can, suitcase, baby seat),
 compare the render and the generated image inside the object's neighbourhood:
   edge_corr     Pearson correlation of gradient magnitudes (after per-region z-scoring, so global brightness,
                 gamma and colour changes do not matter). Erasing or moving an object breaks it.
@@ -21,7 +21,7 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "Raw Dataset Collection" / "V0" / "base"
-MASKS = ROOT / "Processed Dataset" / "masks_v1"
+MASKS = ROOT / "Processed Dataset" / "masks_v2"
 OUT = ROOT / "Processed Dataset" / "validity_v1"
 MIN_PX = 150
 PROTECTED = {1: "driver", 2: "passenger_codriver", 3: "passenger_rear_left", 4: "passenger_rear_right",

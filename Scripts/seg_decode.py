@@ -8,8 +8,8 @@ always-present classes (car_interior, seat, exterior, driver). Each pixel gets t
 colour among the classes the label says can be present; cola_bottle vs driver_seatbelt (nearly the
 same colour) is resolved with a location prior.
 
-  python Scripts/seg_decode.py fit                  # fit C -> Processed Dataset/masks_v1/seg_model.json
-  python Scripts/seg_decode.py decode [--stems ..]  # masks_v1/<stem>_mask.png (uint8 class ids) + report
+  python Scripts/seg_decode.py fit                  # fit C -> Processed Dataset/masks_v2/seg_model.json
+  python Scripts/seg_decode.py decode [--stems ..]  # masks_v2/<stem>_mask.png (uint8 class ids) + report
   python Scripts/seg_decode.py decode --unconstrained   # ignore labels; tests presence agreement honestly
 """
 import argparse
@@ -21,7 +21,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "Raw Dataset Collection" / "V0" / "base"
-OUT = ROOT / "Processed Dataset" / "masks_v1"
+OUT = ROOT / "Processed Dataset" / "masks_v2"  # v2 (2026-10-13): driver/baby-seat swap fix
 CLASSES = json.loads((DATA / "instance_seg" / "instance_seg_class_map.json").read_text())
 NAMES = [c["name"] for c in CLASSES]
 LEGEND = np.array([c["color_rgb"] for c in CLASSES], float)
@@ -150,16 +150,21 @@ def self_calibrate(seg, pred, allow, model_pred, tol=6.0, min_px=25, min_found=6
     plateau that no allowed class explains, choosing the plateau nearest to the class's predicted colour (table or
     AgX model). Fixes classes whose table colour is missing or wrong at this exposure."""
     pred = pred.copy()
-    u, n = np.unique(seg.reshape(-1, 3).astype(int), axis=0, return_counts=True)
+    u, inv, n = np.unique(seg.reshape(-1, 3).astype(int), axis=0, return_inverse=True, return_counts=True)
+    xs = np.broadcast_to(np.arange(seg.shape[1])[None, :], seg.shape[:2]).ravel()
+    right = np.bincount(inv.ravel(), weights=(xs >= seg.shape[1] // 2).astype(float), minlength=len(u))
     keep = n >= min_px
-    u, n = u[keep].astype(float), n[keep]
+    u, n, right = u[keep].astype(float), n[keep], right[keep]
     # always-present classes first: snap each to the largest plateau within 40 of its prediction
     claimed = np.zeros(len(u), bool)
     for name in ("car_interior", "exterior", "seat", "driver"):
         i = ID[name]
         near = (np.abs(u - pred[i]).max(1) < 40) & ~claimed
         if near.any():
-            k = np.where(near)[0][n[near].argmax()]
+            # the driver sits on the image right; the baby seat (similar colour after tone mapping, often larger)
+            # sits on the left. Rank driver candidates by their right-half pixels, not total size (masks_v2 fix).
+            score = right[near] if name == "driver" else n[near]
+            k = np.where(near)[0][score.argmax()]
             pred[i] = u[k]
             claimed |= np.abs(u - u[k]).max(1) < tol
     for _ in range(3):
@@ -202,7 +207,15 @@ def decode(stem, model, constrain=True):
     # classify each distinct colour once (a few thousand) instead of every pixel (518k)
     u, inv = np.unique(seg.reshape(-1, 3), axis=0, return_inverse=True)
     d = ((u[:, None, :] - pred[None, ids, :]) ** 2).sum(-1)
-    cls = ids[d.argmin(-1)].astype(np.uint8)[inv.ravel()].reshape(seg.shape[:2])
+    ucls = ids[d.argmin(-1)].astype(np.uint8)
+    # masks_v2 fix: the driver is always on the image right. A colour plateau decoded as "driver" whose pixels are
+    # centred on the left half is the baby seat (similar colour after tone mapping) when the label has one.
+    if "baby_seat" in allow:
+        xs_all = np.broadcast_to(np.arange(seg.shape[1])[None, :], seg.shape[:2]).ravel()
+        cnt = np.bincount(inv.ravel(), minlength=len(u))
+        mean_x = np.bincount(inv.ravel(), weights=xs_all, minlength=len(u)) / np.maximum(cnt, 1)
+        ucls[(ucls == ID["driver"]) & (mean_x < 0.42 * seg.shape[1]) & (cnt >= 200)] = ID["baby_seat"]
+    cls = ucls[inv.ravel()].reshape(seg.shape[:2])
     dist = np.sqrt(d.min(-1))[inv.ravel()].reshape(seg.shape[:2])
     # belt vs bottle share a colour: the bottle lies on the co-driver seat (image left), the belt crosses
     # the driver (image right). Without labels, keep both and split by side.
