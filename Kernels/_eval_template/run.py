@@ -47,6 +47,12 @@ BUDGET = {"gen": (8 * 60, 45 * 60), "fail": (30 * 60, 120 * 60), "confirm": (10 
           "moon": (25 * 60, 75 * 60), "sam": (12 * 60, 180 * 60), "realism": (4 * 60, 30 * 60),
           "clip": (2 * 60, 20 * 60), "verify": (2 * 60, 20 * 60)}
 RUNNING = {}
+CANDS = CONFIG["candidate"] if isinstance(CONFIG["candidate"], list) else [CONFIG["candidate"]]
+
+
+def cand():
+    """The candidate this stage scores (multi-candidate runs pass it in ISU_CAND)."""
+    return os.environ.get("ISU_CAND") or CANDS[0]
 
 
 def log(msg):
@@ -179,8 +185,7 @@ def st_gen(data):
     from translator import TRANSLATORS
     from PIL import Image
     allst, paired = stems(data)
-    for role in ("candidate", "ref"):
-        name = CONFIG[role]
+    for role, name in [("candidate", c) for c in CANDS] + [("ref", CONFIG["ref"])]:
         todo = allst if (CONFIG["tier"] == "t2" and role == "candidate") else paired
         out = GEN / name / "generated"
         out.mkdir(parents=True, exist_ok=True)
@@ -213,7 +218,7 @@ def st_fail(data):
     an = CachedAnalyzer(cache, U.Qwen25VLAnalyzer)
     log(f"fail: {n} cached Qwen answers")
     for role in ("candidate", "ref"):
-        name = CONFIG[role]
+        name = cand() if role == "candidate" else CONFIG["ref"]
         fr = M.evaluate_failure_rate(folders(data, name, "60"), an)
         (REP / f"fail60_{role}_{name}.json").write_text(json.dumps({"failure_raw": fr}, indent=1, default=str))
         bad = [r["image"] for r in fr["images"] if not r["real_prediction"] or not r["generated_prediction"]]
@@ -229,12 +234,12 @@ def st_confirm(data):
     import image_metrics_utils as U
     import track_a_metrics as M
     from PIL import Image
-    cand, ref = CONFIG["candidate"], CONFIG["ref"]
-    rc = {r["image"]: r for r in json.loads((REP / f"fail60_candidate_{cand}.json").read_text())["failure_raw"]["images"]}
+    cand_, ref = cand(), CONFIG["ref"]
+    rc = {r["image"]: r for r in json.loads((REP / f"fail60_candidate_{cand_}.json").read_text())["failure_raw"]["images"]}
     rr = {r["image"]: r for r in json.loads((REP / f"fail60_ref_{ref}.json").read_text())["failure_raw"]["images"]}
     changed = [s for s in rc if rc[s]["failure"] != rr[s]["failure"]]
     log(f"confirm: {len(changed)} changed scenes {changed}")
-    labels = M.load_labels(folders(data, cand, "60")["labels"])
+    labels = M.load_labels(folders(data, cand_, "60")["labels"])
     vocab = {}
     for lab in labels.values():
         for k, v in M.public_features(lab).items():
@@ -256,7 +261,7 @@ def st_confirm(data):
         keys = sorted(M.public_features(labels[s]))
         real = rc[s]["real_prediction"]
         votes = {}
-        for role, name in (("candidate", cand), ("ref", ref)):
+        for role, name in (("candidate", cand_), ("ref", ref)):
             img = Image.open(GEN / name / "generated" / f"{s}.png").convert("RGB")
             v = [rc[s]["failure"] if role == "candidate" else rr[s]["failure"]]
             for seed in (1, 2):
@@ -275,7 +280,7 @@ def st_confirm(data):
     dm = [r for r in rows if r["kind"] == "D-"]
     out = {"changed": len(changed), "D_plus": len(dp), "D_minus": len(dm), "net": len(dp) - len(dm),
            "D_plus_genuine": sum(bool(r["genuine_features"]) for r in dp), "rows": rows}
-    (REP / "flips_confirmed.json").write_text(json.dumps(out, indent=1))
+    (REP / f"flips_confirmed_{cand_}.json").write_text(json.dumps(out, indent=1))
     log(f"confirm DONE: D+ {len(dp)} D- {len(dm)} net {out['net']} genuine D+ {out['D_plus_genuine']}")
 
 
@@ -290,7 +295,7 @@ def st_moon(data):
     cache = REP / "moondream_cache_this_run.json"
     an = CachedAnalyzer(cache, lambda: U.MoondreamAnalyzer(revision="2025-06-21", device="cuda", seed=0))
     for role in ("candidate", "ref"):
-        name = CONFIG[role]
+        name = cand() if role == "candidate" else CONFIG["ref"]
         fr = M.evaluate_failure_rate(folders(data, name, "60"), an)
         (REP / f"moon60_{role}_{name}.json").write_text(json.dumps({"failure_raw": fr}, indent=1, default=str))
         log(f"moon {role}={name}: {fr['failures']}/{fr['executed']}")
@@ -306,7 +311,7 @@ def sam_worker(data, which, part, nparts):
     seg = U.TransformersSamSegmenter()
     res = {}
     for role in (("candidate", "ref") if which == "60" else ("candidate",)):
-        name = CONFIG[role]
+        name = cand() if role == "candidate" else CONFIG["ref"]
         f = TMP / f"sam_{name}_{part}"
         for n in ("s", "g"):
             (f / n).mkdir(parents=True, exist_ok=True)
@@ -317,7 +322,7 @@ def sam_worker(data, which, part, nparts):
         res[role] = {x["image"]: x["semantic"]["semantic_segmentation_score"] for x in r["images"]}
         shutil.rmtree(f, ignore_errors=True)
     REP.mkdir(exist_ok=True)
-    (REP / f"sam_{which}_part{part}.json").write_text(json.dumps(res))
+    (REP / f"sam_{which}_part{part}_{cand()}.json").write_text(json.dumps(res))
 
 
 def st_sam(data):
@@ -339,7 +344,7 @@ def st_sam(data):
     codes = [p.wait() for p in procs]
     merged = {}
     for i in range(2):
-        for role, d in json.loads((REP / f"sam_{which}_part{i}.json").read_text()).items():
+        for role, d in json.loads((REP / f"sam_{which}_part{i}_{cand()}.json").read_text()).items():
             merged.setdefault(role, {}).update(d)
     out = {"which": which, "exit": codes}
     for role, d in merged.items():
@@ -349,7 +354,7 @@ def st_sam(data):
     if "ref" in merged:
         worse = [s for s in merged["candidate"] if merged["candidate"][s] > merged["ref"][s] + 0.10]
         out["per_image_over_ref_plus_0.10"] = worse
-    (REP / "sam.json").write_text(json.dumps(out, indent=1))
+    (REP / f"sam_{cand()}.json").write_text(json.dumps(out, indent=1))
     for role in merged:
         o = out[role]
         log(f"sam {role}: n={len(o['scores'])} mean {o['mean']:.3f} p95 {o['p95']:.3f} max {o['max']:.3f} "
@@ -364,9 +369,9 @@ def st_realism(data):
     patch_pins()
     sys.path.insert(0, str(KIT / "track_a"))
     import track_a_metrics as M
-    F = folders(data, CONFIG["candidate"], "60")
+    F = folders(data, cand(), "60")
     r = M.evaluate_public_realism(F)
-    (REP / "realism60.json").write_text(json.dumps(r, indent=1, default=str))
+    (REP / f"realism60_{cand()}.json").write_text(json.dumps(r, indent=1, default=str))
     g = dict(r["generated_vs_real"]["summary"], **r["generated_vs_real"]["distribution"])
     s = dict(r["simulated_vs_real"]["summary"], **r["simulated_vs_real"]["distribution"])
     wins = sum((g[k] > s[k]) if d == "higher" else (g[k] < s[k])
@@ -381,7 +386,7 @@ def st_clip(data):
     _, paired = stems(data)
     out = {}
     for role in ("candidate", "ref"):
-        name = CONFIG[role]
+        name = cand() if role == "candidate" else CONFIG["ref"]
         fr = json.loads((REP / f"fail60_{role}_{name}.json").read_text())["failure_raw"]
         failing = [r["image"] for r in fr["images"] if r["failure"]]
         d = GEN / name / "generated"
@@ -389,7 +394,7 @@ def st_clip(data):
                      "fixed_60": M.clip_visual_diversity(d, paired)}
         log(f"clip {role}={name}: official {out[role]['official_failing']['mean_cosine_distance']:.4f} "
             f"fixed60 {out[role]['fixed_60']['mean_cosine_distance']:.4f}")
-    (REP / "clip60.json").write_text(json.dumps(out, indent=1))
+    (REP / f"clip60_{cand()}.json").write_text(json.dumps(out, indent=1))
 
 
 def st_verify(data):
@@ -405,8 +410,8 @@ def st_verify(data):
         shutil.copy(data / "labels" / f"{s}.json", sub / "labels" / f"{s}_label.json")
     for p in (data / "real").glob("*_real.jpg"):
         shutil.copy(p, sub / "reference" / p.name)
-    shutil.copytree(GEN / CONFIG["candidate"] / "generated", sub / "generated", dirs_exist_ok=True)
-    gt = json.loads((GEN / CONFIG["candidate"] / "generation_times.json").read_text())
+    shutil.copytree(GEN / cand() / "generated", sub / "generated", dirs_exist_ok=True)
+    gt = json.loads((GEN / cand() / "generation_times.json").read_text())
     (sub / "generation_times.json").write_text(json.dumps({"total_seconds": gt["total_seconds"],
                                                             "hardware": gt["hardware"]}, indent=2))
     if not MS.verify(sub):
@@ -417,7 +422,7 @@ def regression_check():
     """Entry condition 3: the template must reproduce E0.2d and E0.4-short exactly."""
     problems = []
     for role in ("candidate", "ref"):
-        name = CONFIG[role]
+        name = cand() if role == "candidate" else CONFIG["ref"]
         exp = EXPECT.get(name)
         if not exp:
             continue
@@ -428,8 +433,8 @@ def regression_check():
         diff = [s for s, v in exp["flags"].items() if flags.get(s) != v]
         if diff:
             problems.append(f"{name}: per-scene flags differ in {diff}")
-    sam = json.loads((REP / "sam.json").read_text()) if (REP / "sam.json").exists() else {}
-    exp = EXPECT.get(CONFIG["candidate"], {})
+    sam = json.loads((REP / f"sam_{cand()}.json").read_text()) if (REP / f"sam_{cand()}.json").exists() else {}
+    exp = EXPECT.get(cand(), {})
     if "sam_mean" in exp and sam.get("candidate") and abs(sam["candidate"]["mean"] - exp["sam_mean"]) > 0.002:
         problems.append(f"SAM mean {sam['candidate']['mean']:.4f} != {exp['sam_mean']}")
     (REP / "regression.json").write_text(json.dumps({"pass": not problems, "problems": problems}, indent=1))
@@ -441,33 +446,36 @@ def heartbeat(stop):
     while not stop.wait(60):
         for label, st in list(RUNNING.items()):
             el = time.time() - st["t0"]
-            exp, mx = BUDGET[label]
+            exp, mx = BUDGET[label.split(":")[0]]
             log(f"alive | {label} | {fmt(el)} of ~{fmt(exp)} (limit {fmt(mx)}) | lines {st['n']} | last: {st['last'][:120]}")
 
 
-def run_streamed(label):
+def run_streamed(label, cand_name=None):
     exp, mx = BUDGET[label]
     if label == "sam" and CONFIG["tier"] == "t2":
         exp, mx = 100 * 60, 180 * 60
     env = dict(os.environ, PYTHONUNBUFFERED="1", STAGE_LIMIT=str(int(mx)))
+    if cand_name:
+        env["ISU_CAND"] = cand_name
     if label == "gen":  # pinned generator environment (PLAN V1 entry condition 6)
         env["PYTHONPATH"] = str(TMP / "genlibs") + os.pathsep + env.get("PYTHONPATH", "")
     log(f"start {label} (expected ~{fmt(exp)}, limit {fmt(mx)})")
     p = subprocess.Popen([sys.executable, str(SELF), label], env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True)
-    st = RUNNING[label] = {"t0": time.time(), "last": "", "n": 0}
-    timer = threading.Timer(mx, lambda: (log(f"WATCHDOG: {label} over limit {fmt(mx)}, killing"), p.kill()))
+    key = f"{label}:{cand_name}" if cand_name else label
+    st = RUNNING[key] = {"t0": time.time(), "last": "", "n": 0}
+    timer = threading.Timer(mx, lambda: (log(f"WATCHDOG: {key} over limit {fmt(mx)}, killing"), p.kill()))
     timer.start()
-    with open(WORK / f"log_{label}.txt", "w") as f:
+    with open(WORK / f"log_{label}{'_' + cand_name if cand_name else ''}.txt", "w") as f:
         for line in p.stdout:
             f.write(line)
             f.flush()
             st["last"], st["n"] = line.rstrip(), st["n"] + 1
-            print(f"  [{label}] {line.rstrip()}", flush=True)
+            print(f"  [{key}] {line.rstrip()}", flush=True)
     p.wait()
     timer.cancel()
-    RUNNING.pop(label, None)
-    log(f"{label} exit {p.returncode} after {fmt(time.time() - st['t0'])}")
+    RUNNING.pop(key, None)
+    log(f"{key} exit {p.returncode} after {fmt(time.time() - st['t0'])}")
     return p.returncode
 
 
@@ -481,14 +489,19 @@ def driver():
     shutil.copy(__file__, SELF)
     (TMP / "Scripts").mkdir(parents=True, exist_ok=True)
     for name, src in SOURCES.items():  # Scripts/ under TMP, so translator.py's ROOT (= parents[1]) is TMP
-        (TMP / "Scripts" / name).write_text(src)
+        (TMP / "Scripts" / name).write_text(src, encoding="utf-8")
     for rel, text in ASSETS.items():
         (TMP / rel).parent.mkdir(parents=True, exist_ok=True)
-        (TMP / rel).write_text(text)
+        (TMP / rel).write_text(text, encoding="utf-8")
     log(f"STARTUP eval template {CONFIG} python {sys.version.split()[0]} pid {os.getpid()}")
     r = subprocess.run("nvidia-smi -L", shell=True, capture_output=True, text=True)
     log(f"STARTUP GPUs: {r.stdout.strip() or r.stderr.strip()}")
     data = find_data()
+    os.environ["ISU_DATA"] = str(data)  # targeted.py reads depth from here and masks from ISU_MASKS
+    mk = next(Path("/kaggle/input").rglob("sample_00000_mask.png"), None)
+    if mk is not None:
+        os.environ["ISU_MASKS"] = str(mk.parent)
+    log(f"STARTUP masks {os.environ.get('ISU_MASKS')}")
     log(f"STARTUP data {data}: real {len(list((data / 'real').glob('*.jpg')))}, labels "
         f"{len(list((data / 'labels').glob('*.json')))}; caches "
         f"{[str(p) for p in Path('/kaggle/input').rglob('*_cache.json')]}")
@@ -502,11 +515,12 @@ def driver():
     sh(f"pip install -q --no-deps --target {TMP / 'genlibs'} -r {TMP / 'requirements-generator.txt'}")
     log("setup done")
     order = ["gen", "fail", "confirm", "sam", "realism", "clip", "moon"] + (["verify"] if CONFIG["tier"] == "t2" else [])
-    codes = {}
-    for st in order:
-        codes[st] = run_streamed(st)
-        if st == "gen" and codes[st] != 0:
-            break
+    codes = {"gen": run_streamed("gen")}
+    if codes["gen"] == 0:
+        for c in CANDS:
+            for st in order[1:]:
+                codes[f"{st}:{c}"] = run_streamed(st, c)
+                log(f"PROGRESS candidate {CANDS.index(c) + 1}/{len(CANDS)} {c}: {st} done")
     if CONFIG.get("regression"):
         regression_check()
     stop.set()

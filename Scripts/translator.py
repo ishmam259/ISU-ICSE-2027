@@ -57,9 +57,25 @@ CAMERA_V1 = ROOT / "Processed Dataset" / "camera_v1" / "params.json"
 # camera_safe (PLAN V1 §0): no blur, noise, JPEG or hot pixels -> lowest SAM of the V0.4b variants (0.201, R_win 11/16)
 SAFE = {"blur": 0, "noise": 0, "jpeg_quality": 100, "hot_pixels": 0}
 
+class TargetedTranslator(Translator):
+    """V1.0: targeted appearance edits (Scripts/targeted.py) on the render, then camera_v2, with per-scene fallback."""
+
+    def __init__(self, edits):
+        import targeted
+        self.edits = edits
+        self.fn = targeted.make_translator(CameraMatchTranslator.from_params(CAMERA_V1), edits)
+
+    def translate(self, image, auxiliary_data=None):
+        return self.fn(image, auxiliary_data)
+
+
+# V1.0 strength grid (chosen at T0 on validity + realism only, never on Qwen; PLAN V1 §4.3.2a)
+V10 = {f"v10_{fam}_{s}": {fam: float(s)} for fam in ("shade", "glare", "fabric") for s in ("0.2", "0.4")}
+
 TRANSLATORS = {
     "identity": lambda: IdentityTranslator(),
     "camera_v1": lambda: CameraMatchTranslator.from_params(CAMERA_V1),
     "camera_v2": lambda: CameraMatchTranslator.from_params(CAMERA_V1),  # = camera_v1 ("full"), chosen from V0.4b
     "camera_safe": lambda: CameraMatchTranslator(dict(json.loads(CAMERA_V1.read_text()), **SAFE)),
 }
+TRANSLATORS.update({k: (lambda e=e: TargetedTranslator(e)) for k, e in V10.items()})

@@ -14,7 +14,7 @@ from pathlib import Path
 here = Path(__file__).parent
 root = here.parents[1]
 ap = argparse.ArgumentParser()
-ap.add_argument("--candidate", required=True)
+ap.add_argument("--candidate", required=True, nargs="+")
 ap.add_argument("--ref", default="identity")
 ap.add_argument("--tier", default="t1", choices=["t1", "t2"])
 ap.add_argument("--regression", action="store_true")
@@ -37,11 +37,13 @@ expect = {
                                           .read_text())["sam_mean"]),
 }
 sources = {n: (root / "Scripts" / n).read_text(encoding="utf-8")
-           for n in ("camera_model.py", "translator.py", "make_submission.py", "repro_check.py")}
+           for n in ("camera_model.py", "translator.py", "make_submission.py", "repro_check.py", "targeted.py",
+                     "validity_check.py")}
 assets = {str(p.relative_to(root)).replace("\\", "/"): p.read_text()
-          for p in (root / "Processed Dataset").glob("camera_v*/params.json")}
+          for p in list((root / "Processed Dataset").glob("camera_v*/params.json"))
+          + [root / "Processed Dataset" / "validity_v1" / "thresholds.json"]}
 t = (here / "run.py").read_text(encoding="utf-8")
-cfg = {"candidate": a.candidate, "ref": a.ref, "tier": a.tier, "regression": a.regression}
+cfg = {"candidate": a.candidate if len(a.candidate) > 1 else a.candidate[0], "ref": a.ref, "tier": a.tier, "regression": a.regression}
 t = t.replace('CONFIG = {"candidate": "camera_v1", "ref": "identity", "tier": "t1", "regression": False}  # set by build.py',
               f"CONFIG = {cfg!r}")
 t = t.replace("SOURCES = {}  # Scripts/<filename>", f"SOURCES = {sources!r}  # Scripts/<filename>")
