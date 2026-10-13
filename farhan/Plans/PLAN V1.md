@@ -194,7 +194,7 @@ contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU,
 
 ## 5. Git workflow and file ownership (private GitHub repo, both on `main`)
 
-1. F adds I as a collaborator on `github.com/Farhan41229/isu-challenge` (private). I clones it, creates his own
+1. F adds I as a collaborator on `github.com/ishmam259/ISU-ICSE-2027` (folder `farhan/`; migrated 2026-10-13). I clones it, creates his own
    gitignored `kaggle.env` and `HF.env`, downloads the data (`python Scripts/download_data.py`), and attaches the base
    Kaggle dataset `farhantahsinkhan/isu-challenge-base-v0` to his kernels (currently **public**; if Farhan makes it
    private again, he shares it with Ishmam's accounts — open item §8).

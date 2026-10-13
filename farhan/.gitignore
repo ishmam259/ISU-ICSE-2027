@@ -53,3 +53,10 @@ Competition Info & Starter Files/ISU-Test/
 .venv/
 __pycache__/
 Raw Dataset Collection/V0/**
+
+# Local submission folders and kernel build products (rebuild with build.py / make_submission.py)
+submissions/
+Kernels/**/submission/
+Kernels/_push_*/
+Kernels/**/push*/
+Kernels/_logtest/

@@ -308,10 +308,12 @@ worked and why, citing experiment ids and numbers). The Conclusion is the main i
 
 ## 8. Team and collaboration
 
-Solo entry for now: **Farhan Tahsin Khan** — sets the rules, approves plans, runs and submits. Kaggle account
-`farhantahsinkhan`. Owns everything. If a teammate joins, add them here with their Kaggle account.
+Team: **Farhan Tahsin Khan** (Kaggle `farhantahsinkhan`; this folder, PLAN V1 F-experiments) and **Ishmam Tahmid**
+(team leader, owns the repo github.com/ishmam259/ISU-ICSE-2027; his Track A work is `../track_a/sim2real/`, see
+`../TEAM_UPDATE.md`: ControlNet Pipeline 1 + attacks, Qwen failure 0.794, FID 120, SAM IoU ~0.52). PLAN V1 splits work by
+method family (F: classical stack, evaluation, submissions; I: style transfer / diffusion pilots, validity review).
 
-- Git: `main`, remote github.com/Farhan41229/isu-challenge (private). Commit after each finished run with its `EXPERIMENTS.md` row.
+- Git: team repo github.com/ishmam259/ISU-ICSE-2027 (this folder is `farhan/`; migrated 2026-10-13 with full history from the old private repo Farhan41229/isu-challenge). Work on branch `farhan/migration` until it is merged. Run all commands from `farhan/`. Commit after each finished run with its `EXPERIMENTS.md` row.
 - Environment: `.venv/` (Python 3.12, torch 2.6 cu124, starter-kit Track A requirements; exact pins in
   `requirements-track-a.lock.txt`). Activate: `.venv\Scripts\activate`.
 - Network: local antivirus/proxy re-signs TLS. pip in `.venv` trusts the Windows store; for `kaggle`/`requests` set
