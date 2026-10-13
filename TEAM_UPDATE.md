@@ -1,4 +1,4 @@
-# Team update: Ishmam (2026-10-13)
+# Team update: Ishmam (updated 2026-10-13)
 
 ## Heads-up for Farhan
 
@@ -18,7 +18,17 @@ Everything new since the starter kit, in one place:
    | Pipeline 1 + v3 attacks | 3 | 0.778 ± 0.010 | 0.112 ± 0.009 | 123.4 ± 7.8 | 0.49 ± 0.02 |
    | Pipeline 1 + v3, strength 0.25 | 3 | 0.761 ± 0.051 | 0.122 ± 0.007 | 123.5 ± 5.1 | 0.56 ± 0.01 |
 
-   v1 = dark shirt + suitcase camo + low light; v3 = low light + dark shirt + baby-seat camo. **v1 at strength 0.35 is the current best.** On average it improves FID over raw synthetic by about 13; the ISU-Test paper's style-transfer baseline managed 7.6. An earlier version of this file gave a single lucky seed (FID 113.8, KID 0.093); the 3-seed means above replace it.
+   | **Pipeline 2 student v1** | det. | 0.800 | 0.123 | 125.8 | **0.61** |
+
+   v1 = dark shirt + suitcase camo + low light; v3 = low light + dark shirt + baby-seat camo. "det." means deterministic (all seeds identical). Pipeline 1 + v1 at strength 0.35 improves FID over raw synthetic by about 13 on average; the ISU-Test paper's style-transfer baseline managed 7.6. An earlier version of this file gave a single lucky seed (FID 113.8, KID 0.093); the 3-seed means above replace it.
+
+5. **NEW: Pipeline 2, a distilled one-step student** (`track_a/sim2real/pipeline2.py`, `train_student.py`). It's a U-Net with an ImageNet ResNet-34 encoder (RGB + canny + depth in), trained with L1 + VGG losses to copy Pipeline 1's outputs. It trains on the ~1,000 unpaired scenes only; the 60 paired scenes stay held out.
+   - **About 10× faster than Pipeline 1, and deterministic.** The network itself is a few milliseconds; the rest is pre- and post-processing.
+   - **On scenes 30–59** (unseen by every model), it matches Pipeline 1's realism within seed noise (KID 0.137 vs 0.130 ± 0.019) and is **better on SAM validity (0.64 vs 0.53) and failure rate (0.77 vs 0.71)**. **It's now the main candidate.**
+   - A GAN fine-tune against real photos (student v2) made realism *worse*. It's kept in the code for reproducibility but not used.
+   - The trained checkpoint (about 100 MB) isn't in git; ask me for it.
+6. **NEW: image-editing models tested and rejected.** Qwen-Image-Edit-2509 gave the most realistic images and faces, but it **moves geometry** (SAM boundary F1 0.28–0.34 vs 0.59) and **sometimes invents people** (2 of 40 edits added a passenger or cloned the driver). That's the same problem the ISU-Test paper reported for NanoBanana and GPT-Image. Details are in the sim2real README.
+7. **Faster class masks.** `segmentation.class_map` now classifies each unique colour once and caches the result. That's about 8× faster with identical output.
 
 ## Rules and facts from the organizers (Lev)
 
@@ -37,6 +47,6 @@ Everything new since the starter kit, in one place:
 
 ## Next
 
-1. Decide the strength (0.35 vs 0.25) once Lev answers how SAM validity is used.
-2. Pipeline 2: distil Pipeline 1 into a fast one-step student (pix2pix-turbo / CycleGAN-turbo style) to win on efficiency.
-3. Generate all ~1,060 scenes for the actual submission.
+1. Decide between student v1 (validity and speed) and Pipeline 1 (realism) once Lev answers how SAM validity is used.
+2. Generate all ~1,060 scenes for the actual submission.
+3. Optional: Pipeline 1 on a stronger base model (Qwen-Image + structure ControlNet) for more realism without geometry drift.

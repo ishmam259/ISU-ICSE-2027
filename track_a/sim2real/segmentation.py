@@ -1,5 +1,6 @@
 """Class masks from the instance_seg PNGs, ControlNet control maps and protection masks."""
 
+import functools
 from pathlib import Path
 
 import cv2
@@ -53,21 +54,33 @@ def load_depth(data_dir, stem):
     return ((1.0 - d) * 255).astype(np.uint8)
 
 
-def class_map(data_dir, stem):
-    """Per-pixel index into SEG_CLASSES (nearest palette colour), -1 if nothing is close."""
-    seg = _seg_image(data_dir, stem).astype(np.float32)
-    sample = seg.reshape(-1, 3)[::97]
+@functools.lru_cache(maxsize=2048)
+def _class_map_cached(data_dir, stem):
+    seg = _seg_image(data_dir, stem)
+    # Classify each unique colour once (a few thousand) instead of every pixel
+    packed = (seg[..., 0].astype(np.int32) << 16) | (seg[..., 1].astype(np.int32) << 8) | seg[..., 2]
+    uniq, inv = np.unique(packed.ravel(), return_inverse=True)
+    ucol = np.stack([(uniq >> 16) & 255, (uniq >> 8) & 255, uniq & 255], -1).astype(np.float32)
+    # Palette choice: mean distance to the nearest palette colour over a pixel subsample
+    sample_idx = inv[::97]
     scores = {}
     for name, pal in SEG_PALETTES.items():
         cols = np.array([c for cl in SEG_CLASSES for c in pal[cl]], np.float32)
-        scores[name] = np.linalg.norm(sample[:, None] - cols[None], axis=-1).min(1).mean()
+        scores[name] = np.linalg.norm(ucol[:, None] - cols[None], axis=-1).min(1)[sample_idx].mean()
     pal = SEG_PALETTES[min(scores, key=scores.get)]
     cols = np.array([c for cl in SEG_CLASSES for c in pal[cl]], np.float32)
     owner = np.array([i for i, cl in enumerate(SEG_CLASSES) for _ in pal[cl]])
-    dist = np.linalg.norm(seg[..., None, :] - cols, axis=-1)
-    idx = owner[dist.argmin(-1)]
-    idx[dist.min(-1) > 40] = -1
-    return idx
+    dist = np.linalg.norm(ucol[:, None] - cols[None], axis=-1)
+    ucls = owner[dist.argmin(-1)]
+    ucls[dist.min(-1) > 40] = -1
+    out = ucls[inv].reshape(seg.shape[:2])
+    out.setflags(write=False)
+    return out
+
+
+def class_map(data_dir, stem):
+    """Per-pixel index into SEG_CLASSES (nearest palette colour), -1 if nothing is close. Cached."""
+    return _class_map_cached(str(data_dir), stem)
 
 
 def class_mask(classes, names):

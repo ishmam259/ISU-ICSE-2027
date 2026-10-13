@@ -1,0 +1,272 @@
+"""Pipeline 2: a one-step student distilled from Pipeline 1.
+
+synthetic -> input attacks -> STUDENT (sim + canny + depth) -> low_light -> camera model
+             (pixel ops)      (one forward pass)               (pixel ops)
+
+Teacher: Pipeline 1 with the v1 input attacks (dark_shirt, suitcase_camo) at strength 0.35.
+Its output before low light and the camera model is the target. Those two steps stay
+analytic, outside the network.
+
+Student: a U-Net with an ImageNet ResNet-34 encoder (transfer learning). Its 5 input
+channels are RGB, canny and depth. It predicts a residual on the input image and is
+trained with L1 + VGG perceptual losses against the teacher (distillation). Train it on
+the unpaired scenes only, so the 60 paired scenes that the failure rate uses stay held out.
+
+`train_student_gan` (adversarial fine-tuning against real photos) is kept for
+reproducibility. In our runs it made realism worse (see README).
+"""
+
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torchvision
+from PIL import Image
+
+from .attacks import INPUT_ATTACKS, attack_low_light
+from .camera_model import apply_camera
+from .data import load_real, load_sim
+from .segmentation import class_map, load_canny, load_depth
+
+TEACHER_INPUT_ATTACKS = ["dark_shirt", "suitcase_camo"]  # v1 minus low_light (applied after the student)
+IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
+IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
+
+
+# --- teacher -----------------------------------------------------------------
+
+def teacher_input(data_dir, stem, attacks=TEACHER_INPUT_ATTACKS):
+    """Attacked synthetic image: what the student sees."""
+    img = load_sim(data_dir, stem)
+    classes = class_map(data_dir, stem)
+    for name in attacks:
+        img = INPUT_ATTACKS[name](img, classes)
+    return img
+
+
+def generate_teacher(sd_pipe, camera, data_dir, stems, out_dir, strength=0.35, seed=0):
+    """Pipeline 1 output before low light and the camera model, cached as PNGs."""
+    from .pipeline1 import pipeline1
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for stem in stems:
+        path = out_dir / f"{stem}.png"
+        if not path.exists():
+            img = pipeline1(sd_pipe, camera, data_dir, stem, strength=strength, seed=seed,
+                            attacks=TEACHER_INPUT_ATTACKS, use_camera=False)
+            Image.fromarray(img).save(path)
+
+
+# --- networks ----------------------------------------------------------------
+
+class _Up(nn.Module):
+    def __init__(self, in_ch, skip_ch, out_ch):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv2d(in_ch + skip_ch, out_ch, 3, padding=1), nn.BatchNorm2d(out_ch), nn.ReLU(inplace=True),
+            nn.Conv2d(out_ch, out_ch, 3, padding=1), nn.BatchNorm2d(out_ch), nn.ReLU(inplace=True),
+        )
+
+    def forward(self, x, skip):
+        x = F.interpolate(x, size=skip.shape[-2:], mode="bilinear", align_corners=False)
+        return self.conv(torch.cat([x, skip], 1))
+
+
+class StudentUNet(nn.Module):
+    """U-Net with an ImageNet ResNet-34 encoder. Input RGB + canny + depth in [0, 1]; output RGB in [0, 1]."""
+
+    def __init__(self, pretrained=True):
+        super().__init__()
+        weights = torchvision.models.ResNet34_Weights.IMAGENET1K_V1 if pretrained else None
+        r = torchvision.models.resnet34(weights=weights)
+        conv = nn.Conv2d(5, 64, 7, stride=2, padding=3, bias=False)
+        with torch.no_grad():  # keep the pretrained RGB filters; start the extra channels at their mean
+            conv.weight[:, :3] = r.conv1.weight
+            conv.weight[:, 3:] = r.conv1.weight.mean(1, keepdim=True)
+        self.stem = nn.Sequential(conv, r.bn1, r.relu)
+        self.pool = r.maxpool
+        self.enc1, self.enc2, self.enc3, self.enc4 = r.layer1, r.layer2, r.layer3, r.layer4
+        self.up4 = _Up(512, 256, 256)
+        self.up3 = _Up(256, 128, 128)
+        self.up2 = _Up(128, 64, 64)
+        self.up1 = _Up(64, 64, 64)
+        self.up0 = _Up(64, 5, 32)
+        self.head = nn.Conv2d(32, 3, 1)
+
+    def forward(self, x):
+        rgb = x[:, :3]
+        norm = torch.cat([(rgb - IMAGENET_MEAN.to(x)) / IMAGENET_STD.to(x), x[:, 3:] * 2 - 1], 1)
+        s0 = self.stem(norm)
+        e1 = self.enc1(self.pool(s0))
+        e2 = self.enc2(e1)
+        e3 = self.enc3(e2)
+        e4 = self.enc4(e3)
+        d = self.up4(e4, e3)
+        d = self.up3(d, e2)
+        d = self.up2(d, e1)
+        d = self.up1(d, s0)
+        d = self.up0(d, norm)
+        return (rgb + torch.tanh(self.head(d))).clamp(0, 1)
+
+
+class VGGPerceptual(nn.Module):
+    """L1 distance between VGG-16 features (relu1_2, relu2_2, relu3_3, relu4_3)."""
+
+    def __init__(self):
+        super().__init__()
+        f = torchvision.models.vgg16(weights=torchvision.models.VGG16_Weights.IMAGENET1K_V1).features.eval()
+        self.slices = nn.ModuleList([f[:4], f[4:9], f[9:16], f[16:23]])
+        for p in self.parameters():
+            p.requires_grad_(False)
+
+    def forward(self, a, b):
+        a = (a - IMAGENET_MEAN.to(a)) / IMAGENET_STD.to(a)
+        b = (b - IMAGENET_MEAN.to(b)) / IMAGENET_STD.to(b)
+        loss = 0.0
+        for s in self.slices:
+            a, b = s(a), s(b)
+            loss = loss + F.l1_loss(a, b)
+        return loss
+
+
+class PatchDiscriminator(nn.Module):
+    """70x70-style PatchGAN with spectral norm (used only by train_student_gan)."""
+
+    def __init__(self, ch=64):
+        super().__init__()
+        sn = nn.utils.spectral_norm
+        self.net = nn.Sequential(
+            sn(nn.Conv2d(3, ch, 4, 2, 1)), nn.LeakyReLU(0.2, True),
+            sn(nn.Conv2d(ch, ch * 2, 4, 2, 1)), nn.LeakyReLU(0.2, True),
+            sn(nn.Conv2d(ch * 2, ch * 4, 4, 2, 1)), nn.LeakyReLU(0.2, True),
+            sn(nn.Conv2d(ch * 4, ch * 8, 4, 1, 1)), nn.LeakyReLU(0.2, True),
+            sn(nn.Conv2d(ch * 8, 1, 4, 1, 1)),
+        )
+
+    def forward(self, x):
+        return self.net(x * 2 - 1)
+
+
+# --- training ----------------------------------------------------------------
+
+def student_input(data_dir, stem):
+    """5-channel uint8 array (H, W, 5): attacked synthetic RGB, canny, depth."""
+    return np.concatenate(
+        [teacher_input(data_dir, stem), load_canny(data_dir, stem)[..., None], load_depth(data_dir, stem)[..., None]], -1
+    )
+
+
+def load_student_data(data_dir, teacher_dir, stems, device="cuda"):
+    x = np.stack([student_input(data_dir, s) for s in stems])
+    y = np.stack([np.asarray(Image.open(Path(teacher_dir) / f"{s}.png").convert("RGB")) for s in stems])
+    return (torch.from_numpy(x).permute(0, 3, 1, 2).contiguous().to(device),
+            torch.from_numpy(y).permute(0, 3, 1, 2).contiguous().to(device))
+
+
+def train_student(data_dir, teacher_dir, stems, out_path, steps=4000, batch=12, crop=512, lr=2e-4,
+                  lambda_perc=0.5, log=print, seed=0):
+    """Distil the teacher into StudentUNet. Data stays on the GPU as uint8; crops are random."""
+    torch.manual_seed(seed)
+    x, y = load_student_data(data_dir, teacher_dir, stems)
+    net = StudentUNet().cuda().train()
+    perc = VGGPerceptual().cuda()
+    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps, pct_start=0.05)
+    n, _, h, w = x.shape
+    for step in range(steps):
+        idx = torch.randint(0, n, (batch,), device="cuda")
+        top, left = int(torch.randint(0, h - crop + 1, (1,))), int(torch.randint(0, w - crop + 1, (1,)))
+        xb = x[idx, :, top:top + crop, left:left + crop].float() / 255
+        yb = y[idx, :, top:top + crop, left:left + crop].float() / 255
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            pred = net(xb)
+            l1 = F.l1_loss(pred.float(), yb)
+            lp = perc(pred.float(), yb)
+            loss = l1 + lambda_perc * lp
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+        sched.step()
+        if step % 100 == 0 or step == steps - 1:
+            log(f"step {step} l1 {l1.item():.4f} perc {lp.item():.4f}")
+    torch.save(net.state_dict(), out_path)
+    return net.eval()
+
+
+def _random_crops(t, n, size):
+    _, _, h, w = t.shape
+    out = []
+    for i in torch.randint(0, t.shape[0], (n,)).tolist():
+        top, left = int(torch.randint(0, h - size + 1, (1,))), int(torch.randint(0, w - size + 1, (1,)))
+        out.append(t[i, :, top:top + size, left:left + size])
+    return torch.stack(out)
+
+
+def train_student_gan(data_dir, teacher_dir, stems, real_stems, init_path, out_path, steps=3000, batch=8,
+                      crop=512, d_crop=256, lr_g=5e-5, lr_d=2e-4, lambda_perc=0.5, lambda_adv=0.05,
+                      log=print, seed=0):
+    """Fine-tune a student with a hinge-GAN loss against real photos.
+
+    Keep `real_stems` disjoint from the scenes used to compare methods; the realism metrics use
+    the same real photos. In our runs this made realism worse at lambda_adv=0.05.
+    """
+    torch.manual_seed(seed)
+    x, y = load_student_data(data_dir, teacher_dir, stems)
+    real = torch.from_numpy(np.stack([load_real(data_dir, s) for s in real_stems])).permute(0, 3, 1, 2).contiguous().cuda()
+    net = StudentUNet(pretrained=False).cuda()
+    net.load_state_dict(torch.load(init_path, map_location="cuda"))
+    net.train()
+    disc = PatchDiscriminator().cuda().train()
+    perc = VGGPerceptual().cuda()
+    opt_g = torch.optim.Adam(net.parameters(), lr=lr_g, betas=(0.5, 0.999))
+    opt_d = torch.optim.Adam(disc.parameters(), lr=lr_d, betas=(0.5, 0.999))
+    n, _, h, w = x.shape
+    for step in range(steps):
+        idx = torch.randint(0, n, (batch,), device="cuda")
+        top, left = int(torch.randint(0, h - crop + 1, (1,))), int(torch.randint(0, w - crop + 1, (1,)))
+        xb = x[idx, :, top:top + crop, left:left + crop].float() / 255
+        yb = y[idx, :, top:top + crop, left:left + crop].float() / 255
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            pred = net(xb).float()
+        fake_p = _random_crops(pred.detach(), batch, d_crop)
+        real_p = _random_crops(real, batch, d_crop).float() / 255
+        real_p = torch.where(torch.rand(batch, 1, 1, 1, device="cuda") < 0.5, real_p, real_p.flip(-1))
+        loss_d = F.relu(1 - disc(real_p)).mean() + F.relu(1 + disc(fake_p)).mean()
+        opt_d.zero_grad(set_to_none=True)
+        loss_d.backward()
+        opt_d.step()
+        l1, lp = F.l1_loss(pred, yb), perc(pred, yb)
+        adv = -disc(_random_crops(pred, batch, d_crop)).mean()
+        loss_g = l1 + lambda_perc * lp + lambda_adv * adv
+        opt_g.zero_grad(set_to_none=True)
+        loss_g.backward()
+        opt_g.step()
+        if step % 100 == 0 or step == steps - 1:
+            log(f"step {step} l1 {l1.item():.4f} perc {lp.item():.4f} adv {adv.item():.3f} d {loss_d.item():.3f}")
+    torch.save(net.state_dict(), out_path)
+    return net.eval()
+
+
+# --- inference ---------------------------------------------------------------
+
+def load_student(path, device="cuda"):
+    net = StudentUNet(pretrained=False)
+    net.load_state_dict(torch.load(path, map_location=device))
+    return net.to(device).eval()
+
+
+@torch.inference_mode()
+def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True):
+    """Input attacks -> student -> low light -> camera model."""
+    device = next(net.parameters()).device
+    x = torch.from_numpy(student_input(data_dir, stem)).permute(2, 0, 1)[None].to(device).float() / 255
+    h, w = x.shape[-2:]
+    x = F.pad(x, (0, (-w) % 32, 0, (-h) % 32), mode="replicate")
+    with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+        y = net(x)
+    gen = (y[0, :, :h, :w].float().clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()
+    gen = attack_low_light(gen, class_map(data_dir, stem))
+    return apply_camera(gen, camera, seed) if use_camera else gen

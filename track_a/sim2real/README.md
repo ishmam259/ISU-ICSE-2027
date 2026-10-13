@@ -3,18 +3,33 @@
 Translates the synthetic in-car scenes so they look like the real camera, while keeping geometry
 fixed so the labels stay valid. It also applies appearance-only edits that make the VLM fail.
 
-## Pipeline
+## Pipelines
+
+**Pipeline 1** uses pretrained models only, with no training:
 
 ```
 synthetic ─► input attacks ─► ControlNet img2img ─► restore protected ─► output attacks ─► camera model ─► generated
              (shirt, seats)   canny + depth maps    belts, objects        (low light)       Stage 0
 ```
 
+**Pipeline 2** is a one-step student distilled from Pipeline 1, using transfer learning:
+
+```
+synthetic ─► input attacks ─► STUDENT U-Net (RGB + canny + depth) ─► low light ─► camera model ─► generated
+             (shirt, suitcase)  ResNet-34 ImageNet encoder, 1 pass
+```
+
+The student is trained with L1 + VGG losses against Pipeline 1 outputs, on the ~1,000 unpaired
+scenes only. The 60 paired scenes the failure rate uses are held out. It is about 10× faster
+than Pipeline 1 and deterministic.
+
 | Module | What it does |
 |---|---|
 | `camera_model.py` | **Stage 0.** Colour/tone CDF matching, vignetting, blur, sensor noise and JPEG, all fitted from statistics pooled over the 60 synthetic/real pairs. The pairs are not pixel-aligned, so nothing is fitted pixel to pixel. |
 | `pipeline1.py` | **Pipeline 1.** Realistic Vision 5.1 (SD 1.5) img2img with two ControlNets (canny and depth, taken from the dataset) at low denoise strength. Label-critical regions are copied back from the synthetic input afterwards. |
-| `segmentation.py` | Class masks from `instance_seg`, ControlNet control maps, and the protection mask. |
+| `pipeline2.py` | **Pipeline 2.** Student U-Net, VGG perceptual loss, teacher-target generation, distillation training, inference. Also keeps the adversarial fine-tune (`train_student_gan`), which did not help. |
+| `train_student.py` | Generates teacher targets (cached), then trains the student. |
+| `segmentation.py` | Class masks from `instance_seg` (classified per unique colour and cached), ControlNet control maps, and the protection mask. |
 | `attacks.py` | Appearance-only failure edits: `dark_shirt`, `suitcase_camo`, `suitcase_blend`, `babyseat_camo`, `low_light`. |
 | `make_submission.py` | Builds an official-layout submission folder. |
 
@@ -27,10 +42,16 @@ python -m sim2real.make_submission --data-dir ../data --download
 python -m sim2real.make_submission --data-dir ../data --method stage0
 python -m sim2real.make_submission --data-dir ../data --method pipeline1 --attacks v1 --name p1_v1
 python evaluator_cli.py evaluate --submission-path submissions/p1_v1 --failure-model qwen --device cuda
+
+# Pipeline 2: download all control maps, then distil and use the student
+python -m sim2real.make_submission --data-dir ../data --download --scenes all
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v1 --out student_v1.pt
+python -m sim2real.make_submission --data-dir ../data --method pipeline2 --student student_v1.pt --name p2_v1
 ```
 
 `--attacks` takes a named set (`none`, `v1`, `v2`, `v3`) or a comma-separated list.
-Pipeline 1 needs a CUDA GPU.
+Pipeline 2 has the v1 attacks built in. Pipeline 1 and student training need a CUDA GPU.
+The trained checkpoint is not in git (about 100 MB); ask Ishmam for it.
 
 ## Results so far
 
@@ -45,8 +66,23 @@ These come from the official evaluator on the 60 paired scenes, with Qwen2.5-VL-
 | Pipeline 1 + v3 attacks | 3 | 0.778 ± 0.010 | 0.112 ± 0.009 | 123.4 ± 7.8 | 0.49 ± 0.02 |
 | Pipeline 1 + v3, strength 0.25 | 3 | 0.761 ± 0.051 | 0.122 ± 0.007 | 123.5 ± 5.1 | 0.56 ± 0.01 |
 | Pipeline 1 + v2, strength 0.20 | 1 | 0.817 | 0.122 | 121.4 | 0.60 |
+| **Pipeline 2 student v1** | det. | 0.800 | 0.123 | 125.8 | **0.61** |
+| Pipeline 2 student v2 (+ GAN) | det. | 0.733 | 0.141 | 136.6 | 0.60 |
 
-Multi-seed rows give mean ± standard deviation over seeds 0–2. **v1 at strength 0.35 is the current best.**
+Multi-seed rows give mean ± standard deviation over seeds 0–2. "det." means deterministic: every seed gives identical output.
+
+**Honest held-out check.** The GAN discriminator saw real photos 0–29, so methods were also compared on scenes 30–59, which no model was trained or tuned on:
+
+| Method (scenes 30–59) | Failure rate | KID ↓ | FID ↓ | SAM IoU |
+|---|---|---|---|---|
+| Pipeline 1 + v1 (3 seeds) | 0.711 ± 0.019 | 0.130 ± 0.019 | 138.3 ± 8.2 | 0.53 |
+| **Pipeline 2 student v1** | **0.767** | 0.137 | 141.6 | **0.64** |
+| Pipeline 2 student v2 (+ GAN) | 0.767 | 0.154 | 153.0 | 0.63 |
+
+**Current candidates:**
+- **Pipeline 2 student v1** is the main candidate. On unseen scenes its realism is within the teacher's seed noise. It has better validity and failure rate, it is deterministic and about 10× faster.
+- **Pipeline 1 + v1 at strength 0.35** is the realism-first alternative.
+- The GAN fine-tune (student v2) made realism worse. The discriminator seems to latch onto camera-level cues (tone, grain), not texture.
 
 Findings from the ablation:
 - **`low_light` drives realism.** The real cabin is darker than the renders. VGG distance is about 0.52 with it and about 0.65 without, consistently across seeds.
@@ -54,6 +90,15 @@ Findings from the ablation:
 - **The suitcase attacks have no effect.**
 - **`dark_shirt` is within noise.**
 - **Single seeds are noisy on 60 images.** FID moves by 5–8 points, KID by about 0.01 and failure rate by up to 0.05 between diffusion seeds. Any input change shifts the diffusion output everywhere. Compare methods on 3 or more seeds, and trust KID, VGG distance and SAM IoU over a single FID number.
+
+## Tried and rejected: instruction-based image editing
+
+We tested **Qwen-Image-Edit-2509** (open weights, Apache 2.0) on 10 held-out scenes with a "same scene, real camera photo" prompt. It gave the best realism we measured (KID about 0.08–0.09) and very real-looking faces, but:
+- **It changes geometry.** SAM boundary F1 was 0.28–0.34, against 0.59 for Pipeline 1: heads turn, poses shift, belts appear on empty seats. Requesting an exact 16:9 output made it worse, so it is not a resizing artifact.
+- **It sometimes invents people.** In 2 of 40 edits it added a passenger or cloned the driver into an empty seat, which breaks the labels. A judge filter (Qwen2.5-VL-7B counting adults and checking for a child seat, edit vs input) catches this.
+- **It is slow:** 40–55 s per image.
+
+This matches the ISU-Test paper's finding for NanoBanana, GPT-Image-1 and Cosmos. A possible future route is the Qwen-Image base model with a structure ControlNet (canny/depth), i.e. Pipeline 1 on a stronger base model. It is untested.
 
 ## Dataset and evaluator quirks we found
 
