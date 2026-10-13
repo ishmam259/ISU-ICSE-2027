@@ -1,0 +1,9 @@
+# Translator (keep the evaluator in a separate environment: it needs transformers<5)
+numpy
+pillow
+opencv-python
+huggingface_hub
+torch
+diffusers==0.40.0
+transformers
+accelerate

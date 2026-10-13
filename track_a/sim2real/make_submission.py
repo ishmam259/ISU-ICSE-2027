@@ -1,0 +1,108 @@
+"""Build an official-layout Track A submission.
+
+Examples (run from the track_a directory):
+
+    python -m sim2real.make_submission --data-dir ../data --download
+    python -m sim2real.make_submission --data-dir ../data --method stage0 --name stage0
+    python -m sim2real.make_submission --data-dir ../data --method pipeline1 --attacks v1 --name p1_v1
+
+Then score it with the starter-kit evaluator:
+
+    python evaluator_cli.py evaluate --submission-path submissions/p1_v1 --failure-model qwen --device cuda
+"""
+
+import argparse
+import json
+import time
+from pathlib import Path
+
+from PIL import Image
+
+from .attacks import ATTACK_SETS, ATTACKS
+from .camera_model import apply_camera, fit_camera_model, load_camera_model, save_camera_model
+from .data import all_stems, download, load_sim, paired_stems
+
+
+def build_submission(root, data_dir, stems, translate, hardware="gpu", overwrite=False):
+    """Write simulated/, generated/, reference/, labels/ and generation_times.json.
+
+    `translate(stem)` returns the generated RGB array. A complete submission (it already has
+    generation_times.json) is reused unless overwrite=True.
+    """
+    root, data_dir = Path(root), Path(data_dir)
+    if (root / "generation_times.json").exists() and not overwrite:
+        return root
+    for sub in ("simulated", "generated", "reference", "labels"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+    real = set(paired_stems(data_dir))
+    elapsed = 0.0
+    for stem in stems:
+        sim_path = data_dir / "images" / f"{stem}_sim.png"
+        (root / "simulated" / sim_path.name).write_bytes(sim_path.read_bytes())
+        if stem in real:
+            (root / "reference" / f"{stem}.jpg").write_bytes((data_dir / "real" / f"{stem}_real.jpg").read_bytes())
+        (root / "labels" / f"{stem}.json").write_bytes((data_dir / "labels" / f"{stem}.json").read_bytes())
+        t0 = time.perf_counter()
+        gen = translate(stem)
+        elapsed += time.perf_counter() - t0
+        Image.fromarray(gen).save(root / "generated" / f"{stem}.png")
+    timing = json.dumps({"total_seconds": elapsed, "hardware": hardware})
+    # The README says generated/, but the evaluator reads it from the submission root: write both
+    (root / "generated" / "generation_times.json").write_text(timing)
+    (root / "generation_times.json").write_text(timing)
+    return root
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--data-dir", default="../data")
+    parser.add_argument("--download", action="store_true", help="download the dataset first")
+    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1"), default="pipeline1")
+    parser.add_argument("--name", help="submission folder name (default: the method)")
+    parser.add_argument("--out-dir", default="submissions")
+    parser.add_argument("--scenes", choices=("paired", "all"), default="paired",
+                        help="paired = the 60 scenes with real images (the ones the failure rate uses)")
+    parser.add_argument("--attacks", default="none",
+                        help=f"attack set ({', '.join(ATTACK_SETS)}) or comma-separated names from {ATTACKS}")
+    parser.add_argument("--strength", type=float, default=0.35)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--camera-model", default="camera_model.npz",
+                        help="fitted camera model; fitted on the paired scenes and saved here if missing")
+    parser.add_argument("--hardware", default="gpu", help="label written to generation_times.json")
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args()
+
+    data_dir = Path(args.data_dir)
+    if args.download:
+        download(data_dir, all_channels=args.scenes == "all")
+    stems = paired_stems(data_dir) if args.scenes == "paired" else all_stems(data_dir)
+    attacks = ATTACK_SETS.get(args.attacks, [a for a in args.attacks.split(",") if a])
+
+    camera = None
+    if args.method != "identity":
+        cam_path = Path(args.camera_model)
+        if cam_path.exists():
+            camera = load_camera_model(cam_path)
+        else:
+            camera = fit_camera_model(data_dir, paired_stems(data_dir))
+            save_camera_model(camera, cam_path)
+
+    if args.method == "identity":
+        translate = lambda stem: load_sim(data_dir, stem)  # noqa: E731
+    elif args.method == "stage0":
+        translate = lambda stem: apply_camera(load_sim(data_dir, stem), camera, args.seed)  # noqa: E731
+    else:
+        from .pipeline1 import load_sd_pipeline, pipeline1
+
+        sd_pipe = load_sd_pipeline()
+        translate = lambda stem: pipeline1(  # noqa: E731
+            sd_pipe, camera, data_dir, stem, strength=args.strength, seed=args.seed, attacks=attacks
+        )
+
+    root = Path(args.out_dir) / (args.name or args.method)
+    build_submission(root, data_dir, stems, translate, hardware=args.hardware, overwrite=args.overwrite)
+    print(f"Submission written to {root}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,85 @@
+"""Class masks from the instance_seg PNGs, ControlNet control maps and protection masks."""
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from .data import load_sim
+
+# The instance_seg PNGs use two palettes, neither matching readme_assets/instance_seg_legend.json.
+# These colours were matched against the scene labels (100% agreement on the 60 paired scenes).
+SEG_PALETTES = {
+    "A": {
+        "interior": [(165, 165, 231)], "exterior": [(159, 195, 219)],
+        "seat": [(183, 129, 69), (183, 129, 75)], "driver": [(243, 147, 153), (249, 147, 153)],
+        "driver_belt": [(243, 171, 135), (243, 177, 135)], "suitcase": [(159, 207, 225)],
+        "baby_seat": [(237, 141, 189)], "baby": [(129, 195, 177)],
+        "phone_codriver": [(225, 123, 153)], "cola_bottle": [(225, 177, 123), (225, 183, 123)],
+        "cola_can": [(153, 213, 195)],
+    },
+    "B": {
+        "interior": [(87, 93, 183), (93, 93, 183)], "exterior": [(63, 135, 171), (69, 135, 171)],
+        "seat": [(105, 63, 15), (105, 63, 21)], "driver": [(201, 57, 69)],
+        "driver_belt": [(195, 105, 15), (195, 105, 21)], "suitcase": [(57, 153, 177)],
+        "baby_seat": [(183, 51, 129)], "baby": [(15, 135, 111)],
+        "phone_codriver": [(165, 39, 81)], "cola_bottle": [(177, 117, 3)],
+        "cola_can": [(45, 159, 135)],
+    },
+}
+SEG_CLASSES = list(SEG_PALETTES["A"])
+# Label-critical regions that diffusion must not repaint
+PROTECTED_CLASSES = ("driver_belt", "baby_seat", "baby", "phone_codriver", "cola_bottle", "cola_can")
+
+
+def _seg_image(data_dir, stem):
+    return np.asarray(Image.open(Path(data_dir) / "instance_seg" / f"{stem}_instance_seg.png").convert("RGB"))
+
+
+def load_canny(data_dir, stem):
+    path = Path(data_dir) / "canny" / f"{stem}_canny.png"
+    if path.exists():
+        return np.asarray(Image.open(path).convert("L"))
+    return cv2.Canny(cv2.cvtColor(load_sim(data_dir, stem), cv2.COLOR_RGB2GRAY), 100, 200)
+
+
+def load_depth(data_dir, stem):
+    """Provided depth is distance (near = dark) with salt noise; ControlNet wants near = bright."""
+    d = np.asarray(Image.open(Path(data_dir) / "depth" / "png" / f"{stem}_depth.png")).astype(np.float32)
+    d = cv2.medianBlur(d, 5)
+    lo, hi = np.percentile(d, [1, 95])
+    d = np.clip((d - lo) / max(hi - lo, 1.0), 0, 1)
+    return ((1.0 - d) * 255).astype(np.uint8)
+
+
+def class_map(data_dir, stem):
+    """Per-pixel index into SEG_CLASSES (nearest palette colour), -1 if nothing is close."""
+    seg = _seg_image(data_dir, stem).astype(np.float32)
+    sample = seg.reshape(-1, 3)[::97]
+    scores = {}
+    for name, pal in SEG_PALETTES.items():
+        cols = np.array([c for cl in SEG_CLASSES for c in pal[cl]], np.float32)
+        scores[name] = np.linalg.norm(sample[:, None] - cols[None], axis=-1).min(1).mean()
+    pal = SEG_PALETTES[min(scores, key=scores.get)]
+    cols = np.array([c for cl in SEG_CLASSES for c in pal[cl]], np.float32)
+    owner = np.array([i for i, cl in enumerate(SEG_CLASSES) for _ in pal[cl]])
+    dist = np.linalg.norm(seg[..., None, :] - cols, axis=-1)
+    idx = owner[dist.argmin(-1)]
+    idx[dist.min(-1) > 40] = -1
+    return idx
+
+
+def class_mask(classes, names):
+    return np.isin(classes, [SEG_CLASSES.index(n) for n in names])
+
+
+def protect_mask(data_dir, stem, classes, max_area=0.025, min_pixels=300, feather=3):
+    """Soft mask (1 = keep synthetic pixels): label-critical classes plus any other small region."""
+    seg = _seg_image(data_dir, stem)
+    q = (seg.astype(np.int32) // 6).reshape(-1, 3)
+    _, inv, counts = np.unique(q, axis=0, return_inverse=True, return_counts=True)
+    small = (counts >= min_pixels) & (counts <= max_area * q.shape[0])
+    mask = small[inv.ravel()].reshape(seg.shape[:2]) | class_mask(classes, PROTECTED_CLASSES)
+    mask = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8))
+    return cv2.GaussianBlur(mask.astype(np.float32), (0, 0), feather)
