@@ -1,0 +1,20 @@
+{
+ "variant": "colour_only",
+ "overrides": {
+  "blur": 0,
+  "noise": 0,
+  "jpeg_quality": 100,
+  "hot_pixels": 0,
+  "bloom_strength": 0,
+  "vignette": 0
+ },
+ "sam_mean": 0.2005846276792382,
+ "sam_p95": 0.28454522351582934,
+ "sam_max": 0.35096090548492676,
+ "R_win": 10,
+ "fid": 130.4976806640625,
+ "kid": 0.12533722817897797,
+ "fid_sim": 133.1941375732422,
+ "kid_sim": 0.13626138865947723,
+ "seconds": 797
+}

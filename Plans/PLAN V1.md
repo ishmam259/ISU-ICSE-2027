@@ -1,12 +1,11 @@
 # PLAN V1: targeted appearance edits + go/no-go pilots for learned and diffusion generators
 
-Written 2026-10-13. **Supersedes the week-2 part of `PLAN V0.md`** (its V1.x/V3.0 rows are redesigned here with what V0
-measured). Scope is **the next phase only**: no day-by-day schedule, no weeks 3–7. PLAN V2 is written from this plan's
-Conclusion.
+Written 2026-10-13; **revised the same day after the planner review** (`Plans/PLAN V1 - planner review.md`: verdict
+"approve with changes", all 15 edits and the cuts applied, see §9). **Supersedes the week-2 part of `PLAN V0.md`.** Scope
+is **the next phase only**: no day-by-day schedule, no weeks 3–7. PLAN V2 is written from this plan's Conclusion.
 
-**Executors:** **Farhan Tahsin Khan (F)**, Kaggle `farhantahsinkhan` + his other accounts. **Ishmam Tahmid (I)**, two
-Kaggle accounts of his own (each 2× T4). Each person should be able to work from this file + `CLAUDE.md` without asking
-the other.
+**Executors:** **Farhan Tahsin Khan (F)**, Kaggle `farhantahsinkhan`. **Ishmam Tahmid (I)**, two Kaggle accounts of his
+own (each 2× T4). Each person should be able to work from this file + `CLAUDE.md` without asking the other.
 
 ---
 
@@ -14,20 +13,32 @@ the other.
 
 | Fact | Number | Source | Consequence for V1 |
 |---|---|---|---|
-| Official Qwen baseline (untouched renders, fp32, official 967-char prompt) | **50/60 fail (83%)** | E0.2d | Failure is near its ceiling: only **10 scenes** pass. Failure can rise by at most +10 |
-| The 10 passing scenes | 00000, 06, 17, 27, 30, 31, 34, 35, 47, 58 (6 in half A, 4 in B) | E0.2d | These are the only failure targets. Mostly simple scenes: driver ± belt ± phone, few objects |
-| Qwen is deterministic per image + prompt, but brittle | invisible edits change pass/fail in 5–11 of 43 scenes | E0.3 | A single 60-scene failure number moves ±5–10 by chance. **Judge failure per scene, not by the total** (§4.3) |
-| V0.4 camera model | Qwen 50/60 (4 scenes swapped status), realism **13/16**, FID 124 vs 133, 0.39 s/scene | E0.4 short | Realism lever works and is cheap; it does not cost failures |
-| Official SAM score | does not separate edits: erase_phone 0.038, erase_suitcase 0.074 vs JPEG q70 0.260, blur r2 0.283, V0.4 **0.249** | E0.3, E0.3b | SAM cannot be our validity gate, but a high SAM score may look bad to the organisers → keep SAM low |
-| Tie-break weights | realism 0.4, failure 0.3, diversity 0.3 | track_a_metrics.py | With failure saturated, **realism and diversity are where V1 can win** |
-| Feature (Hamming) diversity | fixed ≈ 0.28 when most scenes fail | V0.1 | Visual diversity (CLIP, baseline 0.079) is the diversity lever |
-| Unseen industrial VLM decides the final failure rate | – | rules | Prefer edits that break *real* weak spots (occlusion, glare, low light, small objects) over Qwen quirks |
+| Official Qwen baseline (untouched renders, fp32, official 967-char prompt) | **50/60 fail (83%)** | E0.2d | Failure is near its ceiling |
+| Pass sets move with the generator | identity passes 00000, 06, 17, 27, 30, 31, 34, 35, 47, 58; **camera_v1 passes 00000, 17, 21, 27, 30, 34, 35, 40, 47, 58** (06, 31 out; 21, 40 in), real-photo answers identical 60/60 | E0.2d, E0.4 | Targets are the **reference generator's** pass set, measured at entry. 00027 and 00030 are a belted driver and nothing else → with belt edits out, the realistic Qwen ceiling is ≈ +8 |
+| Qwen is deterministic per image + prompt, but brittle | invisible edits change pass/fail in 5–11 of 43 scenes; no-edit noise flips ≈ 20% of passing scenes (2/10 identity → camera_v1) | E0.3, E0.4 | "≥ 3 of 10 flip" happens by chance ≈ 32% of the time → flips must be **confirmed** (§4.3) |
+| 10 of the 50 failures are "anti" failures | Qwen is wrong on the real photo and right on our image | review M3 | They will not transfer to a stronger industrial VLM. **Genuine failures** (our image wrong vs the label on a feature Qwen gets right on the photo): 24/60 → **36 scenes of headroom**, a second, unsaturated signal |
+| Moondream and Qwen disagree on what passes | only 00030 passes on both | E0.0, E0.2d | Moondream is a guardrail (report it, never a veto) |
+| camera_v1 (V0.4) | Qwen 50/60, realism R_win 13/16, FID 124.2 vs 133.2, KID 0.114 vs 0.138, 0.39 s/image | E0.4 short | Realism lever works, cheap, costs no failures |
+| SAM vs camera variants | full 0.249 · no blur 0.255 · no blur/noise 0.253 · no blur/noise/JPEG/hot pixels **0.201** · colour-only **0.201** (R_win 13 / 9 / 9 / 11 / 10) | V0.4b | **Colour/exposure matching itself drives SAM (≈ 0.20)**; JPEG + noise add ≈ 0.05. No camera variant comes near 0.10 |
+| Organisers' example validator | `max_semantic_drift = 0.1` per image (`test/example_custom_translator.py:271`); camera_v1: **0/60 images ≤ 0.10** (min 0.138); brightness ×0.8–1.2 already has p95 0.09–0.12 | review R3, E0.3 | **Largest external risk.** If they apply 0.1, every photometric camera model fails. The SAM question goes to the organisers first (§8) |
+| masks_v1 class swap | 61/1,060 scenes (5 scored: 00036, 37, 48, 53, 56) had the driver labelled as belt and the baby seat as driver | review M7, fixed in masks_v2 | Validity checks and object targeting use **masks_v2** |
+| Tie-break weights | realism 0.4, failure 0.3, diversity 0.3 | `track_a_metrics.py:435` | With failure saturated, **realism and diversity are where V1 can win** |
+| Official CLIP diversity | over the **failing scenes among the 60** (`evaluator_cli.py:226-233`), baseline 0.079 | E0.0 | Computable on CPU at T0; no 1,060 run needed |
+| Efficiency | CLI divides `total_seconds` by the **executed scenes (60)**, not the images (`evaluator_cli.py:238-241`) | review R8 | Report both s/image and CLI s/scene; a per-image time budget protects our strongest objective |
 
-**Entry conditions for V1** (finish V0 first; F owns these):
-- V0.4b result in: pick the camera variant with the lowest SAM score that keeps R_win ≥ 12/16 → **camera_v2**.
-- V0.4 full run with camera_v2 on all 1,060 → our **first complete submission folder** (`submissions/` locally, not submitted).
-- `Scripts/validity_check.py` calibrated on the V0.3 ladder (AUC and thresholds in `Processed Dataset/validity_v1/`).
-- PLAN V0 `## Conclusion` written.
+**Entry conditions for V1** (F owns these; finish V0 first):
+1. **masks_v2**: the decoder fix (driver ranked by right-half pixels; left-centred "driver" plateaus become the baby seat
+   when the label has one) re-decoded on all 1,060; sanity rules pass (belt px ≤ 0.3 × driver px; a labelled baby seat
+   has ≥ 3,000 px of class 13); overlays of all 60 scored scenes eyeballed; README corrected (the bottle claim);
+   `validity_check.py` recalibrated on masks_v2. At generation time, a scene whose decode fails the sanity rules takes
+   the **camera-only path** (hidden test set, review R7).
+2. **camera_v2 chosen** from V0.4b by half-B realism (the LUT is fitted on half A): default = **full** (best realism; its
+   SAM is only 0.05 above the lowest variant). The **no-blur/noise/JPEG/hot-pixel variant is pinned as `camera_safe`**,
+   so every V1 family can be rebuilt on it with one flag if the organisers enforce a low SAM threshold.
+3. **Evaluation template regression test** (§3.2): its first run reproduces E0.2d (50/60, identical per-scene flags) and
+   E0.4-short (50/60, R_win 13/16, SAM 0.249) exactly, from the caches.
+4. **Reference T1 run for camera_v2** on the 60: its pass set = the V1 failure targets.
+5. V0.4 full run (1,060 images, first complete submission folder, not submitted) and PLAN V0 `## Conclusion`.
 
 ---
 
@@ -35,20 +46,21 @@ the other.
 
 1. **Validity is a hard gate** (CLAUDE.md §0.8). Never add, remove, move or reshape a person or object; never make a belt,
    phone, bottle, can, suitcase, baby seat or baby invisible; never change a colour class (black/white shirt, yellow/grey
-   suitcase, black/white phone); never edit faces.
-2. **Never use a scene's own real photo at generation time.** Real photos may be used only pooled, fitted on half A
-   (LUTs, style references, LoRA/CUT training on half A only in V1).
-3. **Belt-contrast edits stay out** until the organisers answer the email (Farhan's decision, 2026-10-13). They may be
-   built behind a flag, never scored in a candidate.
-4. **Same measurement for everyone**: the shared evaluation kernel (§3.2) with Qwen fp32, all 1,060 labels, the answer
-   cache, official SAM + realism, Moondream guardrail, and our validity check. No one-off scoring scripts.
-5. **Tune on half A, confirm on half B** (`Processed Dataset/splits_v1/paired_halves.json`). A setting chosen on B is
-   not evidence.
+   suitcase, black/white phone); never edit faces or clothing (there is no face or shirt sub-mask to protect them).
+2. **Never use a scene's own real photo at generation time.** Real photos may be used only pooled and fitted on half A.
+3. **Belt-contrast edits stay out** until the organisers answer the email (Farhan's decision). Enforced as a test: the
+   `driver_seatbelt` contrast vs camera_v2 must stay ≥ 0.9 in every image of every family (§3.3).
+4. **Same measurement for everyone**: the shared evaluation template (§3.2). No one-off scoring scripts.
+5. **Halves for anything fitted to the real photos**: fit on half A, decide on half B
+   (`Processed Dataset/splits_v1/paired_halves.json`). Failure is decided on all 60 with flip confirmation (§4.3), not
+   by halves.
 6. **Every Kaggle run shows live progress**: STARTUP lines within seconds, a 60 s heartbeat, a time limit per stage.
    No log after 5 minutes = cancel and re-push.
-7. **Nothing is submitted, registered or emailed** without Farhan's explicit go-ahead. Kernels and datasets private;
-   repo private; tokens only in gitignored `*.env`.
-8. **Pin everything**: model revisions (HF commit hashes), seeds (per stem), package versions in each kernel's NOTES.md.
+7. **Nothing is submitted, registered or emailed** without Farhan's explicit go-ahead. Kernels private; repo private;
+   tokens only in gitignored `*.env`.
+8. **Pin everything**: model revisions (HF commit hashes), seeds (per stem), package versions, in each kernel's NOTES.md.
+9. **Physically plausible edits only**: shadows come from occluders in the depth map, glare from a plausible light
+   direction (window normal from depth). No painted blobs (the manual review looks for "realistic", README FAQ).
 
 ---
 
@@ -56,105 +68,121 @@ the other.
 
 | | **Farhan (F)** | **Ishmam (I)** |
 |---|---|---|
-| Kaggle | `farhantahsinkhan` + his other accounts | his two accounts (2× T4 each) |
-| Generators | **Classical stack**: camera_v2 (entry), V1.0 targeted appearance, V1.1 relighting, V1.2 diversity sweep | **AI generators, pilots only**: V1.3 photoreal style transfer, V1.4 SD1.5 + ControlNet diffusion |
-| Also owns | Shared code (`Scripts/`, `isu_gen/`, the evaluation kernel template), `CLAUDE.md`, `Plans/`, `RESULTS.md`, submission folders | **V1.5 validity review** (eyeball protocol + contact sheets for every candidate, both people's), the threshold review of `validity_check.py`, Moondream cross-checks, failure-analysis notes per feature |
-| Est. GPU | ~8 GPU-h | ~10 GPU-h |
+| Kaggle | `farhantahsinkhan` | his two accounts (2× T4 each) |
+| Generators | **Classical stack**: camera_v2 + camera_safe (entry), V1.0 targeted appearance, V1.1 relighting, V1.2 diversity | **AI generators, pilots only**: V1.4 SD1.5 + ControlNet diffusion, V1.3 photoreal style transfer |
+| Evaluation | Shared code (`Scripts/`, `isu_gen/`), evaluation template + regression test, masks_v2, **V1.6 third-VLM proxy**, `CLAUDE.md`, `Plans/`, `RESULTS.md`, submission folders | **V1.5 validity review**: per-family graded ladders, threshold labels, eyeball review of Farhan's candidates |
+| Cross-review | signs off Ishmam's V1.3/V1.4 contact sheets | signs off Farhan's V1.0–V1.2 contact sheets |
+| Est. GPU | ≈ 9 GPU-h | ≈ 7 GPU-h |
 
-Why this split: each person owns whole generator families end to end and only appends to shared logs. All evaluation
-goes through one kernel template, so numbers are comparable. Ishmam reviewing validity of *all* outputs (including
-Farhan's) gives a second pair of eyes on the hard gate.
+Each person owns whole generator families end to end and only appends to shared logs. All scoring goes through one
+template, so numbers are comparable. Each person's candidates are signed off by the other.
 
 ---
 
-## 3. Shared contracts (F builds once, before V1.0 starts; everyone uses them)
+## 3. Shared contracts (F builds once, before V1.0 starts)
 
 ### 3.1 Generator interface
 Every generator is a `Translator` subclass in `Scripts/translator.py` (or `isu_gen/<family>.py` imported there):
-`translate(image, auxiliary_data) -> image`, where `auxiliary_data = {"stem", "label", "mask", "depth", "canny"}`
-(mask = decoded `masks_v1`, depth/canny = provided channels). Deterministic per stem (seed = scene number). Generators
-compose: `camera_v2` runs last in every chain (it is the sensor), unless a family replaces it (V1.3/V1.4 decide this in
-their pilots). The submission folder is written only by `Scripts/make_submission.py` and checked by its `--verify-only`.
+`translate(image, auxiliary_data) -> image`, `auxiliary_data = {"stem", "label", "mask", "depth", "canny"}` (mask =
+masks_v2; on hidden scenes the decoder runs inside the generator and its time counts). Deterministic per stem (seed =
+scene number). `camera_v2` (or `camera_safe`) runs last in every classical chain. The submission folder is written only
+by `Scripts/make_submission.py` and checked by its `--verify-only`.
 
-### 3.2 Evaluation tiers (one kernel template, `Kernels/_eval_template/`, derived from `V0.4_camera-match/run.py`)
+### 3.2 Evaluation tiers (one template, `Kernels/_eval_template/`, derived from `V0.4_camera-match/run.py`)
 
 | Tier | Where | Scenes | What it measures | Cost |
 |---|---|---|---|---|
-| **T0** | local CPU | half A (tune) / half B (confirm), 30 each | official realism (R_win, FID, KID), our validity check, speed | 0 GPU-h, ~8 min per half |
-| **T1** | Kaggle | the 60 | Qwen fp32 failure (cached real answers), official SAM, official realism, our validity check, Moondream guardrail | ~0.6 GPU-h |
-| **T2** | Kaggle | all 1,060 | T1 + full folder + `verify` + validity on all 1,060 + CLIP diversity of failing images | ~1 GPU-h (classical) |
+| **T0** | local CPU | half A (fit) / half B (decide), 30 each; CLIP on fixed stem sets | validity checks, realism (paired-bootstrap ΔKID, R_win with 1% tolerance), **CLIP diversity on two fixed stem sets** (all 60, and ref's failing set), s/image | 0 GPU-h |
+| **T1** | Kaggle | the 60 | Qwen fp32 failure (cached answers) **+ flip confirmation** (§4.3), Moondream (report), official SAM incl. "% images ≤ 0.10", official realism, official CLIP | ≈ 0.6 GPU-h |
+| **T2** | Kaggle | all 1,060 | folder + `verify` + our validity on 1,060 + **official SAM on all 1,060** (both GPUs, ≈ 1.6 h wall, est.) | ≈ 2 GPU-h; **only for the assembled classical candidate C1** |
 
-A kernel takes a generator name + config and returns `reports/{fail60_qwen32, moon60, sam60, realism60, validity,
-summary}.json` with the same keys for everyone. The Qwen and Moondream answer caches are shared Kaggle outputs
-(seeded from `isu-v0-2d-failure-cache`); each run adds its new answers.
+The template returns `reports/{fail60_qwen32, flips_confirmed, moon60, sam60, realism60, clip60, validity, summary}.json`
+with the same keys for everyone. Answer caches (key = image hash + prompt hash) are shared Kaggle outputs, seeded from
+`isu-v0-2d-failure-cache`, and **mirrored to the repo within 15 minutes of a run** (never only on one account).
+**Regression test** (entry condition 3): reproduce E0.2d and E0.4-short exactly from the caches (≈ 0.3 GPU-h, est.).
 
-### 3.3 Validity policy for V1 (replaces V0 §3.4; SAM is not a gate)
-An image is valid only if:
-1. **Our mask check passes** (`Scripts/validity_check.py`): every protected object keeps its edges (edge_corr ≥ τ_edge)
-   and stays distinguishable from its surroundings (contrast_keep ≥ τ_contrast), thresholds from the V0.3 calibration.
-2. **Colour class kept** (shirt, suitcase, phone), checked from mask-region L*/hue against the render.
-3. **Visibility floor**: mean luminance of each protected object ≥ L_min, calibrated on the darkest real photos.
-4. **SAM sanity, not a gate**: per-image official SAM ≤ 0.30 (the worst valid V0.3 edits sit at 0.26–0.28). A candidate's
-   mean SAM must not exceed camera_v2's by more than 0.05.
-5. **Eyeball** (V1.5): Ishmam reviews every candidate's contact sheet before it counts.
+### 3.3 Validity policy for V1 (replaces V0 §3.4; SAM is reported, not a gate)
+Each family's change is measured **against camera_v2 applied to the same render with the same seed**, which isolates what
+the family itself did (camera_v2 vs the render is checked once, on all 1,060). An image is valid only if:
+1. **Mask check** (`Scripts/validity_check.py` on masks_v2): every protected object keeps its edges
+   (edge_corr ≥ τ_edge[class]) and stays distinguishable from its surroundings (contrast_keep ≥ τ_contrast[class]).
+   Thresholds per object class come from V1.5(a)'s graded ladders of **V1's own edit types**, not only V0.3's gross edits.
+2. **Colour class kept** (shirt, suitcase, phone), from mask-region L*/hue vs camera_v2.
+3. **Visibility floor, relative**: each protected object's mean luminance ≥ 0.5 × its camera_v2 luminance (est.; set on
+   the V1.5 ladder).
+4. **Belt guard**: `driver_seatbelt` contrast_keep vs camera_v2 ≥ 0.9 (while the email is unanswered).
+5. **SAM, relative**: per-image SAM ≤ SAM(camera_v2, same image) + 0.10; candidate mean ≤ ref mean + 0.05. Every report
+   adds "% images with SAM ≤ 0.10".
+6. **Eyeball** (V1.5(b)): the other person signs off the contact sheet.
 
-Every generator runs checks 1–3 inside `translate()` and **falls back to camera_v2** for any image that fails. Fallbacks
-are counted and reported. **A candidate needs 100% valid images (after fallback) and ≤ 5% fallbacks.**
+Generators run checks 1–4 inside `translate()` and **fall back to camera_v2** for any image that fails. Fallbacks are
+counted, on the 60 and on the 1,060. **A candidate needs 100% valid images (after fallback) and ≤ 5% fallbacks.**
 
-### 3.4 What every run reports (EXPERIMENTS.md row)
-Validity % and fallback %, Qwen failures (x/60) with **per-scene flips vs the reference generator**, Moondream failures
-(x/60), R_win/16, FID, KID, mean SAM, CLIP diversity (T2), s/scene, verdict, main finding. NOTES.md in the kernel folder
-holds the per-feature flip table and the contact-sheet link.
+### 3.4 What every run reports
+EXPERIMENTS.md row as today; the extra columns below go in the kernel's NOTES.md until Farhan approves new columns
+(CLAUDE.md §6): confirmed D+ / D− (§4.3), genuine-failure scenes and their change, anti-flip count, fallback % on the 60
+and on the 1,060, % SAM ≤ 0.10, s/image including decoding and checks, CLI s/scene (total ÷ 60), CLIP on the fixed 60,
+ΔKID with its bootstrap CI, the per-feature flip table and the contact-sheet link.
 
 ---
 
-## 4. Experiment registry (pre-assigned IDs; add a row here before running anything new)
+## 4. Experiment registry (pre-assigned IDs; add a row before running anything new)
 
-Reference generator for every comparison: **camera_v2** ("ref"). Priorities: P0 must run, P1 should run, P2 only if
-time and GPU allow.
+Reference generator for every comparison: **camera_v2** ("ref"). P0 must run, P1 should run, P2 only if time allows.
 
 | ID | Owner | Idea | Hypothesis | GPU-h | Success threshold (vs ref) | Stop condition | Depends | Pri |
 |---|---|---|---|---|---|---|---|---|
-| **V1.0_targeted-appearance** | F | Mask-based, label-aware edits on protected objects, each a separate family ablated on half A: **(a)** rear-cabin dimming + soft shadow over suitcase and baby seat (bounded by L_min); **(b)** specular glare / reflection on phone, cola can/bottle, suitcase; **(c)** colour-class-preserving material and texture swaps (seat fabric, baby-seat fabric, shirt prints that keep black/white); **(d)** phone screen on/off glow; **(e)** blanket/baby-seat fabric shading (no geometry). Belt contrast exists only behind `--belt` (off) | Occlusion-like darkening, glare and texture changes break the industrial VLM's known weak spots (rear luggage, baby seat, small objects) on scenes that pass at baseline | 3.0 | On the 10 baseline-passing scenes: **≥ 3 more fail on both halves combined** (≥ 1 in each half), with **no scene of the 50 flipping back to pass more than ref does**; Moondream not lower by > 5; validity 100% with ≤ 5% fallback; R_win vs ref ≥ 7/16 | A family that adds no failing scene after 2 tuning rounds on A, or breaks validity on > 2% after one fix → drop that family | camera_v2, validity_v1 | **P0** |
-| **V1.1_relight-depth** | F | Depth-based relighting: window light direction, colour temperature and hardness; approximate cast shadows from depth; dusk / low-light with a cabin lamp and matching sensor gain noise; luminance floors inside protected masks | Low light and hard shadows are known VLM weak spots and add visual diversity without touching geometry | 2.0 | CLIP diversity ↑ ≥ 0.02 (T2) **or** ≥ 2 more of the 10 passing scenes fail; R_win vs ref ≥ 7/16; KID not worse than ref by > 10%; validity 100% | Every setting that moves failure or diversity drops R_win below 6/16 → keep only a mild "light variation" setting for V1.2 | camera_v2 | P1 |
-| **V1.2_diversity-sweep** | F | Seeded per-scene variation strength λ ∈ {0, 0.25, 0.5, 1} over the kept V1.0 + V1.1 parameters (light, glare, textures), sampled within the spread of the half-A real photos; T2 for the best two λ | Variation within the real photos' own spread raises CLIP diversity at little realism cost | 2.0 | Some λ with CLIP diversity ↑ ≥ 0.03 and KID within 10% of λ = 0 | No such λ → λ = 0 | V1.0, V1.1 | P1 |
-| **V1.3_photoreal-st-pilot** | I | Structure-preserving photorealistic style transfer (WCT2 first; AdaIN-type as a fallback) with style references chosen from **half-A** real photos by global statistics (never the scene's own photo); applied outside protected masks or at low weight inside; camera_v2 after it. Pilot on half A (T0) then T1 | A learned colour/texture transfer adds realism a LUT cannot (ISU-Test paper NST: FID 159.5 → 151.9) | 2.5 | vs ref on half B: KID ↓ ≥ 10% **or** R_win ≥ 10/16 vs ref; validity 100% with ≤ 5% fallback; ≤ 1 s/img T4; mean SAM ≤ ref + 0.05 | No setting meets it after 2 rounds → drop; the go/no-go goes into PLAN V2 | camera_v2, eval template | **P0** |
-| **V1.4_sd15-controlnet-pilot** | I | SD1.5 + ControlNet (provided canny + depth) img2img, strength {0.2, 0.35}, 15 steps, fp16, prompts per lighting setting (no scene identity), protected masks composited back from camera_v2; **10 scenes** (5 paired from half A, 5 synthetic with passengers) × 4 configs, then the best 2 configs at T1 | Strong structure conditioning, low strength and masks keep geometry (unlike the editors in the ISU-Test paper) and give the biggest realism gain | 3.0 | ≥ 1 config passes §3.3 on 10/10 scenes **and** looks more photographic than camera_v2 to Farhan in a blind side-by-side; then at T1: KID ↓ ≥ 20% vs ref, validity 100% with ≤ 5% fallback | No config passes on the 10 → drop diffusion; its GPU budget moves to V1.3/V1.0 in PLAN V2 | camera_v2, eval template | **P0** |
-| **V1.5_validity-review** | I | (a) Review `validity_check.py` thresholds against hand-labelled cases: 20 valid V0.3 edits that it flags + 20 invalid ones it misses → adjust or add a check; (b) for **every** candidate (V1.0–V1.4): a contact sheet of 30 random + the 20 lowest-scoring images, judged valid/invalid with reasons; (c) for the 10 baseline-passing scenes, a per-feature note of what Qwen sees differently after each family | Automated checks miss things a person sees; a second reviewer catches the first person's blind spots | 0 (CPU) | Every candidate has a signed-off review in its NOTES.md; any invalid image found by eye → a new automated check or a fix before the candidate counts | – | V0.3, every candidate | **P0** |
-| V1.6_failure-transfer | I | Re-score the best V1.0 and V1.4/V1.3 outputs on the 60 with a third, larger open VLM as an "industrial" proxy (e.g. Qwen2.5-VL-7B in 4-bit or InternVL2-8B on T4; pinned), real-photo answers cached | Edits that break 3 VLMs are more likely to break the unseen industrial one than Qwen-specific flips | 1.5 | A proxy number is available for the selection rule in PLAN V2 | Model does not fit / takes > 1 GPU-h for 120 answers → drop | V1.0 | P2 |
+| **V1.0_targeted-appearance** | F | Mask-based, label-aware edits, each family scored separately: **(a)** rear-cabin and baby-seat zone shading from depth-based occluders (bounded by §3.3.3); **(b)** light on small objects: specular glare/reflection on phone, can/bottle and suitcase from a plausible light direction, incl. phone screen on/off glow; **(c)** baby-seat fabric shading/texture (colour class kept). Levels of (a) and (b) calibrated on region statistics pooled from half-A photos (rear-zone luminance ratio, frequency of highlights), so edits move *toward* the photos. Strengths (1–2 per family) chosen at T0 on validity + realism only, **never on Qwen**. Belt contrast only behind `--belt` (off); seat-fabric swaps wait for the organisers ("interior look and feel", README:63) | Occlusion-like shading and glare break the industrial VLM's weak spots (rear luggage, baby seat, small objects) | 3.0 | **Confirmed D+ − D− ≥ 3, D− ≤ 2, and ≥ 2 confirmed D+ are genuine** on features of objects the family edited (§4.3); validity 100% with ≤ 5% fallback; realism non-inferior (§4.3.3) | A family with no confirmed net gain after one T1 round (2 strengths), or > 2% check failures after one fix → drop it | entry conditions | **P0** |
+| **V1.1_relight-depth** | F | Depth-based relighting at **constant mean exposure** (the real camera auto-exposes to 88–98): window light direction, hardness, colour temperature; cast shadows from depth only. One capped low-light variant with camera_v2 gain noise | Light redistribution adds visual diversity and some VLM difficulty without costing realism | 2.0 | CLIP (fixed 60) ↑ ≥ 0.02 **or** confirmed net failure gain ≥ 3 (§4.3); realism non-inferior; validity 100% | Every setting that moves failure or diversity fails non-inferiority → keep only a mild variation for V1.2 | entry conditions | P1 |
+| **V1.2_diversity-sweep** | F | Seeded per-scene variation strength λ ∈ {0, 0.25, 0.5, 1} over the kept V1.0 + V1.1 parameters, sampled within the spread of the half-A photos; all at T0 (CPU), then one T1 for the chosen λ; the assembled **C1** then gets T2 | Variation within the real photos' own spread raises CLIP diversity at little realism cost | 1.0 (+ 2 for C1's T2) | Some λ with CLIP (fixed 60) ↑ ≥ 0.03 and realism non-inferior | No such λ → λ = 0 | V1.0, V1.1 | P1 |
+| **V1.3_photoreal-st-pilot** | I | Structure-preserving photoreal style transfer (WCT2 first; AdaIN-type fallback), style references from **half-A** photos by global statistics (never the scene's own photo), outside protected masks or at low weight inside. Avoid double colour correction: run with camera_v2's LUT off, or use LUT-matched references. **One round**, T0 then T1 | A learned texture transfer adds realism the LUT cannot. Honest note: the paper's NST gain (FID −4.8%) is smaller than camera_v1's own (−6.8%), so this bar is expected to fail | 2.0 | ΔKID vs ref ≤ −10% (bootstrap CI excludes 0) on half B **or** R_win ≥ 10/16 vs ref; validity 100% with ≤ 5% fallback; ≤ 1 s/image T4; SAM rule §3.3.5 | Not met after one round → drop; go/no-go into PLAN V2 | entry conditions | P1 |
+| **V1.4_sd15-controlnet-pilot** | I | SD1.5 + ControlNet (canny + depth) img2img, strength {0.2, 0.35}, 15 steps, fp16, prompts per lighting setting (no scene identity), protected masks composited back from camera_v2 with feathering and a halo check; **10 scenes** (5 paired from half A, 5 synthetic with passengers) × 4 configs, then the best 2 configs at T1. Practical notes: pad 540 → 544 and crop back; the provided "canny" is anti-aliased Freestyle lines, so compare with OpenCV Canny on the render; check depth orientation (near = bright for ControlNet-depth); use the `stable-diffusion-v1-5/stable-diffusion-v1-5` mirror (the runwayml repo was taken down), pin commits, record licences (CreativeML OpenRAIL-M, ControlNet v1.1) | Strong structure conditioning, low strength and masks keep geometry (unlike the editors in the ISU-Test paper) and give the biggest realism gain | 3.0 | ≥ 1 config passes §3.3 on 10/10 scenes **and** wins a **blind test**: ≥ 10 pairs vs camera_v2, left/right randomised, Farhan prefers diffusion in ≥ 8. Then at T1: ΔKID ≤ −20% vs ref (CI excludes 0), validity 100% with ≤ 5% fallback; s/image incl. model load reported (est. 3–6 s on T4) | No config passes on the 10 → drop diffusion; budget moves in PLAN V2 | entry conditions | **P0** |
+| **V1.5_validity-review** | I | **(a)** For each V1 family, a graded ladder (strength 0 → "object unrecognisable") on ≈ 20 scenes; Ishmam marks where each object stops being recognisable → per-class τ and the relative luminance floor. **(b)** For every candidate: contact sheet of **all 60 scored scenes** + 40 random synthetic scenes with ≥ 1 passenger + the 20 lowest by our check, judged valid/invalid with reasons; Farhan reviews Ishmam's candidates and Ishmam reviews Farhan's. **(c)** Per changed scene: is the flip genuine or anti, and on which object | Automated checks miss what a person sees; cross-review catches each person's blind spots | 0 (CPU) | Every candidate has a signed-off review in its NOTES.md; any invalid image found by eye → a new automated check or a fix before the candidate counts | – | masks_v2, every candidate | **P0** |
+| **V1.6_third-vlm-proxy** | F | A larger open VLM as an "industrial" proxy (Qwen2.5-VL-7B in 4-bit or InternVL2-8B on T4; pinned). Pilot gate: ≤ 2/60 unparseable real-photo answers (watch for fp16 overflow as with Qwen-3B). Then **baseline first**: identity and camera_v2 on the 60 (real answers cached), then the V1.0 survivors | An unsaturated third VLM is the only failure signal not already near its ceiling; edits that break 3 VLMs are more likely to transfer | 1.5 | Pilot passes and both baselines measured before V1.0 decisions are final | Does not fit, > 2 unparseable, or > 1 GPU-h for 120 answers → drop | entry conditions | P1 |
 
-**Total ≈ 14 GPU-h** (F ≈ 7 + T2 runs ≈ 1–2; I ≈ 7 + T1 runs ≈ 1–2). With 40% contingency ≈ 20 GPU-h, well inside the
-two people's weekly quotas.
+**Total ≈ 16.5 GPU-h** (est.; F ≈ 9.5 incl. regression test, C1 T2 and SAM-1060; I ≈ 7 incl. T1 runs). With 40%
+contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU, is the binding constraint.
 
 ### 4.1 Expected effect on each objective (est.)
 
-| ID | Validity risk | Failure (Q / M) | Realism | Diversity | Efficiency |
+| ID | Validity risk | Failure (Qwen: official / genuine) | Realism | Diversity | Efficiency |
 |---|---|---|---|---|---|
-| V1.0 targeted | medium (darkening, glare near small objects) → fallback | ↑ 0 to +5 of the 10 passing scenes | ≈ | CLIP ↑ small | + 0.05–0.2 s CPU |
-| V1.1 relight | medium (dark scenes) | ± | ± (garage light is even in the real photos) | CLIP ↑ 0.02–0.05 | + 0.1–0.3 s CPU |
+| V1.0 targeted | medium (shading, glare near small objects) → fallback | official 0 to +4 of ≈ 8 reachable; genuine ↑ 0 to +8 | ≈ (calibrated toward photos) | CLIP ↑ small | + 0.05–0.2 s CPU |
+| V1.1 relight | low–medium (constant exposure) | ± | ± | CLIP ↑ 0.02–0.05 | + 0.1–0.3 s CPU |
 | V1.2 λ sweep | low | ± | ↓ at large λ | ↑ with λ | ≈ |
-| V1.3 style transfer | low–medium | ± | FID −3 to −8% | ≈ | 0.2–1 s GPU |
-| V1.4 diffusion | **high**, measured on 10 scenes first | ± | FID −10 to −30% if valid | ↑ (prompts) | 6–10 s/img T4 (≈ 1–2 s on the final L40S) |
+| V1.3 style transfer | low–medium | ± | ΔKID −3 to −8% (likely below the bar) | ≈ | 0.2–1 s GPU |
+| V1.4 diffusion | **high**, measured on 10 scenes first | ± | ΔKID −10 to −30% if valid | ↑ (prompts) | 3–6 s/img T4 (≈ 1–2 s on the final L40S) |
+| V1.6 proxy | – | measures transfer | – | – | – |
 
 ### 4.2 Design rules for every generator
-- Allowed inputs: the render, its label, decoded mask, depth, canny, and global assets fitted on half A. Not allowed:
-  the scene's own real photo, the other half's photos (in V1), any test-time look at the VLM.
+- Allowed inputs: the render, its label, masks_v2, depth, canny, and global assets fitted on half A. Not allowed: the
+  scene's own real photo, the other half's photos (in V1), any test-time query to a VLM.
 - Never: warp geometry (no fisheye matching), crop/resize content, add objects (blankets, canopies), erase or fully
-  hide an object, change a colour class, edit faces, use adversarial noise aimed at a specific VLM (does not transfer to
-  the industrial VLM, and the manual review would flag it).
-- Keep JPEG, blur and noise mild (V0.3b: they push SAM up for no realism gain).
+  hide an object, change a colour class, edit faces or clothing, use adversarial noise aimed at a specific VLM.
+- Keep JPEG, blur and noise at camera_v2 levels; add none of your own (V0.3b, V0.4b: they raise SAM).
 
 ### 4.3 Decision rules (how a result becomes "keep" or "drop")
 1. **Validity first**: a run that fails §3.3 is not scored, whatever its failures.
-2. **Failure is judged per scene, not by the total.** Compare each scene's pass/fail with the reference generator.
-   A gain counts only on scenes that **pass with ref and fail with the candidate**, and only if that flip holds on
-   **both Qwen and Moondream** or on Qwen in both halves. A drop counts the other way. The total failure number is
-   reported but never decides alone (noise 5–11 scenes, E0.3).
-3. **Realism** is decided by R_win/16 against ref plus KID (relative change); FID is reported. Halves: tune on A, the
-   decision uses B.
-4. **Diversity** is decided by CLIP mean cosine distance of failing images at T2.
-5. **Combining**: kept V1.0 families + kept V1.1 settings + the λ from V1.2 form the **classical candidate C1** (T2).
-   A kept V1.3 or V1.4 becomes candidate **C2** (learned) or **C3** (diffusion) for PLAN V2's selection.
+2. **Failure, per scene, with confirmation** (replaces the draft rule):
+   - (a) Strengths are chosen at T0 on validity + realism only, never on Qwen.
+   - (b) Score failure **once on all 60** at T1 against ref; list D+ (ref passes → candidate fails) and D−
+     (ref fails → candidate passes).
+   - (c) **Confirm each changed scene**: in the same kernel, re-score it on 2 imperceptibly jittered copies (±1 LSB, two
+     seeds) of both the candidate and ref; a flip counts if it holds in ≥ 2 of 3 copies on both sides (≈ 5–10 min, est.).
+   - (d) **Keep** a family if confirmed D+ − D− ≥ 3, confirmed D− ≤ 2, **and** ≥ 2 confirmed D+ are **genuine** (our
+     answer wrong vs the label) on features of objects the family edited.
+   - (e) Report the change in genuine-failure scenes (headroom 36) and the V1.6 proxy as supporting evidence.
+   - (f) **Moondream**: reported; a drop > 5 scenes triggers a look at the images and a note, never a veto.
+   - (g) The official total failure number is reported but never decides alone.
+3. **Realism, non-inferiority with a paired bootstrap**: ΔKID vs ref over scenes, ≥ 200 resamples, Inception features
+   cached, CPU. Non-inferior = the 90% CI upper bound of ΔKID ≤ +5% of ref (est.). "Better" = the CI excludes 0 below.
+   R_win is reported with a 1% relative tolerance (a metric within 1% is a tie; exact_match is always a tie, so the
+   maximum is 15). FID only on all 60, never on 30-image halves (rank-deficient covariance there; KID subsets are all
+   identical at n = 30).
+4. **Diversity**: CLIP mean cosine distance on the two fixed stem sets (T0); the official value (candidate's own failing
+   set) is reported from T1.
+5. **Combining**: kept V1.0 families + kept V1.1 settings + the V1.2 λ → **classical candidate C1** (T2, incl. SAM on
+   1,060). A kept V1.3 or V1.4 becomes candidate **C2** (learned) or **C3** (diffusion) for PLAN V2's selection.
 6. **Tie-breaking between two settings of one family**: the official weights (realism 0.4, failure 0.3, diversity 0.3),
    each objective normalised from ref (0) to the best setting (1). Faster wins if within 0.05.
 
@@ -163,18 +191,18 @@ two people's weekly quotas.
 ## 5. Git workflow and file ownership (private GitHub repo, both on `main`)
 
 1. F adds I as a collaborator on `github.com/Farhan41229/isu-challenge` (private). I clones it, creates his own
-   gitignored `kaggle.env` (his token never enters the repo), downloads the base dataset with
-   `python Scripts/download_data.py` (needs his own `HF.env`), and attaches `farhantahsinkhan/isu-challenge-base-v0`
-   (public on Kaggle) to his kernels.
-2. Loop for both: `git pull --rebase` → work → commit → `git pull --rebase` → `git push`. Push a run's reports within
-   15 minutes of it finishing and tell the other person.
-3. Ownership (edit only your own; this keeps merges conflict-free):
+   gitignored `kaggle.env` and `HF.env`, downloads the data (`python Scripts/download_data.py`), and attaches the base
+   Kaggle dataset `farhantahsinkhan/isu-challenge-base-v0` to his kernels (currently **public**; if Farhan makes it
+   private again, he shares it with Ishmam's accounts — open item §8).
+2. Loop for both: `git pull --rebase` → work → commit → `git pull --rebase` → `git push`. Push a run's reports and any
+   new answer-cache entries within 15 minutes of it finishing and tell the other person.
+3. Ownership (edit only your own):
 
 | File / folder | Who edits |
 |---|---|
-| `Kernels/V1.0*`, `V1.1*`, `V1.2*`, `Kernels/_eval_template/`, `Scripts/` (shared code), `isu_gen/camera*`, `isu_gen/targeted*`, `isu_gen/relight*` | F |
-| `Kernels/V1.3*`, `V1.4*`, `V1.5*`, `V1.6*`, `isu_gen/style*`, `isu_gen/diffusion*`, `Processed Dataset/validity_v1/review/` | I |
-| `CLAUDE.md`, `Plans/`, `RESULTS.md` (best scores), `submissions/` | F. If I finds a bug in shared code, he commits a minimal fix prefixed `FIX Scripts:` and tells F. **Never change the eval template, halves or validity thresholds silently** |
+| `Kernels/V1.0*`, `V1.1*`, `V1.2*`, `V1.6*`, `Kernels/_eval_template/`, `Scripts/` (shared code), `Processed Dataset/masks_v2/`, `isu_gen/camera*`, `isu_gen/targeted*`, `isu_gen/relight*` | F |
+| `Kernels/V1.3*`, `V1.4*`, `V1.5*`, `isu_gen/style*`, `isu_gen/diffusion*`, `Processed Dataset/validity_v1/review/`, `Processed Dataset/validity_v1/ladders/` | I |
+| `CLAUDE.md`, `Plans/`, `RESULTS.md` (best scores), `submissions/` | F. If I finds a bug in shared code, he commits a minimal fix prefixed `FIX Scripts:` and tells F. **Never change the eval template, halves, masks or validity thresholds silently** |
 | `EXPERIMENTS.md` | both, **append-only**, one row per finished run (`.gitattributes` `merge=union`) |
 | `RESULTS.md` "In flight" | each person edits only their own line |
 
@@ -182,16 +210,15 @@ two people's weekly quotas.
 
 ## 6. Order of work (dependencies, not dates)
 
-1. **F (entry)**: finish V0 (§0 entry conditions) → build `Kernels/_eval_template/` and the generator interface (§3.1)
-   → tell I. *I can start V1.3/V1.4 local prototypes before this; Kaggle scoring waits for the template.*
-2. **I (setup)**: repo, data, a throwaway GPU "hello" kernel on each of his accounts (prints GPUs, lists
-   `/kaggle/input`, downloads the SD1.5/ControlNet weights) to catch phone-verification or internet problems early.
-3. **In parallel**: F runs V1.0 (P0) then V1.1; I runs V1.4 pilot (P0, 10 scenes) and V1.3 pilot (P0), and V1.5 reviews
-   as candidates appear.
+1. **F (entry)**: masks_v2 → camera_v2/camera_safe → evaluation template + regression test → ref T1 run (targets) →
+   V0.4 full run → V0 Conclusion → tell I. Then V1.6 pilot + baselines early (it informs V1.0 decisions).
+2. **I (setup, in parallel)**: repo, data, a throwaway GPU "hello" kernel on each of his accounts (prints GPUs, lists
+   `/kaggle/input`, downloads the pinned SD1.5 + ControlNet weights) to catch verification or internet problems early.
+   V1.4 local prototypes and the V1.5(a) ladders can start before the template is ready.
+3. **In parallel**: F runs V1.0 (P0), then V1.1; I runs V1.4 pilot (P0) and V1.5 (P0), then V1.3 (P1).
 4. F: V1.2 once V1.0/V1.1 are decided → classical candidate C1 at T2.
-5. I: V1.6 only if P0/P1 are done.
-6. Close V1: `## Conclusion` (every experiment, every objective, verdict) → planner writes PLAN V2 (learned translation
-   (CUT) and full diffusion only if their pilots passed; finalist selection).
+5. Close V1: `## Conclusion` (every experiment, every objective, verdict) → PLAN V2 (learned translation and full
+   diffusion only if their pilots passed; finalist selection).
 
 ---
 
@@ -199,21 +226,58 @@ two people's weekly quotas.
 
 | Risk | Likelihood | Effect | Mitigation |
 |---|---|---|---|
-| Realism edits move answers *toward* the real photo → fewer failures | medium | failure drops below F0 | per-scene rule (§4.3); keep only families that do not lose scenes |
-| Diffusion breaks geometry (as in the ISU-Test paper) | high | V1.4 fails | masks composited from camera_v2, low strength, 10-scene pilot before any spend |
-| Our validity check passes something a person would call invalid | medium | invalid submission | V1.5 eyeball review is mandatory; fallback to camera_v2 |
+| **Organisers apply SAM ≤ 0.1 per image** | unknown | every photometric camera model is invalid on almost every image (camera_v1 0/60, camera_safe ≈ 0/60) | ask first in the email; `camera_safe` pinned; report "% SAM ≤ 0.10" everywhere; if confirmed → re-plan the base layer (milder colour matching) before anything else |
+| Realism edits move answers *toward* the real photo → fewer failures | medium | official failure drops | confirmed D−/D+ rule (§4.3.2); keep only families that do not lose scenes |
+| Qwen noise mistaken for gains | high | wrong keeps | flip confirmation on jittered copies; ≥ 2 genuine flips on edited objects |
+| Anti failures inflate gains | medium | gains that do not transfer | genuine/anti split in every report; V1.6 proxy |
+| Diffusion breaks geometry (ISU-Test paper) | high | V1.4 fails | masks composited from camera_v2, low strength, 10-scene pilot, blind test |
+| Our validity check passes something a person would call invalid | medium | invalid submission | per-family ladders, cross-review on all 60 scored scenes, fallback to camera_v2 |
+| Mask decoder fails on hidden scenes | medium | wrong protection regions | sanity rules at generation time → camera-only path for that scene |
+| Belt contrast changed by proxy (shading over the driver) | medium | breaks Farhan's rule | belt guard ≥ 0.9 vs camera_v2 in §3.3.4 |
+| "Interior look and feel" / "realistic" rules (README:63, FAQ) | low–medium | a family judged invalid at manual review | seat-fabric swaps held until the organisers answer; physically plausible edits only (§1.9) |
 | Kaggle start-up hangs (seen 3× on new accounts) | medium | lost time | 5-minute rule, re-push |
-| Qwen noise mistaken for gains | high | wrong decisions | per-scene, two-model, two-half rule |
-| Kaggle's one-account-per-person rule | – | account suspension | each person uses only accounts that are their own (Farhan to confirm) |
-| Organisers rule against an edit type (glare, darkening, texture) | low–medium | a family becomes unusable | every family is a separate flag; candidates can drop one without rebuilding |
+| Kaggle's one-account-per-person rule | – | account suspension | each person uses only their own accounts; caches mirrored to the repo |
+| Organisers rule against an edit type | low–medium | a family becomes unusable | every family is a separate flag; candidates can drop one without rebuilding |
 
 ---
 
-## 8. Open items
+## 8. Open items (Farhan decides)
 
-- **Organiser email** (allowed transforms, belt contrast, local lighting, own-photo use, SAM threshold): drafted, not
-  sent. Farhan decides. Several V1 families (glare, darkening) are close to the line; an answer would de-risk them.
-- **Registration** (team name: Farhan + Ishmam, Track A): not done. Farhan decides.
+- **Organiser email**, drafted, not sent. Add three questions to it: (i) seat and interior **texture** changes vs
+  "interior look and feel" (README:63); (ii) whether **clothing colour** may change (README:160 cites it as a diversity
+  example; the schema marks it must-preserve); (iii) whether efficiency divides by 60 or by 1,060. **Mark the SAM
+  threshold question most urgent**: V0.4b shows even colour-only matching scores 0.20, so a 0.1 threshold would remove
+  the camera layer that every V1 family sits on.
+- **Registration** (team: Farhan + Ishmam, Track A): not done.
+- **Base Kaggle dataset**: now public (CLAUDE.md §8 still says private). Keep public, or make it private and share it
+  with Ishmam's accounts.
 - **Ishmam's Kaggle usernames**: add to CLAUDE.md §8 when known.
-- **V0.4b outcome** decides camera_v2 (§0 entry). If no variant keeps SAM low *and* R_win ≥ 12/16, camera_v2 = the
-  variant with the best tie-break score, and V1.0 keeps the SAM-sanity rule (§3.3.4).
+- **V1.6 owner**: Farhan by the split (evaluation); Farhan may move it to Ishmam.
+- **EXPERIMENTS.md columns**: approve the extra columns of §3.4, or keep them in NOTES.md.
+
+---
+
+## 9. Changes from the first draft (planner review applied)
+
+| Review item | Change made |
+|---|---|
+| E1/edit 3 | Per-image SAM ≤ 0.30 → relative rule (≤ camera_v2 + 0.10); "% ≤ 0.10" reported; camera_safe pinned; SAM on 1,060 for C1 |
+| E2/edit 6 | Failure targets = ref's pass set from the entry T1 run; ceiling ≈ +8 stated |
+| E3, E4, R1/edit 1 | New failure rule: T0 strength choice without Qwen; all 60 once; jitter confirmation; D+ − D− ≥ 3, D− ≤ 2, ≥ 2 genuine; Moondream never a veto |
+| E5/edit 5 | CLIP diversity at T0 on fixed stem sets; T2 only for C1 |
+| E6, M7/edit 2 | masks_v2 entry condition (done: decoder fix + re-decode, see `Processed Dataset/masks_v2/README.md`) |
+| E7 | Official SAM on all 1,060 for C1 (cost line added) |
+| E8, R4/edit 4 | Checks vs camera_v2 output with the same seed; per-family ladders; relative luminance floor |
+| E9/edit 11 | V1.3 → P1, one round, honest note, no double colour correction |
+| E10 | Dataset public/private made an open item |
+| E11/edit 7 | Paired-bootstrap ΔKID non-inferiority; R_win with 1% tolerance; FID only on 60 |
+| R5/edit 6 | Belt guard ≥ 0.9 as a test |
+| R6/edit 8 | Three new email questions; SAM question marked most urgent |
+| R7 | Decoder sanity check → camera-only path on hidden scenes; decode time counts |
+| R8/edit 14 | s/image and CLI s/scene both reported |
+| R9/edit 9 | Template regression test as an entry condition |
+| R11/edit 13 | Eyeball all 60 scored + 40 synthetic-with-passengers + 20 lowest; cross-review |
+| R12/edit 10 | V1.6 → P1, owner F, baseline first |
+| R14/edit 12 | SD1.5 practical notes; defined blind test |
+| edit 15 | V1.1 at constant mean exposure; low light one capped variant |
+| §5 cuts | Shirt prints dropped; phone glow merged into (b); T2 diversity runs dropped; dusk not the main V1.1 setting |
