@@ -1,6 +1,6 @@
 # PLAN V1: targeted appearance edits + go/no-go pilots for learned and diffusion generators
 
-Written 2026-10-13; **revised the same day after the planner review** (`Plans/PLAN V1 - planner review.md`: verdict
+**Approved by Farhan 2026-10-13** (git: both on `main` with file ownership, §5). Written 2026-10-13; **revised the same day after the planner review** (`Plans/PLAN V1 - planner review.md`: verdict
 "approve with changes", all 15 edits and the cuts applied, see §9). **Supersedes the week-2 part of `PLAN V0.md`.** Scope
 is **the next phase only**: no day-by-day schedule, no weeks 3–7. PLAN V2 is written from this plan's Conclusion.
 
@@ -38,7 +38,11 @@ own (each 2× T4). Each person should be able to work from this file + `CLAUDE.m
 3. **Evaluation template regression test** (§3.2): its first run reproduces E0.2d (50/60, identical per-scene flags) and
    E0.4-short (50/60, R_win 13/16, SAM 0.249) exactly, from the caches.
 4. **Reference T1 run for camera_v2** on the 60: its pass set = the V1 failure targets.
-5. V0.4 full run (1,060 images, first complete submission folder, not submitted) and PLAN V0 `## Conclusion`.
+5. V0.4 full run (1,060 images, first complete submission folder, not submitted) and PLAN V0 `## Conclusion`. **Done.**
+6. **Pinned generator environment** (reproducibility, E0.4 finding: local vs Kaggle images differ by ≤ 11 grey levels in
+   351/580): `requirements-generator.txt` pins Pillow, numpy, opencv; the eval template installs exactly these before
+   `gen` and logs the versions; a 20-scene hash test (`Scripts/repro_check.py`) must give identical files on Kaggle and
+   locally. Every generator family adds its scenes to this test.
 
 ---
 
