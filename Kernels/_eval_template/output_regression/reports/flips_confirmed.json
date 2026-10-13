@@ -1,0 +1,90 @@
+{
+ "changed": 4,
+ "D_plus": 2,
+ "D_minus": 1,
+ "net": 1,
+ "D_plus_genuine": 2,
+ "rows": [
+  {
+   "stem": "sample_00006",
+   "kind": "D+",
+   "votes": {
+    "candidate": [
+     true,
+     true,
+     true
+    ],
+    "ref": [
+     false,
+     false,
+     false
+    ]
+   },
+   "flipped_features": [
+    "suitcase_location",
+    "suitcase_pose"
+   ],
+   "genuine_features": [
+    "suitcase_location"
+   ]
+  },
+  {
+   "stem": "sample_00021",
+   "kind": "D-",
+   "votes": {
+    "candidate": [
+     false,
+     false,
+     false
+    ],
+    "ref": [
+     true,
+     true,
+     true
+    ]
+   },
+   "flipped_features": [],
+   "genuine_features": []
+  },
+  {
+   "stem": "sample_00031",
+   "kind": "D+",
+   "votes": {
+    "candidate": [
+     true,
+     true,
+     true
+    ],
+    "ref": [
+     false,
+     false,
+     false
+    ]
+   },
+   "flipped_features": [
+    "driver_safety_belt"
+   ],
+   "genuine_features": [
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00040",
+   "kind": "unconfirmed",
+   "votes": {
+    "candidate": [
+     false,
+     false,
+     false
+    ],
+    "ref": [
+     true,
+     false,
+     false
+    ]
+   },
+   "flipped_features": [],
+   "genuine_features": []
+  }
+ ]
+}

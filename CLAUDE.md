@@ -123,16 +123,16 @@ with something written here, his latest instruction wins.
   shirt is nearly invisible in the real photos** (e.g. 00039) but clear in the render; the blanket hides more of the baby
   in the real photos; real framing is wider. Paired labels matched their photos in the scenes checked.
 
-**Masks** (`Processed Dataset/masks_v1/`, README there): the instance-seg PNGs are tone-mapped and anti-aliased, so a
-decoder was built. Label-constrained, ≈ 96% of labelled objects are found; drivers, belts, phones, baby seats,
-suitcases, rear passengers verified by eye. **Limitation: the cola bottle at exposure 2.0 (4 of the 60 scored scenes)
-has the seat's colour and cannot be masked** → protect the co-driver seat region and rely on SAM + eyeball checks.
+**Masks** (`Processed Dataset/masks_v2/`, README there; Kaggle `isu-masks-v2`): the instance-seg PNGs are tone-mapped
+and anti-aliased, so a decoder was built (`Scripts/seg_decode.py`). **Use masks_v2**: masks_v1 confused the driver with
+the baby seat in 450/1,060 scenes (14 scored); fixed 2026-10-13, 0 sanity violations, all 60 scored overlays checked by
+eye. Limitation: the outer edge of the baby-seat shell is partly unlabelled in some scenes.
 
 **Splits** (`Processed Dataset/splits_v1/`, md5 in README): halves A/B (30/30, max feature imbalance 2 scenes) and
 `synth100`.
 
-Still to measure in V0.0/V0.3 (Kaggle): baseline failure rate of untouched renders (Qwen primary), VLM repeatability,
-realism metrics of sim vs real, SAM validity threshold.
+V0 results (PLAN V0 Conclusion): official Qwen baseline 50/60; camera_v1 FID 124.2 vs 133.2, KID 0.114 vs 0.136, R_win
+13/16, CLIP diversity 0.100 vs 0.078, SAM 0.249; our mask validity check AUC 0.986 (SAM 0.63).
 
 ## 3. Metric and validation
 
@@ -161,7 +161,10 @@ for it, and treat a large drop on it as a warning sign, not a veto.
 - The failure prompt is built from **all label files in `labels/`**: always include all 1,060, even when only scoring 60.
 - Qwen is deterministic for the same image + prompt → cache its real-photo answers (`Kernels/V0.2d_failure-cache`).
 - But it is brittle: invisible edits change pass/fail in 5–11 of 43 scenes → differences under ~10 scenes are noise.
-- The official SAM score does not separate structural edits from valid ones (AUC 0.63) → validity needs our own checks.
+- The official SAM score does not separate structural edits from valid ones (AUC 0.63) → validity needs our own checks
+  (`Scripts/validity_check.py` on masks_v2: AUC 0.986). Even colour-only camera matching scores SAM ≈ 0.20 (E0.4b).
+- **Moondream is not repeatable across Kaggle sessions** (E0.4): compare its numbers only within one run.
+- Shared scoring: `Kernels/_eval_template/` (build.py → push); regression test passed (E0.5).
 
 How we validate (replaces OOF):
 1. Every generator run produces the full submission folder and is scored with
@@ -313,4 +316,5 @@ Solo entry for now: **Farhan Tahsin Khan** — sets the rules, approves plans, r
   `requirements-track-a.lock.txt`). Activate: `.venv\Scripts\activate`.
 - Network: local antivirus/proxy re-signs TLS. pip in `.venv` trusts the Windows store; for `kaggle`/`requests` set
   `REQUESTS_CA_BUNDLE` and `SSL_CERT_FILE` to `C:\Users\Lenovo\.certs\win-ca-bundle.pem` (Windows roots + certifi).
-- Data on Kaggle: private dataset `farhantahsinkhan/isu-challenge-base-v0` (attach via `dataset_sources`).
+- Data on Kaggle: dataset `farhantahsinkhan/isu-challenge-base-v0` (made **public** 2026-10-13 by Farhan so other
+  accounts can attach it) and private `farhantahsinkhan/isu-masks-v2`.

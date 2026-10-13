@@ -553,8 +553,48 @@ dataset card raises privacy, Q-F10). Page limit and template: Q-O12.
 
 ## 9. Conclusion
 
-<!-- To be filled when this plan's experiments are done: Results (every experiment, all objectives, verdict) and
-Observations (what worked and why, citing experiment ids and numbers). -->
+Closed 2026-10-13. Every experiment has a row in `EXPERIMENTS.md` and a `NOTES.md` in its kernel folder.
+
+### Results
+
+| Exp | What | Validity | Failure Qwen (official) | Failure Moondream | Realism (FID / KID / R_win) | Diversity CLIP | Speed | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| E0.1 | Data deep dive, seg decoder, halves | – | – | – | – | – | – | done; decoder later found to confuse driver/baby seat (fixed in masks_v2, 450 scenes) |
+| E0.2–E0.2d | Evaluation harness → fp32 Qwen, all 1,060 labels, answer cache | – | identity **50/60** | – | – | – | Qwen ≈ 46 s/scene uncached, ≈ 15 s cached real side | done; official baseline F0 = 50/60 |
+| E0.0 | Untouched renders, full eval | identical | 52/60 fp16 (17 fake "!!!!" failures) | 48/60 (60-label prompt) | 133.2 / 0.137 / – | 0.079 | – | baseline |
+| E0.3, E0.3b | Noise floors: SAM ladder (18 edits), Qwen on invisible edits | – | invisible edits flip 5–11 of 43 scenes | – | – | – | – | SAM AUC 0.63 → not a gate |
+| E0.4 | Camera-match model | 100% (no geometry change), verify 1060/1060 | **50/60** (confirmed D+ 2, D− 1) | 24 vs 25 (same run) | **124.2 / 0.114 / 13–14 of 16** | **0.100** | 0.384 s/img | **keep**: base layer, first submission folder |
+| E0.4b | 5 camera variants on SAM | – | – | – | 124.2–130.5 | – | – | camera_v2 = full, camera_safe pinned |
+| E0.5 | Eval template + regression test, masks_v2, validity check | our check AUC **0.986** | reproduces E0.2d/E0.4 exactly | – | – | – | – | **pass** |
+
+### Gates
+
+| Gate | Result |
+|---|---|
+| G1 failure headroom | Qwen 0.83 (< 0.90), but only 10 scenes pass and ≈ 8 are reachable without belt edits → failure is close to saturated; compete on realism and diversity, judge failure per scene (PLAN V1) |
+| G2 VLM noise | Qwen is deterministic for the same image + prompt; the V0.0 repeat differences came from the prompt (labels in the folder), not randomness. Moondream is **not** repeatable across sessions (21/60 equal real answers) |
+| G3 fragility | High: invisible edits change Qwen pass/fail in 5–11 of 43 scenes → flip confirmation on jittered copies (PLAN V1 §4.3) |
+| G4 SAM usable | **No** (AUC 0.63; erased phone 0.038 < JPEG q70 0.260). Our mask check (masks_v2) reaches AUC 0.986 and replaces it |
+| G5 camera model | **Pass**: R_win 12/16 (A), 13/16 (B), KID better, validity by construction → base layer of every V1 generator |
+
+### Observations
+
+1. **Failure is near its ceiling on Qwen at baseline** (50/60, E0.2d) and the camera model does not change it (E0.4).
+   Of the 50 failures, 10 exist only because Qwen is wrong on the real photo; "genuine" failures (24/60) are the
+   unsaturated signal. → V1 competes on realism (0.4 weight) and diversity (0.3) and counts only confirmed, genuine flips.
+2. **The evaluator has three traps we now handle**: fp16 Qwen overflows on 17 real photos (E0.0 → fp32, E0.2c); the
+   failure prompt is built from every label in the folder (E0.3 → always all 1,060); Moondream answers change between
+   sessions (E0.4).
+3. **SAM measures texture, not structure** (E0.3/E0.3b), and even colour-only matching scores 0.20 (E0.4b). Nothing we
+   tried meets the organisers' example threshold of 0.1 per image. This is the largest open risk; the question goes to
+   the organisers.
+4. **A cheap classical camera model wins realism** (FID −6.8%, KID −16%, R_win 13/16) at 0.38 s/image, with validity by
+   construction. Everything in V1 builds on it.
+5. **Our own validity check works once the masks are right**: masks_v2 fixed a driver/baby-seat confusion in 450 scenes
+   (the planner review's belt rule had found 61), and the mask-based check separates valid from invalid edits with AUC
+   0.986 (85.8% caught at 2% false alarms; weakest on belt-to-shirt, 53%).
+6. **Process lessons**: a 5-hour silent kernel (V0.0 v1) led to the standing rule of startup lines, heartbeats and
+   time limits; first pushes on a new account sometimes fail at start-up and need one re-push.
 
 ## Farhan's answers to the open questions (2026-10-12)
 
