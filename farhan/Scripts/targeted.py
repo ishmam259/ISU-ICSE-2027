@@ -95,9 +95,27 @@ def fabric(a, mask, s, seed):
     return a * f[..., None]
 
 
+def shirt(a, mask, s):
+    """Dark clothing (Lev 2026-10-03: clothing colour may change). No shirt mask exists, so the shirt = driver pixels
+    within 60 px of the belt whose colour is close to the median colour there; darkened toward near-black, hue kept.
+    The belt (its own class) is never touched."""
+    belt, drv = mask == BELT, mask == DRIVER
+    if belt.sum() < 50 or drv.sum() < 500:
+        return a
+    near = (_blur(belt.astype(np.float32), 20) > 0.01) & drv
+    if near.sum() < 100:
+        return a
+    ref = np.median(a[near], axis=0)
+    dist = np.abs(a - ref).sum(-1)
+    m = drv & (dist < 0.25)
+    m = _blur(m.astype(np.float32), 1.5)
+    return a * (1 - s * m)[..., None]
+
+
 FAMILIES = {"shade": lambda a, m, d, s, seed: shade(a, m, d, s),
             "glare": lambda a, m, d, s, seed: glare(a, m, s),
-            "fabric": lambda a, m, d, s, seed: fabric(a, m, s, seed)}
+            "fabric": lambda a, m, d, s, seed: fabric(a, m, s, seed),
+            "shirt": lambda a, m, d, s, seed: shirt(a, m, s)}
 
 
 def apply(render, stem, edits, seed):
@@ -110,8 +128,10 @@ def apply(render, stem, edits, seed):
     return Image.fromarray(np.clip(np.rint(a * 255), 0, 255).astype(np.uint8)), mask
 
 
-def guard(ref, out, mask):
-    """PLAN V1 §3.3 checks 1, 3, 4 against camera_v2(render). Returns (ok, reason)."""
+def guard(ref, out, mask, belt_min=0.9, skip_floor=()):
+    """PLAN V1 §3.3 checks 1, 3, 4 against camera_v2(render). Returns (ok, reason).
+    belt_min: belt contrast_keep floor (0.9 = PLAN V1; a shirt edit may need a lower floor, Farhan/Ishmam decide).
+    skip_floor: classes exempt from the luminance floor (the driver, when the edit darkens their clothing)."""
     import sys
     sys.path.insert(0, str(ROOT / "Scripts"))
     from validity_check import check, TAU
@@ -119,10 +139,12 @@ def guard(ref, out, mask):
     if not r["pass"]:
         return False, f"mask check: {r['worst']}"
     belt = r["objects"].get("driver_seatbelt")
-    if belt and belt["contrast_keep"] < 0.9:
+    if belt and belt["contrast_keep"] < belt_min:
         return False, f"belt guard: contrast_keep {belt['contrast_keep']}"
     lr, lo = _luma(np.asarray(ref, np.float32)), _luma(np.asarray(out, np.float32))
     for c in (DRIVER, BELT, PHONE_CO, BOTTLE, CAN, SUITCASE, BABY_SEAT, BABY, DRIVER_PHONE):
+        if c in skip_floor:
+            continue
         m = mask == c
         if m.sum() >= 150 and lo[m].mean() < 0.5 * lr[m].mean():
             return False, f"visibility floor: class {c} {lo[m].mean():.0f} < 0.5 x {lr[m].mean():.0f}"
@@ -133,7 +155,7 @@ class TargetedState:
     fallbacks = []
 
 
-def make_translator(camera, edits, ref_camera=None):
+def make_translator(camera, edits, ref_camera=None, belt_min=0.9):
     """camera: a CameraMatchTranslator (camera_v2), or a function seed -> camera (V1.2 per-scene exposure).
     edits: {family: strength}, or a function seed -> edits (V1.2 per-scene variation).
     Returns a translate(image, aux) function with fallback.
@@ -153,7 +175,8 @@ def make_translator(camera, edits, ref_camera=None):
             return ref
         cam = camera if hasattr(camera, "translate") else camera(seed)
         out = cam.translate(edited, {"stem": stem})
-        ok, why = guard(ref, out, mask)
+        e = edits(seed) if callable(edits) else edits
+        ok, why = guard(ref, out, mask, belt_min=belt_min, skip_floor=(DRIVER,) if e.get("shirt") else ())
         if not ok:
             TargetedState.fallbacks.append((stem, why))
             return ref

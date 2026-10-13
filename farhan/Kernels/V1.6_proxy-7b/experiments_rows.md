@@ -1,0 +1,1 @@
+| E1.6 | 2026-10-13 | Farhan | V1.6_proxy-7b (nasreenakhter229/isu-v1-6-proxy-7b) | Third-VLM proxy pilot, Qwen/Qwen2.5-VL-7B-Instruct 4-bit | – | – | identity 37/60, camera_v2 36/60 (7B) | – | – | – | – | 2.22 GPU-h/120 answers | drop (cost) | <fill in> |

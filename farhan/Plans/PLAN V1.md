@@ -49,11 +49,19 @@ own (each 2× T4). Each person should be able to work from this file + `CLAUDE.m
 ## 1. Non-negotiables (both people, every run)
 
 1. **Validity is a hard gate** (CLAUDE.md §0.8). Never add, remove, move or reshape a person or object; never make a belt,
-   phone, bottle, can, suitcase, baby seat or baby invisible; never change a colour class (black/white shirt, yellow/grey
-   suitcase, black/white phone); never edit faces or clothing (there is no face or shirt sub-mask to protect them).
+   phone, bottle, can, suitcase, baby seat or baby invisible. **Updated 2026-10-13 (Lev's ruling of 2026-10-03, via
+   Ishmam's TEAM_UPDATE):** these 20 features must keep their ground-truth value: `driver_phone`, `driver_safety_belt`,
+   `codriver_safety_belt`, `passenger_codriver`, `passenger_codriver_head_angle`, `passenger_rear_seat_left/right`,
+   `passenger_rear_left/right_head_angle`, `passenger_rear_left/right_safety_belt`,
+   `phone/colabottle/colacan_codriver_seat`, `suitcase`, `suitcase_location`, `suitcase_pose`, `baby_seat`,
+   `baby_seat_orientation`, `baby` (= the kit's `public_features()`). **Everything else may change, including clothing
+   type and t-shirt colour**, emotion, gender, environment and lighting. Clothing-colour edits are therefore allowed
+   (the old "never change a colour class / never edit clothing" rule is withdrawn); the belt must keep its place and
+   shape and stay visible.
 2. **Never use a scene's own real photo at generation time.** Real photos may be used only pooled and fitted on half A.
-3. **Belt-contrast edits stay out** until the organisers answer the email (Farhan's decision). Enforced as a test: the
-   `driver_seatbelt` contrast vs camera_v2 must stay ≥ 0.9 in every image of every family (§3.3).
+3. **Belt guard stays** (belt presence is fixed by Lev's ruling; its look is not covered yet, question in the combined
+   email). The `driver_seatbelt` contrast_keep vs the reference must stay ≥ 0.9 (§3.3). A darker shirt *under* the
+   belt is a clothing edit, not a belt edit, and is allowed as long as the guard holds.
 4. **Same measurement for everyone**: the shared evaluation template (§3.2). No one-off scoring scripts.
 5. **Halves for anything fitted to the real photos**: fit on half A, decide on half B
    (`Processed Dataset/splits_v1/paired_halves.json`). Failure is decided on all 60 with flip confirmation (§4.3), not
@@ -247,12 +255,12 @@ contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU,
 
 ## 8. Open items (Farhan decides)
 
-- **Organiser email**, drafted, not sent. Add three questions to it: (i) seat and interior **texture** changes vs
-  "interior look and feel" (README:63); (ii) whether **clothing colour** may change (README:160 cites it as a diversity
-  example; the schema marks it must-preserve); (iii) whether efficiency divides by 60 or by 1,060. **Mark the SAM
-  threshold question most urgent**: V0.4b shows even colour-only matching scores 0.20, so a 0.1 threshold would remove
-  the camera layer that every V1 family sits on.
-- **Registration** (team: Farhan + Ishmam, Track A): not done.
+- **Organiser email** (updated 2026-10-13): one combined email with Ishmam's, drafted in
+  `Competition Info & Starter Files/Organiser email draft - allowed transforms.md`; **Ishmam reviews it before it goes
+  out**. Clothing colour is answered (allowed, Lev 2026-10-03) and dropped. Kept: SAM threshold and how validity is
+  used (most urgent), belt appearance, interior textures, efficiency ÷60 vs ÷1,060, use of the 60 real photos, labels
+  as generator input.
+- **Registration**: done. Team **IUT_event_horizon** (Farhan + Ishmam), Track A (Lev's welcome email).
 - **Base Kaggle dataset**: now public (CLAUDE.md §8 still says private). Keep public, or make it private and share it
   with Ishmam's accounts.
 - **Ishmam's Kaggle usernames**: add to CLAUDE.md §8 when known.

@@ -39,6 +39,26 @@ def tier0_row(cand):
     return None
 
 
+def genuine_split(fail_raw, labels_dir):
+    """TEAM_UPDATE task 3d: every failing scene -> genuine (the generated answer is wrong vs the label on a feature the
+    VLM gets right on the real photo), anti (every flipped feature is one the VLM already got wrong on the real photo),
+    or mixed/other. Labels from the base dataset (public_features keys only, normalised like the kit)."""
+    out = {"genuine": [], "anti": [], "other": []}
+    norm = lambda v: str(v).strip().upper() if v is not None else None
+    for r in fail_raw["images"]:
+        if not r["failure"]:
+            continue
+        lab = json.loads((labels_dir / f"{r['image']}.json").read_text())
+        flipped = [k for k, ok in r["feature_matches"].items() if not ok]
+        real, gen = r["real_prediction"] or {}, r["generated_prediction"] or {}
+        truth = {k: norm(lab.get(k)) for k in flipped}
+        g = [k for k in flipped if norm(real.get(k)) == truth[k] and norm(gen.get(k)) != truth[k]]
+        a = [k for k in flipped if norm(real.get(k)) != truth[k]]
+        kind = "genuine" if g else "anti" if len(a) == len(flipped) else "other"
+        out[kind].append({"stem": r["image"], "genuine": g, "anti": a, "flipped": flipped})
+    return out
+
+
 def r_win(realism):
     g = dict(realism["generated_vs_real"]["summary"], **realism["generated_vs_real"]["distribution"])
     s = dict(realism["simulated_vs_real"]["summary"], **realism["simulated_vs_real"]["distribution"])
@@ -111,6 +131,7 @@ def main():
     ap.add_argument("--dir", required=True, help="Kernels/<dir> to write into")
     ap.add_argument("--id", required=True, help="experiment id prefix, e.g. E1.0")
     ap.add_argument("--no-download", action="store_true")
+    ap.add_argument("--labels", default=str(ROOT / "Raw Dataset Collection" / "V0" / "base" / "labels"))
     a = ap.parse_args()
     kdir = ROOT / "Kernels" / a.dir
     out = kdir / "output"
@@ -153,6 +174,11 @@ def main():
                          f"{j['kid']:.4f} | {j['r_win']}/16 | {j['clip60']:.4f} ({j['clip60_ref']:.4f}) | {fb} | {dk} | {v} |")
             flips = "; ".join(f"{r['stem']} {r['kind']} {r['flipped_features']}" for r in j["rows"]) or "none"
             notes.append(f"|  ↳ flips: {flips} |||||||||||||")
+            gs = genuine_split(load(rep / f"fail60_candidate_{c}.json")["failure_raw"], Path(a.labels))
+            notes.append(f"|  ↳ failing scenes: genuine {len(gs['genuine'])}, anti {len(gs['anti'])}, "
+                         f"other {len(gs['other'])} (task 3d) |||||||||||||")
+            (kdir / f"genuine_split_{c}.json").parent.mkdir(parents=True, exist_ok=True)
+            (kdir / f"genuine_split_{c}.json").write_text(json.dumps(gs, indent=1))
             rows.append(f"| {a.id} {c} | {today} | Farhan | {a.dir} ({a.kernel}) | {c} vs {ref}, T1 on the 60 | "
                         f"fallback {fb}; SAM ≤0.10 {j['sam_le_010']:.0%}, {j['sam_over']} imgs > ref+0.10 | "
                         f"{moon} | {j['qwen']}/{j['executed']} (ref {j['qwen_ref']}); conf D+ {j['D_plus']} "

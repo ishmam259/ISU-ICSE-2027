@@ -66,7 +66,7 @@ def kid_mmd(x, y):
             - 2 * kxy.mean())
 
 
-def run(ref, cands, n_boot=500, clip=False):
+def run(ref, cands, n_boot=500, clip=False, validity=False):
     from translator import TRANSLATORS
     import targeted
     halves = json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text())
@@ -81,6 +81,13 @@ def run(ref, cands, n_boot=500, clip=False):
         t = time.perf_counter()
         imgs = [tr.translate(Image.open(DATA / "images" / f"{s}_sim.png").convert("RGB"), {"stem": s}) for s in stems]
         sec = (time.perf_counter() - t) / len(stems)
+        sheet = Image.new("RGB", (480 * 4, 270 * 3))                      # 12 scenes, for the eyeball check
+        for i, im in enumerate(imgs[:12]):
+            sheet.paste(im.resize((480, 270)), (480 * (i % 4), 270 * (i // 4)))
+        (OUT / "sheets").mkdir(parents=True, exist_ok=True)
+        sheet.save(OUT / "sheets" / f"{name}.jpg", quality=85)
+        if validity:
+            res[name + ":imgs"] = imgs
         res[name] = {"feats": feats(imgs), "fallbacks": list(targeted.TargetedState.fallbacks), "s_per_img": sec,
                      "clip60": cdiv(imgs) if cdiv else None}
         print(f"{name}: generated 60, {len(res[name]['fallbacks'])} fallbacks, {sec:.2f} s/img", flush=True)
@@ -104,6 +111,18 @@ def run(ref, cands, n_boot=500, clip=False):
             row[half] = {"dkid": float(kid_mmd(cf[idx], real[idx]) - k_ref), "ci90": [float(lo), float(hi)],
                          "kid_ref": float(k_ref), "non_inferior": bool(hi <= 0.05 * abs(k_ref)),
                          "better": bool(hi < 0)}
+        if validity:  # TEAM_UPDATE task 3a: our mask check (masks_v2) of the candidate vs the ref, per scene
+            from validity_check import check, TAU
+            import numpy as np
+            fails = []
+            for s, ri, ci in zip(stems, res[ref + ":imgs"], res[name + ":imgs"]):
+                m = np.asarray(Image.open(targeted.MASKS / f"{s}_mask.png"))
+                r = check(ri, ci, m, tau=TAU)
+                if not r["pass"]:
+                    fails.append([s, str(r["worst"])])
+            row["validity_fail"] = fails
+            print(f"  {name}: mask check vs {ref}: {len(stems) - len(fails)}/{len(stems)} pass; fails {fails[:8]}",
+                  flush=True)
         out["cands"][name] = row
         print(f"  {name}: fallback {row['fallback_pct']:.0%}  dKID all {row['all']['dkid']:+.4f} "
               f"CI90 [{row['all']['ci90'][0]:+.4f},{row['all']['ci90'][1]:+.4f}]  non-inf A/B "
@@ -123,5 +142,6 @@ if __name__ == "__main__":
     ap.add_argument("--ref", default="camera_v2")
     ap.add_argument("--cands", nargs="+", required=True)
     ap.add_argument("--clip", action="store_true", help="also CLIP diversity on the fixed 60 (V1.2)")
+    ap.add_argument("--validity", action="store_true", help="also our mask check of each candidate vs the ref")
     a = ap.parse_args()
-    run(a.ref, a.cands, clip=a.clip)
+    run(a.ref, a.cands, clip=a.clip, validity=a.validity)

@@ -7,3 +7,4 @@ Config: `{'candidate': 'camera_v2', 'ref': 'camera_safe', 'tier': 't1', 'regress
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | camera_v2 | 50 (47) | 3 / 0 / +3 | 2 | 19 (17) | 0.248 (0.201) | 124.2 | 0.1131 | 14/16 | 0.1023 (0.1002) | – | – | **keep** |
 |  ↳ flips: sample_00006 D+ ['suitcase_location', 'suitcase_pose']; sample_00014 D+ ['baby', 'driver_phone']; sample_00031 D+ ['driver_safety_belt'] |||||||||||||
+|  ↳ failing scenes: genuine 29, anti 21, other 0 (task 3d) |||||||||||||
