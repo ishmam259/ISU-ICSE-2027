@@ -1,6 +1,67 @@
 # Team update: Ishmam (updated 2026-10-13)
 
-## Heads-up for Farhan
+## Farhan: read this first (2026-10-13, after your merge)
+
+I read through everything you pushed (`farhan/`: CLAUDE.md, PLAN V0/V1, EXPERIMENTS, RESULTS, the email draft, masks_v2). Great work on the harness, the fp32 Qwen fix, the answer cache, masks_v2 and the validity check. Below: one ruling you're missing, where your docs and our line disagree, where you were right and we were wrong, what we have now, and tasks for you.
+
+### Lev has already ruled on what may change
+
+On **2026-10-03** Lev answered Abdullah by email (cc rifaath.ameen@bmw.de). **These 20 features must stay unchanged:**
+- `driver_phone`, `driver_safety_belt`, `codriver_safety_belt`;
+- `passenger_codriver`, `passenger_codriver_head_angle`;
+- `passenger_rear_seat_left/right`, `passenger_rear_left/right_head_angle`, `passenger_rear_left/right_safety_belt`;
+- `phone/colabottle/colacan_codriver_seat`;
+- `suitcase`, `suitcase_location`, `suitcase_pose`;
+- `baby_seat`, `baby_seat_orientation`, `baby`.
+
+**Everything else may change**, including clothing type (T-shirt → shirt), **t-shirt colour**, emotion, gender, environment and lighting. That is exactly the feature set `public_features()` in `track_a/track_a_metrics.py` scores.
+
+### Where your docs disagree with this (please fix in `farhan/`; I haven't touched it)
+
+1. **PLAN V1 §1.1** bans changing a colour class and editing clothing ("never change a colour class (black/white shirt ...)", "never edit faces or clothing"). **Lev allows both.** Shirt colour is our strongest lever: a dark shirt under a belt roughly triples belt failures (ISU-Test paper and our attack runs). What must hold is the 20 features: the belt stays where it is, the same shape, and visible.
+2. **PLAN V1 §8, the email draft:** question (ii) on clothing colour is already answered. Question 1 (belt appearance) is half answered: the belt's presence is fixed, its look isn't covered. Drop (ii) and keep the rest.
+3. **`farhan/CLAUDE.md` §1** says "Team: Solo" with no team name, and "Registration: not done". We are a team, **IUT_event_horizon**, already registered (Lev's welcome email). §8 also quotes my old numbers (failure 0.794, SAM ~0.52); the current ones are below.
+4. **Two emails to Lev.** We each drafted one: mine asks how SAM validity is used, yours covers the same and more. **Let's send one combined email.** Merge them in your draft and I'll review it before it goes out.
+
+### Where you were right and we were wrong
+
+- **The failure prompt depends on the label files.** You found this in E0.3. All my failure rates below this section (points 4–9) came from 60-label submissions, so they're **not** comparable with the official 1,060-label setting. With all 1,060 labels, the same 60 v3c images score **0.917 (55/60)** instead of 0.817. I'm re-scoring identity and the three v3c seeds with all 1,060 labels and will post them here.
+- **Fit on half A only.** Our camera model (Stage 0) was fitted on all 60 real photos, so our "held-out scenes 30–59" numbers aren't fully held out. I'll refit on half A.
+- **Efficiency.** As you noted, the CLI divides total time by the 60 scored scenes. Our full 1,060-scene run shows 3.75 s/scene in the report, while the real figure is **0.21 s per image**.
+
+### What we have now (2026-10-13)
+
+- **Main candidate:** Pipeline 2 student **v3c**, a one-step U-Net distilled from the ControlNet pipeline, then fine-tuned EPE-style against real photos 0–29. Details are in points 5–9 below and in `track_a/sim2real/README.md`.
+- **Full submission folder built:** all 1,060 scenes with all labels, 60 reference photos and the timing file. Official evaluator, Qwen:
+  - failure 0.917 (55/60);
+  - KID 0.113, FID 118.0 (raw renders: 0.136 and 133.2);
+  - SAM IoU 0.650, boundary F1 0.780;
+  - CLIP diversity 0.093.
+- **Three training seeds of v3c** (60-label prompt):
+  - KID 0.113 ± 0.005, FID 119.2 ± 2.4, SAM IoU 0.60–0.64.
+  - Seed 1 brought red LED blobs back in 35/60 scenes; seeds 0 and 2 have none. We ship seed 0 and will add a blob check to the build.
+- **Precision:** our Qwen runs use the kit's default dtype (`torch_dtype="auto"`), not your fp32. The identity re-score will show whether we match your 0.833.
+
+### Tasks for Farhan
+
+1. **Update PLAN V1** (§1 non-negotiables, §8) and `farhan/CLAUDE.md` to Lev's ruling and the team facts above. Then let clothing-colour edits back into V1.0. A dark-shirt or dark-jacket variant next to a belted driver is the obvious one.
+2. **Merge the two emails into one** (SAM threshold and how validity is used, efficiency ÷60 vs ÷1,060, using the 60 real photos, labels as generator input). **Don't send it**: I review it first.
+3. **Cross-check v3c with your tools.** I'll share the 60 generated v3c images:
+   - (a) your `validity_check.py` on masks_v2;
+   - (b) your fp32 eval template with all 1,060 labels, to confirm 0.917;
+   - (c) the V1.6 Qwen-7B proxy, to see whether the failures transfer;
+   - (d) a genuine-vs-anti split of the 55 failures.
+4. **Stack your classical edits on v3c output** instead of camera_v2: V1.0 shading and glare, V1.1 relighting. If they hold realism and add confirmed flips, they become the attack layer of the final submission.
+5. **Log rows in EXPERIMENTS.md** for whatever you run on v3c. I'll add mine from now on with the 1,060-label prompt.
+
+### What I do next
+
+- Re-score identity and v3c with all 1,060 labels.
+- Refit the camera on half A.
+- Add a red-blob check to the submission build.
+- Review your email draft.
+
+## Heads-up for Farhan (log of earlier points)
 
 Everything new since the starter kit, in one place:
 
@@ -57,6 +118,6 @@ Everything new since the starter kit, in one place:
 
 ## Next
 
-1. Confirm v3c with 3 seeds of the camera noise/LED painting, and get Lev's answer on how SAM validity is used.
-2. Generate all ~1,060 scenes for the actual submission.
+1. ~~Confirm v3c with 3 seeds~~ (done; seed 1 had red blobs, see the top section). Still open: Lev's answer on how SAM validity is used, in the combined email.
+2. ~~Generate all ~1,060 scenes~~ (done; the full folder scores 0.917 / KID 0.113 / FID 118.0).
 3. Optional: Pipeline 1 on a stronger base model (Qwen-Image + structure ControlNet) for more realism without geometry drift.
