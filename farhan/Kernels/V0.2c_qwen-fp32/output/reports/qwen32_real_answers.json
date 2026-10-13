@@ -1,0 +1,1339 @@
+{
+ "sample_00000": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00001": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00002": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00003": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00004": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00005": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00006": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00007": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00008": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": [
+    "NO",
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\", \"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00009": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00010": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"UNKNOWN\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00011": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00012": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00013": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00014": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00015": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00016": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00017": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00018": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00019": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00020": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00021": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00022": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00023": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00024": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00025": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00026": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00027": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00028": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00029": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": [
+    "NO",
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\", \"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00030": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00031": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"UNKNOWN\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00032": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00033": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"YES\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"UPWARDS\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00034": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00035": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00036": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00037": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00038": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00039": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00040": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00041": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "baby_seat": "YES",
+   "baby": "UNKNOWN",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"YES\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"UPWARDS\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00042": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00043": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00044": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00045": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00046": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00047": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00048": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00049": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00050": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00051": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00052": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"UNKNOWN\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00053": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00054": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00055": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00056": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"YES\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00057": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ },
+ "sample_00058": {
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "NO",
+   "suitcase_location": "UNKNOWN",
+   "suitcase_pose": "UNKNOWN",
+   "baby_seat_orientation": "UNKNOWN"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"YES\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"NO\"],\n  \"baby\": [\"NO\"],\n  \"suitcase_location\": [\"UNKNOWN\"],\n  \"suitcase_pose\": [\"UNKNOWN\"],\n  \"baby_seat_orientation\": [\"UNKNOWN\"]\n}\n```"
+  }
+ },
+ "sample_00059": {
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "NO",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING"
+  },
+  "raw_real_answers": {
+   "answer": "```json\n{\n  \"driver_phone\": [\"NO\"],\n  \"driver_safety_belt\": [\"NO\"],\n  \"passenger_codriver\": [\"NO\"],\n  \"passenger_rear_seat_left\": [\"NO\"],\n  \"passenger_rear_seat_right\": [\"NO\"],\n  \"phone_codriver_seat\": [\"NO\"],\n  \"colabottle_codriver_seat\": [\"NO\"],\n  \"colacan_codriver_seat\": [\"NO\"],\n  \"suitcase\": [\"NO\"],\n  \"baby_seat\": [\"YES\"],\n  \"baby\": [\"UNKNOWN\", \"YES\"],\n  \"suitcase_location\": [\"REAR_SEAT\"],\n  \"suitcase_pose\": [\"FLAT\"],\n  \"baby_seat_orientation\": [\"REAR_FACING\"]\n}\n```"
+  }
+ }
+}

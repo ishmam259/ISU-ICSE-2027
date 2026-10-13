@@ -1,0 +1,55 @@
+# Secrets: Kaggle tokens and other keys (kaggle.env, teammate.env, KEYS.env). Never commit them.
+*.env
+kaggle.json
+
+# Competition data (usually redistribution-restricted). Everyone downloads it with their own account.
+*.csv
+!sample_submission.csv
+Competition Info & Starter Files/data/*
+!Competition Info & Starter Files/data/.gitkeep
+
+# Datasets we build: share READMEs and build scripts, not the data itself.
+Processed Dataset/**/raw/
+Processed Dataset/**/*.pdf
+Processed Dataset/**/*.parquet
+Processed Dataset/**/*.jsonl
+Processed Dataset/**/*.html
+
+# External datasets: only the README is shared.
+Raw Dataset Collection/**
+!Raw Dataset Collection/README.md
+
+# Model weights and large derived artifacts. Kernels save probabilities only (preds/*.npy are committed).
+*.npz
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.bin
+*.safetensors
+*.ckpt
+*.gguf
+
+# Raw kernel downloads; the small files we share live in Kernels/<version>/preds/
+Kernels/**/output/
+
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+catboost_info/
+
+# Track A: generated image sets and evaluator outputs are large
+Kernels/**/generated/
+Kernels/**/submissions/
+Kernels/**/sam_segments/
+Processed Dataset/**/*.png
+Processed Dataset/**/*.jpg
+
+# Upstream clones (re-clone at the pinned commits listed in Competition Info & Starter Files/README.md)
+Competition Info & Starter Files/Starterkit-ICSE-2027/
+Competition Info & Starter Files/ISU-Test/
+
+# Local environment
+.venv/
+__pycache__/
+Raw Dataset Collection/V0/**

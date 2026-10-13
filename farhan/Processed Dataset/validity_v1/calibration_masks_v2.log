@@ -1,0 +1,24 @@
+thresholds edge=0.59 contrast=0.18: invalid caught 85.8%, valid flagged 2.0%
+  belt_to_shirt      invalid n= 45 flagged  53.3%  median min_edge 0.583  median min_contrast 0.986
+  blur_r1            valid   n=110 flagged   0.0%  median min_edge 0.913  median min_contrast 1.000
+  blur_r2            valid   n=110 flagged  22.7%  median min_edge 0.686  median min_contrast 0.995
+  bright_0.8         valid   n=110 flagged   0.0%  median min_edge 1.000  median min_contrast 0.999
+  bright_0.9         valid   n=110 flagged   0.0%  median min_edge 1.000  median min_contrast 0.999
+  bright_1.1         valid   n=110 flagged   0.0%  median min_edge 1.000  median min_contrast 0.999
+  bright_1.2         valid   n=110 flagged   0.0%  median min_edge 1.000  median min_contrast 1.000
+  erase_can          invalid n=  9 flagged 100.0%  median min_edge 0.254  median min_contrast 0.956
+  erase_phone        invalid n= 73 flagged  78.1%  median min_edge 0.500  median min_contrast 0.507
+  erase_suitcase     invalid n= 52 flagged  96.2%  median min_edge 0.363  median min_contrast 0.206
+  gamma_0.8          valid   n=110 flagged   0.0%  median min_edge 0.991  median min_contrast 0.966
+  gamma_1.25         valid   n=110 flagged   0.0%  median min_edge 0.990  median min_contrast 0.919
+  jpeg_q70           valid   n=110 flagged   0.0%  median min_edge 0.965  median min_contrast 0.988
+  noise_s2           valid   n=110 flagged   0.0%  median min_edge 0.991  median min_contrast 0.996
+  noise_s4           valid   n=110 flagged   0.0%  median min_edge 0.968  median min_contrast 0.989
+  noise_s8           valid   n=110 flagged   2.7%  median min_edge 0.886  median min_contrast 0.970
+  shift_driver_8px   invalid n=110 flagged  98.2%  median min_edge 0.092  median min_contrast 0.665
+  warm_look          valid   n=110 flagged   0.0%  median min_edge 0.996  median min_contrast 0.986
+AUC (edge score, invalid vs valid) = 0.986   (SAM in V0.3: 0.63)
+
+real	30m18.685s
+user	0m0.031s
+sys	0m0.030s
