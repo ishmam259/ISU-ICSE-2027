@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- Farhan (2026-10-14, second task list): task 4b/4d fp32 T1 on v3d_div + v3cA_div vs camera_v2 (`farhantahsinkhan/isu-v3d-t1`, GPU); task 3 Qwen-7B proxy on v10_fabric_0.4 + v11_right_cool_0.35 (`nasreenakhter229/isu-v17-proxy-edits`, GPU). Task 4c (7B on v3d, `nasreenakhter229/isu-v3d-proxy-7b`) **cancelled**: Ishmam runs full-precision 7B himself (TEAM_UPDATE)
+- Farhan (2026-10-14, second task list): task 4b/4d fp32 T1 on v3d_div + v3cA_div vs camera_v2 (`farhantahsinkhan/isu-v3d-t1`, GPU). Task 4c (7B on v3d, `nasreenakhter229/isu-v3d-proxy-7b`) **cancelled**: Ishmam runs full-precision 7B himself (TEAM_UPDATE)
 - **Shared default changed 2026-10-14:** `Scripts/validity_check.py` now defaults to `ruling="lev2026"` (driver: silhouette only; belt: absolute visibility vs its new surroundings; phone skipped because the organisers' phone mask is a fixed ear blob). This also changes the guards in `targeted.py` (V1.0/V1.1 edits) for future runs. `ruling="v1"` reproduces all earlier results
 
 ## Best scores (Track A objectives)
@@ -15,7 +15,7 @@ All on the 60 scored scenes, our eval template (Qwen2.5-VL-3B **fp32**, all 1,06
 |---|---|---|---|
 | Failure rate (qwen), any | v3c (Ishmam) / E-v3c-3b | **54/60 = 0.900** | Ishmam's fp16 run: 56/60. **6 of its 8 confirmed gains over camera_v2 sit on objects our mask check flags** (suitcase, phone, belt): validity question open |
 | Failure rate (qwen), clean | camera_v2 / E1.0-ref | 50/60 = 0.833 | 60/60 pass our mask check; no V1 edit beat it by the §4.3 rule (E1.0, E1.1) |
-| Failure rate (Qwen-7B proxy) | camera_v2 / E1.6 | 36/60 | v3c only 27/60 (E-v3c-3c): v3c's failures do not transfer to the stronger VLM |
+| Failure rate (Qwen-7B proxy) | camera_v2 / E1.6 | 36/60 | relight 0.35 36/60 (net 0), fabric 0.4 30/60 (E1.7-7b); v3c only 27/60 (E-v3c-3c): v3c's failures do not transfer to the stronger VLM |
 | Failure rate (moondream) | – | – | Not repeatable across sessions (E0.4); only compared within one run, never ranked |
 | Realism (FID) | v11_right_cool_0.35 / E1.1 | **116.9** | KID 0.107. v3c 120.0, camera_v2 124.2, renders 133.2 |
 | Realism (KID) | v10_shade_0.4 / E1.0 | **0.105** | FID 118.4, R_win 15/16. Costs Qwen failures (net −3) |
