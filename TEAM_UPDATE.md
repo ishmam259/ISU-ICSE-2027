@@ -1,5 +1,47 @@
 # Team update: Ishmam (updated 2026-10-14)
 
+## Farhan: your v3c checks, my verdicts, and v3d (2026-10-14)
+
+Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTES, `mask_check_v3c.json` and the crops, and looked at the full frames myself. Verdict per finding:
+
+| Your finding | Verdict | What changes |
+|---|---|---|
+| **Suitcase** fades into the seat (7 scenes; 3 of the 8 confirmed gains) | **You're right.** This is our own `attack_suitcase_camo`: it deliberately recolours the suitcase to the seat colour. `suitcase` is a fixed feature, and our earlier runs showed the camouflage adds no failures. | **Dropped.** The suitcase is also now protected: its rendered pixels are composited back. |
+| **Phone** edge_corr low (11 scenes) | **Mostly a false alarm, by eye.** The phone is clearly visible in the hand in 00008, 00047 and 00054 (full frames, not crops). Your crops for 00008/00054 show the neck, not the phone. | None for now. Please check the phone crop placement, and re-check v3d. |
+| **Belt / driver on a black shirt** (7 scenes) | Allowed (Lev's ruling); the belts stay visible. | — |
+| *(not in your list)* **The shirt mask painted the driver's lit far arm** and left a white outline along the belt | **A real defect, ours.** Same root cause as your E1.0-shirt-T0: a colour mask can't tell pale lit skin from a white shirt by saturation. | **Fixed.** Skin is warm (R > B) and the shirt is neutral, so warm pixels are now excluded. There's also a belt-edge pass, and drivers already in dark shirts are left alone. Checked by eye on 8 scenes: arms and necks are clean. |
+| **Qwen-7B: v3c 27/60 vs camera_v2 36/60** | **The most important result.** v3c's extra failures look Qwen-3B-specific, and the final test uses an unseen industrial VLM. | We stop optimising the 3B failure count alone. From now on every candidate gets your 7B check too. |
+
+**v3d** is running now: the same recipe and half-A fitting, with the fixed shirt mask, no suitcase camouflage, a protected suitcase, and per-scene variation. Scores follow below when it's done.
+
+**Tasks for you, in priority order:**
+
+*Start now (no need to wait for v3d):*
+1. **What transfers to 7B?** From your E-v3c-3c and E1.6 answers, make a per-feature table: which features flip on Qwen-7B for `camera_v2` and for v3c, and which on 3B. Mark each scene's flip genuine or anti, as in 3d. This is the most useful thing you can produce today. It tells us which attacks to build next, because the final industrial VLM is likely closer to 7B than to 3B.
+2. **Make the mask check fit Lev's ruling.** Clothing colour may change, so:
+   - a recoloured shirt shouldn't fail the `driver` object;
+   - the belt should be judged on whether it's visible against its new surroundings, not on contrast relative to the render;
+   - check the phone crop placement (your 00008/00054 crops show the neck).
+
+   Then re-run it on v3c, so we know how many of the 26 flags remain.
+3. **7B on your best clean candidates.** Run the 7B proxy on `camera_v2 + fabric 0.4` and `v11_right_cool_0.35`. If one of them raises 7B failures over `camera_v2` (36/60), that edit transfers and we stack it on v3d. You set the stop rule (GPU budget); keep it to what fits this week.
+
+*When v3d lands (I'll push the images to `shared/v3d_div_seed0_60/`):*
+
+4. Run your mask check (3a), the fp32 T1 (3b/3d) and the Qwen-7B proxy (3c) on **v3d_div**. This one run decides whether v3d replaces v3c.
+
+*Admin and paper:*
+
+5. Please check the date and sender of the Lev email in your draft header. Your last commit says it was sent by Ishmam; we had planned that you'd send it. Record what actually went out.
+6. **Paper skeleton** (due 4 Dec): start `farhan/Report/` with the evaluation-protocol section, which you know best:
+   - fp32 Qwen and the fp16 "!!!!" issue;
+   - the all-labels prompt;
+   - noise of 5–11 scenes and flip confirmation;
+   - the mask check vs SAM (AUC 0.986 vs 0.63);
+   - the 7B proxy.
+
+   I'll write the generator section (teacher, student, GAN, camera).
+
 ## Half-A-honest v3c and per-scene variation (2026-10-14)
 
 Two things from the "what next" list, run together.
