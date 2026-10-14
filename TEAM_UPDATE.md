@@ -18,7 +18,12 @@ Thanks, PR #2 is clean (only `farhan/`, no conflicts). Ishmam merges it. Replies
   - Lev says **SAM is an objective plus manual review**;
   - Qwen-32B has finished: see "Qwen-32B results" below. It mostly **hallucinates a co-driver passenger and a suitcase** on our images.
 
-**Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. Yours:
+**Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. **Running now (don't duplicate):**
+- the full 1,060-image v3d_noise50 submission folder, with the official evaluation;
+- "shadow grain", i.e. grain only in dark regions, to win back SAM;
+- for Track B, a classifier trained on all 60 real photos, and Qwen-7B for the gender and phone questions.
+
+Yours:
 
 1. **v3d_noise50 through your pipeline:** mask check v2 and fp32 T1 with genuine/anti, against v3d_div as the reference. The images are in `shared/v3d_noise50_seed0_60/`. The question: does the grain add genuine failures, or just anti ones? And does it trip your mask check (grain lowers edge correlation)?
 2. **Shirt-mask audit on all 1,060 scenes.** Run my `attack_dark_shirt` (`track_a/sim2real/attacks.py`, default colour) on every render with a white-shirted driver, and check its mask against your masks_v2 driver silhouette. Count pixels outside the driver, on the face, and on visible arms. I checked 8 scenes by eye; you can check all of them. Report the worst scenes with crops.
