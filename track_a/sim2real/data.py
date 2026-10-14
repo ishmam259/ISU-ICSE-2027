@@ -50,3 +50,13 @@ def load_real(data_dir, stem):
     """Real image resized to the synthetic resolution (the originals are 1920x1080)."""
     img = Image.open(Path(data_dir) / "real" / f"{stem}_real.jpg").convert("RGB")
     return np.asarray(img.resize(SIZE, Image.Resampling.LANCZOS))
+
+
+# Fixed halves of the 60 paired scenes (farhan/Processed Dataset/splits_v1/paired_halves.json, seed 20261012).
+# v3d fits the camera model, LED model and discriminator on half A only, so half B is an honest test set.
+HALF_A = ["sample_00001", "sample_00002", "sample_00005", "sample_00006", "sample_00007", "sample_00010",
+          "sample_00013", "sample_00014", "sample_00015", "sample_00016", "sample_00017", "sample_00018",
+          "sample_00022", "sample_00024", "sample_00027", "sample_00028", "sample_00030", "sample_00031",
+          "sample_00034", "sample_00037", "sample_00038", "sample_00040", "sample_00043", "sample_00049",
+          "sample_00050", "sample_00051", "sample_00054", "sample_00055", "sample_00056", "sample_00057"]
+HALF_B = [f"sample_{i:05d}" for i in range(N_PAIRED) if f"sample_{i:05d}" not in HALF_A]

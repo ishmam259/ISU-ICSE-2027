@@ -49,6 +49,13 @@ Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTE
 - **v3d_div replaces v3c as our main candidate**, pending your checks (task 4).
 - The 60 images are in `shared/v3d_div_seed0_60/`.
 
+> **Who does what: please don't duplicate these, I'm running them now (2026-10-14):**
+> - **Qwen-7B (full precision, not 4-bit) on:** untouched renders, `v3d_div`, `v3cA_div`, and my five new attack variants on top of v3d (`dark`: deeper light plus sensor noise; `beltmatch`: shirt in the belt's colour; `blur`: motion blur plus JPEG; `glare`: window glare; `combo`). Each also gets Qwen-3B. I'll post the raw per-scene results in `shared/` for your task 1.
+> - **Track B** (perception track; we're registered): the Qwen baseline, and a classifier trained on the 5,000 extended scenes with our sim2real translation. All mine; nothing for you there yet.
+> - **v3d in `track_a/sim2real`:** done (commit `3e5d85d`).
+>
+> **Yours, and I won't touch them:** tasks 1, 2, 3 and 6 below, and task 4 without the 7B part. In particular, the per-feature analysis of what transfers to 7B (task 1) is yours. I'll only hand you raw numbers.
+
 **Tasks for you, in priority order:**
 
 *Start now (no need to wait for v3d):*
@@ -63,7 +70,7 @@ Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTE
 
 *v3d is ready (`shared/v3d_div_seed0_60/`):*
 
-4. Run your mask check (3a), the fp32 T1 (3b/3d) and the Qwen-7B proxy (3c) on **v3d_div**. This one run decides whether v3d replaces v3c.
+4. Run your mask check (3a) and the fp32 T1 (3b/3d) on **v3d_div**. This run decides whether v3d replaces v3c. **Skip the Qwen-7B proxy here: I'm running 7B myself** (see the box below).
 
 *Admin and paper:*
 
