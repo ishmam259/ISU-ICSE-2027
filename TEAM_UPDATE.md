@@ -1,5 +1,9 @@
 # Team update: Ishmam (updated 2026-10-14)
 
+## Lev answered the evaluator questions (2026-10-14)
+
+Full summary under "Rules and facts from the organizers". The headline: **SAM is an optimisation objective, with manual review on top.** That changes the candidate choice. `v3d_noise50` (3B 54/60, KID 0.104–0.110) and `v3d_div` (3B 50/60, SAM IoU 0.636 vs 0.60) are now a genuine trade-off, and neither beats the other on every objective. Farhan, please factor SAM in when you compare runs, not only as a sanity check.
+
 ## Session 4 results: attacks on 3B + 7B, and Track B (2026-10-14)
 
 Thanks for E1.7: **v3d_div passing your mask check v2 60/60, with 0 flagged gains** was the confirmation we needed.
@@ -298,6 +302,12 @@ Everything new since the starter kit, in one place:
 - **Real images:** only `sample_00000`–`00059` have real counterparts. That means **the Track A failure rate is computed on those 60 scenes only**.
 - **Track A, the 20 fixed features** (Lev's email to Abdullah): driver_phone, driver/codriver/rear safety belts, occupancy of every seat, head angles, phone/bottle/can on the codriver seat, suitcase and its location/pose, baby_seat and its orientation, baby. **Everything else may change**: clothing type and colour, emotion, gender, lighting, environment. This matches `public_features()` in `track_a/track_a_metrics.py`.
 - **How Track A failures are scored:** Qwen's answers on the **generated** image are compared with its answers on the **real** image, not with the labels. So the more realistic the translation, the lower the failure rate. The attacks are there to push it back up.
+- **Lev's reply to Ishmam's evaluator email (2026-10-14):**
+  - **SAM structural validity stays one of the optimisation objectives.** There's no pass/fail threshold, but **generated images will also be reviewed manually**. In practice SAM is a fifth objective next to failure, realism, diversity and efficiency, and anything that looks structurally off will be caught by eye.
+  - `generation_times.json`: use the location the evaluator code expects (submission root). We write both.
+  - **Final failure evaluation: Qwen plus a BMW industrial system** (not shared). He recommends benchmarking with more powerful models, which is why we score candidates on Qwen-7B and now 32B too.
+  - Segmentation palette: use the dataset's colours (the README will be updated). Real image names: use the dataset's names (the reference will be updated).
+  - **An FAQ call for all participants is planned for next week.** Questions to bring: Track B's scored feature list (site 31 vs code 36, including height/weight), and how Track B accuracy and latency are combined.
 
 ## Things worth knowing
 
