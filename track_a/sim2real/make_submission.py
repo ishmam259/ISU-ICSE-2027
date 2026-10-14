@@ -5,6 +5,7 @@ Examples (run from the track_a directory):
     python -m sim2real.make_submission --data-dir ../data --download
     python -m sim2real.make_submission --data-dir ../data --method stage0 --name stage0
     python -m sim2real.make_submission --data-dir ../data --method pipeline1 --attacks v1 --name p1_v1
+    python -m sim2real.make_submission --data-dir ../data --method pipeline2 --student student_v1.pt --name p2_v1
 
 Then score it with the starter-kit evaluator:
 
@@ -57,12 +58,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", default="../data")
     parser.add_argument("--download", action="store_true", help="download the dataset first")
-    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1"), default="pipeline1")
+    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1", "pipeline2"), default="pipeline1")
+    parser.add_argument("--student", default="student_v1.pt", help="Pipeline 2 checkpoint (see train_student)")
+    parser.add_argument("--v3c", action="store_true",
+                        help="Pipeline 2 as used with the v3c student: restore protected regions and paint "
+                             "LED specks (fitted on real photos sample_00000-00029)")
     parser.add_argument("--name", help="submission folder name (default: the method)")
     parser.add_argument("--out-dir", default="submissions")
     parser.add_argument("--scenes", choices=("paired", "all"), default="paired",
                         help="paired = the 60 scenes with real images (the ones the failure rate uses)")
-    parser.add_argument("--attacks", default="none",
+    parser.add_argument("--attacks", default="none",  # Pipeline 2 has the v1 attacks built in
                         help=f"attack set ({', '.join(ATTACK_SETS)}) or comma-separated names from {ATTACKS}")
     parser.add_argument("--strength", type=float, default=0.35)
     parser.add_argument("--seed", type=int, default=0)
@@ -91,6 +96,18 @@ def main():
         translate = lambda stem: load_sim(data_dir, stem)  # noqa: E731
     elif args.method == "stage0":
         translate = lambda stem: apply_camera(load_sim(data_dir, stem), camera, args.seed)  # noqa: E731
+    elif args.method == "pipeline2":
+        from .pipeline2 import load_student, pipeline2
+
+        net = load_student(args.student)
+        led = None
+        if args.v3c:
+            from .camera_model import fit_led_model
+
+            led = fit_led_model(data_dir, paired_stems(data_dir)[:30])
+        translate = lambda stem: pipeline2(  # noqa: E731
+            net, camera, data_dir, stem, seed=args.seed, led=led, protect=args.v3c
+        )
     else:
         from .pipeline1 import load_sd_pipeline, pipeline1
 

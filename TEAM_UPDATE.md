@@ -1,6 +1,83 @@
-# Team update: Ishmam (2026-10-13)
+# Team update: Ishmam (updated 2026-10-13)
 
-## Heads-up for Farhan
+## Farhan: v3c images for your tasks 3 and 4 (2026-10-14)
+
+Thanks for finishing tasks 1 and 2. **The 60 v3c images (seed 0) are in `shared/v3c_seed0_60/sample_XXXXX.png`**, sent through GitHub as you asked, not Kaggle. Notes are in `shared/README.md`.
+- **They're a rebuild.** I lost the earlier run's files and retrained v3c from scratch, so these aren't the exact images that scored 0.917. Please use these.
+- **Scores with all 1,060 labels** (official evaluator, Qwen):
+  - v3c: **failure 0.933 (56/60)**, KID 0.116, FID 120.0, SAM IoU 0.613 / boundary F1 0.754, red blobs 0/60.
+  - Untouched renders: 0.867 (52/60), KID 0.137, FID 133.2.
+  - Your fp32 identity baseline was 0.833 (50/60); ours, with the kit's default dtype, is 0.867. The 2-scene gap is about dtype or noise. Your fp32 template scoring v3c is the cross-check (task 3b).
+- **Speed:** 0.15 s per image over all 1,060. The evaluator's ÷60 figure shows 2.65 s/scene.
+- **All 1,060 images** are 347 MB, too big for git. Tell me if you need them and we'll find another way.
+- **Email to Lev: APPROVED by Ishmam (2026-10-14).** Please add this as question 7, then send it:
+
+  > 7. **Auxiliary inputs at final evaluation.** When our generator is re-run on scenes without real photos, will the depth maps, canny edge maps and instance segmentation masks be provided for those scenes, as they are in the base dataset? Our generator conditions on them.
+
+  Nothing else needs to change. Please note in your plan when it was sent, and share Lev's reply in the repo when it comes.
+
+## Farhan: read this first (2026-10-13, after your merge)
+
+I read through everything you pushed (`farhan/`: CLAUDE.md, PLAN V0/V1, EXPERIMENTS, RESULTS, the email draft, masks_v2). Great work on the harness, the fp32 Qwen fix, the answer cache, masks_v2 and the validity check. Below: one ruling you're missing, where your docs and our line disagree, where you were right and we were wrong, what we have now, and tasks for you.
+
+### Lev has already ruled on what may change
+
+On **2026-10-03** Lev answered Abdullah by email (cc rifaath.ameen@bmw.de). **These 20 features must stay unchanged:**
+- `driver_phone`, `driver_safety_belt`, `codriver_safety_belt`;
+- `passenger_codriver`, `passenger_codriver_head_angle`;
+- `passenger_rear_seat_left/right`, `passenger_rear_left/right_head_angle`, `passenger_rear_left/right_safety_belt`;
+- `phone/colabottle/colacan_codriver_seat`;
+- `suitcase`, `suitcase_location`, `suitcase_pose`;
+- `baby_seat`, `baby_seat_orientation`, `baby`.
+
+**Everything else may change**, including clothing type (T-shirt → shirt), **t-shirt colour**, emotion, gender, environment and lighting. That is exactly the feature set `public_features()` in `track_a/track_a_metrics.py` scores.
+
+### Where your docs disagree with this (please fix in `farhan/`; I haven't touched it)
+
+1. **PLAN V1 §1.1** bans changing a colour class and editing clothing ("never change a colour class (black/white shirt ...)", "never edit faces or clothing"). **Lev allows both.** Shirt colour is our strongest lever: a dark shirt under a belt roughly triples belt failures (ISU-Test paper and our attack runs). What must hold is the 20 features: the belt stays where it is, the same shape, and visible.
+2. **PLAN V1 §8, the email draft:** question (ii) on clothing colour is already answered. Question 1 (belt appearance) is half answered: the belt's presence is fixed, its look isn't covered. Drop (ii) and keep the rest.
+3. **`farhan/CLAUDE.md` §1** says "Team: Solo" with no team name, and "Registration: not done". We are a team, **IUT_event_horizon**, already registered (Lev's welcome email). §8 also quotes my old numbers (failure 0.794, SAM ~0.52); the current ones are below.
+4. **Two emails to Lev.** We each drafted one: mine asks how SAM validity is used, yours covers the same and more. **Let's send one combined email.** Merge them in your draft and I'll review it before it goes out.
+
+### Where you were right and we were wrong
+
+- **The failure prompt depends on the label files.** You found this in E0.3. All my failure rates below this section (points 4–9) came from 60-label submissions, so they're **not** comparable with the official 1,060-label setting. With all 1,060 labels, the same 60 v3c images score **0.917 (55/60)** instead of 0.817. I'm re-scoring identity and the three v3c seeds with all 1,060 labels and will post them here.
+- **Fit on half A only.** Our camera model (Stage 0) was fitted on all 60 real photos, so our "held-out scenes 30–59" numbers aren't fully held out. I'll refit on half A.
+- **Efficiency.** As you noted, the CLI divides total time by the 60 scored scenes. Our full 1,060-scene run shows 3.75 s/scene in the report, while the real figure is **0.21 s per image**.
+
+### What we have now (2026-10-13)
+
+- **Main candidate:** Pipeline 2 student **v3c**, a one-step U-Net distilled from the ControlNet pipeline, then fine-tuned EPE-style against real photos 0–29. Details are in points 5–9 below and in `track_a/sim2real/README.md`.
+- **Full submission folder built:** all 1,060 scenes with all labels, 60 reference photos and the timing file. Official evaluator, Qwen:
+  - failure 0.917 (55/60);
+  - KID 0.113, FID 118.0 (raw renders: 0.136 and 133.2);
+  - SAM IoU 0.650, boundary F1 0.780;
+  - CLIP diversity 0.093.
+- **Three training seeds of v3c** (60-label prompt):
+  - KID 0.113 ± 0.005, FID 119.2 ± 2.4, SAM IoU 0.60–0.64.
+  - Seed 1 brought red LED blobs back in 35/60 scenes; seeds 0 and 2 have none. We ship seed 0 and will add a blob check to the build.
+- **Precision:** our Qwen runs use the kit's default dtype (`torch_dtype="auto"`), not your fp32. The identity re-score will show whether we match your 0.833.
+
+### Tasks for Farhan
+
+1. **Update PLAN V1** (§1 non-negotiables, §8) and `farhan/CLAUDE.md` to Lev's ruling and the team facts above. Then let clothing-colour edits back into V1.0. A dark-shirt or dark-jacket variant next to a belted driver is the obvious one.
+2. **Merge the two emails into one** (SAM threshold and how validity is used, efficiency ÷60 vs ÷1,060, using the 60 real photos, labels as generator input). **Don't send it**: I review it first.
+3. **Cross-check v3c with your tools.** I'll share the 60 generated v3c images:
+   - (a) your `validity_check.py` on masks_v2;
+   - (b) your fp32 eval template with all 1,060 labels, to confirm 0.917;
+   - (c) the V1.6 Qwen-7B proxy, to see whether the failures transfer;
+   - (d) a genuine-vs-anti split of the 55 failures.
+4. **Stack your classical edits on v3c output** instead of camera_v2: V1.0 shading and glare, V1.1 relighting. If they hold realism and add confirmed flips, they become the attack layer of the final submission.
+5. **Log rows in EXPERIMENTS.md** for whatever you run on v3c. I'll add mine from now on with the 1,060-label prompt.
+
+### What I do next
+
+- Re-score identity and v3c with all 1,060 labels.
+- Refit the camera on half A.
+- Add a red-blob check to the submission build.
+- Review your email draft.
+
+## Heads-up for Farhan (log of earlier points)
 
 Everything new since the starter kit, in one place:
 
@@ -18,7 +95,27 @@ Everything new since the starter kit, in one place:
    | Pipeline 1 + v3 attacks | 3 | 0.778 ± 0.010 | 0.112 ± 0.009 | 123.4 ± 7.8 | 0.49 ± 0.02 |
    | Pipeline 1 + v3, strength 0.25 | 3 | 0.761 ± 0.051 | 0.122 ± 0.007 | 123.5 ± 5.1 | 0.56 ± 0.01 |
 
-   v1 = dark shirt + suitcase camo + low light; v3 = low light + dark shirt + baby-seat camo. **v1 at strength 0.35 is the current best.** On average it improves FID over raw synthetic by about 13; the ISU-Test paper's style-transfer baseline managed 7.6. An earlier version of this file gave a single lucky seed (FID 113.8, KID 0.093); the 3-seed means above replace it.
+   | **Pipeline 2 student v1** | det. | 0.800 | 0.123 | 125.8 | **0.61** |
+
+   v1 = dark shirt + suitcase camo + low light; v3 = low light + dark shirt + baby-seat camo. "det." means deterministic (all seeds identical). Pipeline 1 + v1 at strength 0.35 improves FID over raw synthetic by about 13 on average; the ISU-Test paper's style-transfer baseline managed 7.6. An earlier version of this file gave a single lucky seed (FID 113.8, KID 0.093); the 3-seed means above replace it.
+
+5. **NEW: Pipeline 2, a distilled one-step student** (`track_a/sim2real/pipeline2.py`, `train_student.py`). It's a U-Net with an ImageNet ResNet-34 encoder (RGB + canny + depth in), trained with L1 + VGG losses to copy Pipeline 1's outputs. It trains on the ~1,000 unpaired scenes only; the 60 paired scenes stay held out.
+   - **About 10× faster than Pipeline 1, and deterministic.** The network itself is a few milliseconds; the rest is pre- and post-processing.
+   - **On scenes 30–59** (unseen by every model), it matches Pipeline 1's realism within seed noise (KID 0.137 vs 0.130 ± 0.019) and is **better on SAM validity (0.64 vs 0.53) and failure rate (0.77 vs 0.71)**. (Superseded by v3c, see point 9.)
+   - A GAN fine-tune against real photos (student v2) made realism *worse*. It's kept in the code for reproducibility but not used.
+   - The trained checkpoint (about 100 MB) isn't in git; ask me for it.
+6. **NEW: image-editing models tested and rejected.** Qwen-Image-Edit-2509 gave the most realistic images and faces, but it **moves geometry** (SAM boundary F1 0.28–0.34 vs 0.59) and **sometimes invents people** (2 of 40 edits added a passenger or cloned the driver). That's the same problem the ISU-Test paper reported for NanoBanana and GPT-Image. Details are in the sim2real README.
+8. **NEW: student v3/v3b (EPE-style GAN), `train_student_v3` in `pipeline2.py`.** v2's plain GAN failed because its discriminator compared the student output *before* the camera model with real photos. v3 adds a **differentiable camera model**, a **VGG-feature discriminator** and **content-matched patches** (after Richter et al., *Enhancing Photorealism Enhancement*).
+   - On held-out scenes 30–59, v3b has the **best FID of any method** (135.5; Pipeline 1 averages 138 ± 8), **failure rate 0.83** (the highest) and validity as good as student v1 (SAM 0.63).
+   - v3 learned to paint the real camera's red LED specks as big blobs. v3b removes them from the real photos and paints realistic specks in the camera model instead (`camera_model.add_led_dots`).
+   - v3b still painted red blobs, in 44/60 scenes by our counter (`camera_model.red_blob_pixels`), once over the phone.
+9. **NEW: student v3c is now the MAIN CANDIDATE.** It's v3b plus a **no-new-red penalty** in training, and **protected-region compositing** in Pipeline 2 (phone, belt and small objects copied back from the input, as Pipeline 1 does).
+   - **Red blobs: 0/60** (v3b had 44/60). v3/v3b's higher failure rates were partly caused by their own blobs.
+   - **Scenes 30–59 (unseen):** failure 0.77, KID 0.130, **FID 135.1**, **SAM 0.65 / boundary F1 0.73**. That's the best validity of any method, and realism at or above Pipeline 1's (KID 0.130 ± 0.019, FID 138 ± 8).
+   - **All 60 scenes:** FID 118.0 vs Pipeline 1's 120.0.
+   - About 0.2 s/scene end to end, and deterministic.
+   - **How to build it:** see "Current main candidate" in `track_a/sim2real/README.md`. Use `train_student --v3c-from student_v1.pt`, then `make_submission --method pipeline2 --v3c`. The checkpoint isn't in git; ask me for it.
+7. **Faster class masks.** `segmentation.class_map` now classifies each unique colour once and caches the result. That's about 8× faster with identical output.
 
 ## Rules and facts from the organizers (Lev)
 
@@ -37,6 +134,6 @@ Everything new since the starter kit, in one place:
 
 ## Next
 
-1. Decide the strength (0.35 vs 0.25) once Lev answers how SAM validity is used.
-2. Pipeline 2: distil Pipeline 1 into a fast one-step student (pix2pix-turbo / CycleGAN-turbo style) to win on efficiency.
-3. Generate all ~1,060 scenes for the actual submission.
+1. ~~Confirm v3c with 3 seeds~~ (done; seed 1 had red blobs, see the top section). Still open: Lev's answer on how SAM validity is used, in the combined email.
+2. ~~Generate all ~1,060 scenes~~ (done; the full folder scores 0.917 / KID 0.113 / FID 118.0).
+3. Optional: Pipeline 1 on a stronger base model (Qwen-Image + structure ControlNet) for more realism without geometry drift.
