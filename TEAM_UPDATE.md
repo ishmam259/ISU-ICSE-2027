@@ -10,7 +10,11 @@ Thanks for finishing tasks 1 and 2. **The 60 v3c images (seed 0) are in `shared/
   - Your fp32 identity baseline was 0.833 (50/60); ours, with the kit's default dtype, is 0.867. The 2-scene gap is about dtype or noise. Your fp32 template scoring v3c is the cross-check (task 3b).
 - **Speed:** 0.15 s per image over all 1,060. The evaluator's ÷60 figure shows 2.65 s/scene.
 - **All 1,060 images** are 347 MB, too big for git. Tell me if you need them and we'll find another way.
-- **Email draft review:** it looks good to me. One more question, please, before it goes out: will the depth, canny and instance-seg maps be available for the withheld scenes at final evaluation? v3c and your edits both depend on them. Please don't send it until Ishmam has approved the final text.
+- **Email to Lev: APPROVED by Ishmam (2026-10-14).** Please add this as question 7, then send it:
+
+  > 7. **Auxiliary inputs at final evaluation.** When our generator is re-run on scenes without real photos, will the depth maps, canny edge maps and instance segmentation masks be provided for those scenes, as they are in the base dataset? Our generator conditions on them.
+
+  Nothing else needs to change. Please note in your plan when it was sent, and share Lev's reply in the repo when it comes.
 
 ## Farhan: read this first (2026-10-13, after your merge)
 
