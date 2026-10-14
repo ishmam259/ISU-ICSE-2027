@@ -20,3 +20,14 @@ Config: `{'candidate': ['v10_shade_0.2', 'v10_shade_0.4', 'v10_glare_0.2', 'v10_
 | v10_fabric_0.4 | 52 (50) | 3 / 1 / +2 | 3 | 40 (23) | 0.265 (0.248) | 124.1 | 0.1129 | 14/16 | 0.1041 (0.1023) | 0% | -0.0014 | drop: net +2 < 3 |
 |  ↳ flips: sample_00008 unconfirmed []; sample_00021 D+ ['baby', 'baby_seat', 'baby_seat_orientation']; sample_00034 D+ ['baby', 'baby_seat', 'baby_seat_orientation']; sample_00040 D+ ['baby', 'baby_seat', 'baby_seat_orientation']; sample_00047 unconfirmed ['baby_seat']; sample_00054 D- [] |||||||||||||
 |  ↳ failing scenes: genuine 34, anti 18, other 0 (task 3d) |||||||||||||
+
+## Interpretation (2026-10-14)
+
+- All five settings drop by PLAN V1 §4.3. **fabric 0.4** is the closest: net +2 (bar 3), all three confirmed gains are
+  genuine and sit on the object the edit changes (baby / baby_seat / baby_seat_orientation in 00021, 00034, 00040), at
+  no realism cost and 0% fallback.
+- **shade 0.4** has the best KID of V1 (0.105, FID 118.4, R_win 15/16) but loses failures (D− 4): realistic shading
+  makes Qwen answer more like it does on the real photo.
+- glare 0.2 changes nothing confirmed; fabric 0.2 is too weak.
+- Moondream varies 21–59 across candidates within this one run (ref 23): not usable as evidence (E0.4).
+- Follow-ups: fabric 0.4 was carried to task 4 (stacked on v3c); see E-v3c-4.

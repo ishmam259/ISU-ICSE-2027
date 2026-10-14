@@ -293,3 +293,79 @@ contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU,
 | R14/edit 12 | SD1.5 practical notes; defined blind test |
 | edit 15 | V1.1 at constant mean exposure; low light one capped variant |
 | §5 cuts | Shirt prints dropped; phone glow merged into (b); T2 diversity runs dropped; dusk not the main V1.1 setting |
+
+---
+
+## Conclusion (written 2026-10-14 by Farhan's line; Ishmam writes the next plan)
+
+V1 ran from 2026-10-13 to 2026-10-14. Mid-plan two things changed its course: Lev's ruling (2026-10-03, learned
+2026-10-13: 20 fixed features, clothing colour allowed) and Ishmam taking over planning with TEAM_UPDATE tasks 1-5
+(v3c cross-checks and stacking our edits on v3c). Every number below is on the 60 scored scenes with our eval template
+(Qwen2.5-VL-3B **fp32**, all 1,060 labels, flip confirmation by 2 jittered copies, §4.3), unless marked otherwise.
+Row ids refer to `EXPERIMENTS.md`; details and per-scene flips are in each kernel's `NOTES.md`.
+
+### Results
+
+**Reference and entry runs**
+
+| Id | Run | Qwen | Confirmed vs ref (D+ / D− / net, genuine) | FID / KID | Other | Verdict |
+|---|---|---|---|---|---|---|
+| E1.0-ref | camera_v2 vs camera_safe | 50 vs 47 | 3 / 0 / +3, 2 | 124.2 / 0.113 | SAM 0.248; mask check 60/60 | camera_v2 = V1 reference |
+
+**Our edit families on camera_v2 (ref = camera_v2, 50/60)**
+
+| Id | Setting | Qwen | D+ / D− / net, genuine | FID / KID | Tier-0 fallback | Verdict |
+|---|---|---|---|---|---|---|
+| E1.0 | shade 0.2 | 49 | 1 / 2 / −1, 0 | 119.9 / 0.108 | 2% | drop |
+| E1.0 | shade 0.4 | 47 | 1 / 4 / −3, 1 | **118.4 / 0.105** | 3% | drop (best KID) |
+| E1.0 | glare 0.2 | 47 | 0 / 0 / 0, 0 | 123.8 / 0.113 | 2% | drop |
+| E1.0 | fabric 0.2 | 48 | 0 / 1 / −1, 0 | 123.6 / 0.113 | 0% | drop |
+| E1.0 | **fabric 0.4** | **52** | **3 / 1 / +2, 3** | 124.1 / 0.113 | 0% | drop (closest: all 3 gains genuine, on the baby seat it edits) |
+| E1.0-T0 | glare 0.4 | – | – | – | 30% | dropped at Tier-0 |
+| E1.0-shirt-T0 | dark shirt 0.5/0.8 × belt floor 0.9/0.6 | – | – | (meaningless) | 8–17% | **invalid**: colour-guessed shirt mask darkened skin/face; parked |
+| E1.1 | relight right_cool 0.5 | 43 | 2 / 5 / −3, 0 | 119.0 / 0.112 | 3% | drop |
+| E1.1 | relight right_cool 0.35 | 48 | 1 / 3 / −2, 0 | **116.9** / 0.107 | 2% | drop (best FID) |
+| E1.1-T0 | left_soft, left_hard, lowlight, right_soft | – | – | ΔKID +0.003 to +0.021 | 2–10% | dropped at Tier-0 |
+| E1.2 | diversity sweep λ | – | – | – | – | closed, superseded by task 4 (smoke only) |
+| E1.6 | Qwen-7B 4-bit proxy | identity 37, camera_v2 36 (7B) | – | – | 0/60 unparseable | pilot passes, **cost 2.2 GPU-h / 120 answers > 1** → not routine |
+
+**Ishmam's v3c (seed 0, rebuild, 60 images in `shared/v3c_seed0_60/`) — TEAM_UPDATE tasks 3-4**
+
+| Id | Check | Result |
+|---|---|---|
+| E-v3c-3a | Our mask check vs the render | **34/60 pass** (camera_v2 60/60). Fails: driver_phone 11 (edges smeared), suitcase 7 (contrast 3–49%), belt 3 + driver 4 (white shirts painted black), can 1 |
+| E-v3c-3b | fp32 Qwen-3B, all 1,060 labels | **54/60** (Ishmam fp16: 56/60). vs camera_v2: D+ 8 / D− 1 / net +7, 7 genuine → passes §4.3. FID 120.0, KID 0.117, SAM 0.386, CLIP fixed-60 0.094 |
+| E-v3c-3b × 3a | Where v3c's gains come from | **6 of 8 confirmed D+ sit on an object our mask check flagged** (suitcase 21, 35, 49; phone 47; belt on blackened shirt 27, 30). Clean gains: 00000, 00034 |
+| E-v3c-3c | Qwen-7B proxy | **v3c 27/60 vs camera_v2 36/60**: v3c's failures do not transfer to the stronger VLM |
+| E-v3c-3d | Genuine/anti split of v3c's 54 failures | 40 genuine, 14 anti (camera_v2: 29 / 21 of 50) |
+| E-v3c-4-T0 | Our edits stacked on v3c (ref v3c), Tier-0 | pass: fabric 0.2, 0.4 (0 fallbacks). drop: shade 0.4 (ΔKID +0.006), glare 0.2 (25% fallback), fabric 0.6 (27%), relight 0.35 (15%) |
+| E-v3c-4 | Stacked T1 vs v3c (54/60) | fabric 0.2: **52/60, D+ 0 / D− 3, net −3** → drop. fabric 0.4: *in flight* |
+
+### Observations
+
+1. **Realism and Qwen-3B failure pull in opposite directions for every appearance edit we made.** Shading (E1.0),
+   relighting (E1.1) and fabric on v3c (E-v3c-4) all raised realism or left it equal and **lost** confirmed failures
+   (D− 3–5). The more photo-like the image, the more Qwen answers correctly, because the failure "truth" is Qwen's
+   answer on the real photo. Our realism layers are therefore realism wins, not attacks.
+2. **The only clean attack we found is object-specific texture**: fabric 0.4 on camera_v2 gained 3 confirmed genuine
+   flips, all on the baby seat it edits (baby / baby_seat / orientation, scenes 21, 34, 40), at no realism cost — but
+   net +2, one short of the bar, and it did not carry over onto v3c at 0.2.
+3. **v3c's lead on Qwen-3B is largely validity-sensitive.** Most of its extra confirmed failures coincide with a fixed-
+   feature object becoming hard to see (suitcase blending into the seat, smeared phone) or a belt on a newly black
+   shirt. On Qwen-7B it fails *less* than camera_v2 (27 vs 36). Whether those images are valid under Lev's ruling is
+   the key open question for the next plan; our mask check (AUC 0.986 on V0.3's ladder) flags them, SAM does not.
+4. **Shirt colour is allowed but needs a real clothing mask.** A colour guess near the belt hits skin and face
+   (E1.0-shirt-T0). v3c already recolours shirts (white → black) as a side effect.
+5. **Evaluation facts confirmed in V1:** fp32 vs fp16 Qwen differs by ~2 scenes on v3c (54 vs 56) and on identity
+   (50 vs 52, Ishmam); Moondream is not repeatable even within a run across candidates (23 → 59, E1.0), never rank on
+   it; the 7B proxy costs ~28–37 s/answer on 2× T4.
+6. **Process:** Tier-0 on Kaggle CPU (no quota) caught every unusable setting before GPU time; Kaggle allows at most
+   **2 GPU batch sessions per account** (a third push errors with no log); always lint (pyflakes) before a push.
+
+### Open questions for the next plan (Ishmam decides)
+
+- Is v3c valid where our mask check fails (suitcase/phone/belt)? If not, fix v3c (protect suitcase/phone like the
+  belt) and re-run E-v3c-3a/3b with the same kernels (one run).
+- Is Qwen-7B (or a larger VLM) a better proxy for the unseen industrial VLM than Qwen-3B? It reverses the v3c ranking.
+- Send the approved email (Farhan) — Lev's answers on SAM validity, efficiency and auxiliary inputs gate the submission.
+- Fabric 0.4: worth one more strength/object variant (e.g. suitcase texture) on the final generator, or stop?

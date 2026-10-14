@@ -13,3 +13,11 @@ Pilot gate (unparseable real-photo answers <= 2): **PASS**
 | camera_v2 | 36/60 | 0 | 0 | 60 | 26.1 |
 
 Cost: 33.3 s/answer -> 120 answers = 2.22 GPU-h on 2x T4 (stop condition: > 1 GPU-h -> drop)
+
+## Interpretation (2026-10-14)
+
+- Pilot gate passes: 0/60 unparseable real-photo answers with fp32 compute on 4-bit weights.
+- The 7B model is far from saturated (36–37/60 vs Qwen-3B 50/60), so it can show transfer of new failures.
+- Cost 2.2 GPU-h per 120 answers (stop condition > 1 GPU-h) → not a routine check; used once for v3c (E-v3c-3c),
+  where it reversed the ranking (v3c 27 vs camera_v2 36). Its cache (`reports/qwen7b4_cache.json`) holds the real-photo
+  and camera_v2 answers, so a new candidate costs only 60 answers (~30 min).

@@ -11,3 +11,12 @@ Config: `{'candidate': ['v11_right_cool', 'v11_right_cool_0.35'], 'ref': 'camera
 | v11_right_cool_0.35 | 48 (50) | 1 / 3 / -2 | 0 | 53 (53) | 0.302 (0.248) | 116.9 | 0.1066 | 11/16 | 0.1084 (0.1023) | 2% | -0.0073 | drop: net -2 < 3, D- 3 > 2, genuine D+ 0 < 2 |
 |  ↳ flips: sample_00006 D- []; sample_00014 D- []; sample_00031 D- []; sample_00047 D+ ['driver_phone'] |||||||||||||
 |  ↳ failing scenes: genuine 28, anti 20, other 0 (task 3d) |||||||||||||
+
+## Interpretation (2026-10-14)
+
+- Both relight settings drop: Qwen 43 and 48 vs camera_v2 50, confirmed D− 5 and 3, no genuine gains.
+- right_cool 0.35 has **the best FID we have** (116.9, KID 0.107), right_cool 0.5 the best CLIP diversity on the fixed
+  60 (0.110). Relighting is a realism/diversity layer, not an attack (same pattern as shade in E1.0).
+- Tier-0 history: round 1 failed on the belt guard (all fallbacks); a uniform relight factor in a band around the belt
+  fixed it (E1.1-T0). Left-window light and low light cost realism and were dropped.
+- The first push errored before running (empty log): Kaggle's 2-GPU-sessions-per-account limit (V1.6 was running).
