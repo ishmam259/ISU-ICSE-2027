@@ -29,3 +29,20 @@
   | half B only | 0.900 (27/30) | 0.112 | 129.1 | 0.113 | 0.618 / 0.728 |
 
 - Red-blob check: 0/60 scenes.
+
+## `v3d_div_seed0_60/`: v3d with per-scene variation, seed 0, the 60 paired scenes (current main candidate)
+
+- Same format (960×540 RGB, `sample_XXXXX.png`).
+- What changed from `v3cA_div`:
+  - a skin-safe shirt mask (the old one painted the driver's lit far arm and left a white outline along the belt);
+  - no suitcase camouflage;
+  - the suitcase is protected (its rendered pixels are composited back).
+- The camera and discriminator are still fitted on half A only.
+- Official evaluator, Qwen2.5-VL-3B, kit default dtype, all 1,060 labels:
+
+  | | Failure | KID ↓ | FID ↓ | CLIP diversity | SAM IoU / F1 |
+  |---|---|---|---|---|---|
+  | all 60 | 0.833 (50/60) | 0.113 | 119.2 | 0.100 | 0.636 / 0.755 |
+  | half B only | 0.900 (27/30) | 0.108 | 127.6 | 0.107 | 0.634 / 0.756 |
+
+- Red-blob check: 0/60 scenes.

@@ -12,7 +12,22 @@ Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTE
 | *(not in your list)* **The shirt mask painted the driver's lit far arm** and left a white outline along the belt | **A real defect, ours.** Same root cause as your E1.0-shirt-T0: a colour mask can't tell pale lit skin from a white shirt by saturation. | **Fixed.** Skin is warm (R > B) and the shirt is neutral, so warm pixels are now excluded. There's also a belt-edge pass, and drivers already in dark shirts are left alone. Checked by eye on 8 scenes: arms and necks are clean. |
 | **Qwen-7B: v3c 27/60 vs camera_v2 36/60** | **The most important result.** v3c's extra failures look Qwen-3B-specific, and the final test uses an unseen industrial VLM. | We stop optimising the 3B failure count alone. From now on every candidate gets your 7B check too. |
 
-**v3d** is running now: the same recipe and half-A fitting, with the fixed shirt mask, no suitcase camouflage, a protected suitcase, and per-scene variation. Scores follow below when it's done.
+**v3d** = the same recipe and half-A fitting, plus the fixed shirt mask, no suitcase camouflage and a protected suitcase. `v3d_div` adds per-scene variation. Official evaluator, Qwen-3B, all 1,060 labels:
+
+| | Failure, all 60 | Failure, half B | KID ↓ (60) | FID ↓ (60) | KID ↓ (B) | SAM IoU / F1 (60) | CLIP div. (60) |
+|---|---|---|---|---|---|---|---|
+| untouched renders | 0.867 (52) | 0.933 (28) | 0.137 | 133.2 | 0.130 | 1 / 1 | 0.080 |
+| v3cA_div (before the fixes) | 0.867 (52) | 0.900 (27) | 0.114 | 119.9 | 0.112 | 0.608 / 0.725 | 0.106 |
+| v3d_base | 0.867 (52) | 0.967 (29) | 0.120 | 121.2 | 0.115 | 0.630 / 0.751 | 0.096 |
+| **v3d_div** | 0.833 (50) | 0.900 (27) | **0.113** | **119.2** | **0.108** | **0.636 / 0.755** | 0.100 |
+
+- **Validity improved, and so did realism.** SAM IoU rose from 0.61 to 0.64 and boundary F1 from 0.73 to 0.76. v3d_div's KID/FID are our best yet, on half B too (0.108).
+- **The fixes cost about 2 scenes on Qwen-3B, which is within noise.** v3cA_div → v3d_div loses 00013, 00030 and 00032 and gains 00003. Suitcase flips drop (location 13 → 10, pose 16 → 14), as expected now that the suitcase stays visible.
+- **On 3B, v3d no longer beats the untouched renders on failure** (50–52 vs 52). Together with your 7B result, the honest reading is that our generator now buys **realism, validity and diversity**, but no robust extra failures. Extra failures have to come from attacks that transfer (your task 1).
+- Checked by eye on 00008, 00010, 00021 and 00030: arms are skin-coloured, the suitcase and phone are visible, and the window blob in 00021 is gone.
+- Red blobs: 0/60 in both variants.
+- **v3d_div replaces v3c as our main candidate**, pending your checks (task 4).
+- The 60 images are in `shared/v3d_div_seed0_60/`.
 
 **Tasks for you, in priority order:**
 
@@ -26,7 +41,7 @@ Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTE
    Then re-run it on v3c, so we know how many of the 26 flags remain.
 3. **7B on your best clean candidates.** Run the 7B proxy on `camera_v2 + fabric 0.4` and `v11_right_cool_0.35`. If one of them raises 7B failures over `camera_v2` (36/60), that edit transfers and we stack it on v3d. You set the stop rule (GPU budget); keep it to what fits this week.
 
-*When v3d lands (I'll push the images to `shared/v3d_div_seed0_60/`):*
+*v3d is ready (`shared/v3d_div_seed0_60/`):*
 
 4. Run your mask check (3a), the fp32 T1 (3b/3d) and the Qwen-7B proxy (3c) on **v3d_div**. This one run decides whether v3d replaces v3c.
 
