@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- Farhan (2026-10-14, second task list): task 2 + 4a mask check v2 on camera_v2 / v3c / v3cA_div / v3d_div (`farhantahsinkhan/isu-mask-check-v2`, CPU); task 4b/4d fp32 T1 on v3d_div + v3cA_div vs camera_v2 (`farhantahsinkhan/isu-v3d-t1`, GPU); task 3 Qwen-7B proxy on v10_fabric_0.4 + v11_right_cool_0.35 (`nasreenakhter229/isu-v17-proxy-edits`, GPU). Task 4c (7B on v3d, `nasreenakhter229/isu-v3d-proxy-7b`) **cancelled**: Ishmam runs full-precision 7B himself (TEAM_UPDATE)
+- Farhan (2026-10-14, second task list): task 4b/4d fp32 T1 on v3d_div + v3cA_div vs camera_v2 (`farhantahsinkhan/isu-v3d-t1`, GPU); task 3 Qwen-7B proxy on v10_fabric_0.4 + v11_right_cool_0.35 (`nasreenakhter229/isu-v17-proxy-edits`, GPU). Task 4c (7B on v3d, `nasreenakhter229/isu-v3d-proxy-7b`) **cancelled**: Ishmam runs full-precision 7B himself (TEAM_UPDATE)
 - **Shared default changed 2026-10-14:** `Scripts/validity_check.py` now defaults to `ruling="lev2026"` (driver: silhouette only; belt: absolute visibility vs its new surroundings; phone skipped because the organisers' phone mask is a fixed ear blob). This also changes the guards in `targeted.py` (V1.0/V1.1 edits) for future runs. `ruling="v1"` reproduces all earlier results
 
 ## Best scores (Track A objectives)

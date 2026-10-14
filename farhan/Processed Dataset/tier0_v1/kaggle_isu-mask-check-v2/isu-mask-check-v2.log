@@ -1,0 +1,59 @@
+[{"stream_name":"stdout","time":0.922386992,"data":"data /kaggle/input/datasets/farhantahsinkhan/isu-challenge-base-v0 masks /kaggle/input/datasets/farhantahsinkhan/isu-masks-v2/masks\n"}
+,{"stream_name":"stdout","time":5.092931731,"data":"     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.0/44.0 kB 1.0 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":6.4336158359999995,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 85.6/85.6 kB 3.2 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":6.60670662,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 88.2 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":6.653827016,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 566.4/566.4 kB 20.5 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":6.725762443,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 63.3 MB/s eta 0:00:00\n"}
+,{"stream_name":"stderr","time":24.700305451,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":24.700340223,"data":"gradio 6.26.0 requires huggingface-hub\u003c2.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":24.700346858,"data":"diffusers 0.40.0 requires huggingface-hub\u003c2.0,\u003e=1.23.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":24.858589342,"data":"[      0s] candidate 1/4 camera_v2\n"}
+,{"stream_name":"stderr","time":44.224405572,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":44.224595827,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":44.51031727,"data":"Downloading: \"https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth\" to /root/.cache/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth\n"}
+,{"stream_name":"stderr","time":44.973616374,"data":"\r  0%|          | 0.00/91.2M [00:00\u003c?, ?B/s]\r 14%|█▎        | 12.4M/91.2M [00:00\u003c00:00, 130MB/s]\r 55%|█████▍    | 50.1M/91.2M [00:00\u003c00:00, 283MB/s]\r 99%|█████████▉| 90.1M/91.2M [00:00\u003c00:00, 341MB/s]\r100%|██████████| 91.2M/91.2M [00:00\u003c00:00, 310MB/s]\n"}
+,{"stream_name":"stderr","time":45.787176375,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":45.787217393,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":72.378859796,"data":"identity: generated 60, 0 fallbacks, 0.04 s/img\n"}
+,{"stream_name":"stdout","time":97.223476367,"data":"camera_v2: generated 60, 0 fallbacks, 0.23 s/img\n"}
+,{"stream_name":"stdout","time":253.311283378,"data":"  camera_v2: mask check vs identity: lev2026 60/60 pass (v1 rule 60/60); fails []\n"}
+,{"stream_name":"stdout","time":253.311337666,"data":"  camera_v2: fallback 0%  dKID all -0.0228 CI90 [-0.0285,-0.0170]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":254.792504968,"data":"[    230s] candidate 2/4 v3c\n"}
+,{"stream_name":"stderr","time":261.056223817,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":261.056282748,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":261.556492779,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":261.556547624,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":286.649831367,"data":"identity: generated 60, 0 fallbacks, 0.02 s/img\n"}
+,{"stream_name":"stdout","time":319.053013016,"data":"v3c: generated 60, 0 fallbacks, 0.05 s/img\n"}
+,{"stream_name":"stdout","time":474.966589069,"data":"  v3c: mask check vs identity: lev2026 50/60 pass (v1 rule 34/60); fails [['sample_00005', \"{'object': 'driver', 'px': 59944, 'edge_corr': 0.5889, 'contrast_keep': None, 'pass': False}\"], ['sample_00010', \"{'object': 'suitcase', 'px': 8233, 'edge_corr': 0.7699, 'contrast_keep': 0.0987, 'pass': False}\"], ['sample_00019', \"{'object': 'suitcase', 'px': 5652, 'edge_corr': 0.6452, 'contrast_keep': 0.0702, 'pass': False}\"], ['sample_00021', \"{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.6758, 'contrast_keep': 0.0252, 'pass': False}\"], ['sample_00023', \"{'object': 'cola_can', 'px': 575, 'edge_corr': 0.7761, 'contrast_keep': 0.0845, 'pass': False}\"], ['sample_00028', \"{'object': 'suitcase', 'px': 5651, 'edge_corr': 0.3995, 'contrast_keep': 0.4914, 'pass': False}\"], ['sample_00035', \"{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.731, 'contrast_keep': 0.0263, 'pass': False}\"], ['sample_00043', \"{'object': 'suitcase', 'px': 6166, 'edge_corr': 0.6743, 'contrast_keep': 0.1666, 'pass': False}\"]]\n"}
+,{"stream_name":"stdout","time":474.966781735,"data":"  v3c: fallback 0%  dKID all -0.0201 CI90 [-0.0283,-0.0115]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":476.44497388,"data":"[    452s] candidate 3/4 v3cA_div\n"}
+,{"stream_name":"stderr","time":482.609192856,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":482.609261103,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":483.056994166,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":483.057042049,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":508.371845011,"data":"identity: generated 60, 0 fallbacks, 0.02 s/img\n"}
+,{"stream_name":"stdout","time":526.539728914,"data":"v3cA_div: generated 60, 0 fallbacks, 0.05 s/img\n"}
+,{"stream_name":"stdout","time":682.478573085,"data":"  v3cA_div: mask check vs identity: lev2026 49/60 pass (v1 rule 37/60); fails [['sample_00005', \"{'object': 'driver', 'px': 59944, 'edge_corr': 0.5801, 'contrast_keep': None, 'pass': False}\"], ['sample_00010', \"{'object': 'suitcase', 'px': 8233, 'edge_corr': 0.7777, 'contrast_keep': 0.0613, 'pass': False}\"], ['sample_00019', \"{'object': 'suitcase', 'px': 5652, 'edge_corr': 0.6714, 'contrast_keep': 0.0688, 'pass': False}\"], ['sample_00021', \"{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.7112, 'contrast_keep': 0.0147, 'pass': False}\"], ['sample_00022', \"{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.8024, 'contrast_keep': 0.0259, 'pass': False}\"], ['sample_00028', \"{'object': 'suitcase', 'px': 5651, 'edge_corr': 0.4317, 'contrast_keep': 0.4983, 'pass': False}\"], ['sample_00035', \"{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.7586, 'contrast_keep': 0.0531, 'pass': False}\"], ['sample_00043', \"{'object': 'suitcase', 'px': 6166, 'edge_corr': 0.7328, 'contrast_keep': 0.1581, 'pass': False}\"]]\n"}
+,{"stream_name":"stdout","time":682.478662361,"data":"  v3cA_div: fallback 0%  dKID all -0.0227 CI90 [-0.0322,-0.0121]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":683.951650181,"data":"[    659s] candidate 4/4 v3d_div\n"}
+,{"stream_name":"stderr","time":690.081613459,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":690.081655042,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":690.555381607,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":690.555437149,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":715.876304569,"data":"identity: generated 60, 0 fallbacks, 0.02 s/img\n"}
+,{"stream_name":"stdout","time":733.720550808,"data":"v3d_div: generated 60, 0 fallbacks, 0.05 s/img\n"}
+,{"stream_name":"stdout","time":888.709828569,"data":"  v3d_div: mask check vs identity: lev2026 60/60 pass (v1 rule 46/60); fails []\n"}
+,{"stream_name":"stdout","time":888.709998844,"data":"  v3d_div: fallback 0%  dKID all -0.0241 CI90 [-0.0334,-0.0127]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":890.163793182,"data":"FALLBACKS camera_v2 []\n"}
+,{"stream_name":"stdout","time":890.164473493,"data":"FALLBACKS v3c []\n"}
+,{"stream_name":"stdout","time":890.165156629,"data":"FALLBACKS v3cA_div []\n"}
+,{"stream_name":"stdout","time":890.165772017,"data":"FALLBACKS v3d_div []\n"}
+,{"stream_name":"stdout","time":890.165785499,"data":"ALL DONE 865s\n"}
+,{"stream_name":"stderr","time":892.752937403,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":892.752973513,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":893.084382136,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":893.084409193,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":894.059772183,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":895.281851097,"data":"[NbConvertApp] Writing 397098 bytes to __results__.html\n"}
+]
