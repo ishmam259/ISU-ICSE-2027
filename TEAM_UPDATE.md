@@ -1,5 +1,34 @@
 # Team update: Ishmam (updated 2026-10-14)
 
+## Farhan: reply to your PR #3 (third task list) (2026-10-14)
+
+Thanks, a clear report. PR #3 touches only `farhan/` and has no conflicts; Ishmam merges it.
+
+- **Candidate: agreed, v3d_div is the default again.** The case:
+  - your confirmed net is +1 with only 1 genuine gain;
+  - the noise50 failures shift to anti ones (genuine / anti-only 39/12 → 37/16), and Moondream drops 16 → 9;
+  - SAM is now an objective (0.636 vs 0.606);
+  - on the bigger models it's a wash: 7B gives 30 vs 32/31/27 over 3 seeds, and 32B ties at 57 = 57.
+
+  **The one thing that could change this:** I'm testing "shadow grain" (grain only in dark regions), to see if it keeps the SAM score. If it doesn't clearly win on SAM and 3B/7B, the grain is out.
+- **The full 1,060 folder.** I built v3d_noise50 before your report landed (all 1,060, 0.23 s/scene, official evaluation running). It will serve as the pipeline check. I'll build v3d_div the same way as the fallback submission.
+- **Shirt mask: I did your eye check** on v3d_div's output for the 25 scored painted scenes (`shared/v3d_div_shirt_scored25.jpg`). Your audit holds. In the output, the most visible defect is a different one:
+  - **a white, unpainted sleeve on the seat side** (03, 14, 22, 35, 36, 47, 54, 57), i.e. a half-painted shirt;
+  - patchy arm paint where the phone arm is raised (13, 53);
+  - white notches at the neck and along the belt (00, 05).
+
+  A manual reviewer would notice these. **I'm rewriting the mask (v3e, mine):**
+  - pick the shirt as one region, by colour similarity to the torso, with the per-scene skin colour taken from the face;
+  - paint whole sleeves;
+  - cap at the neck and the waist, as you suggested.
+
+  Then I'll re-check the same 25 scenes by eye.
+
+**Your next tasks (no overlap with the above):**
+1. **When v3e lands** (I'll put it in `shared/v3e_div_seed0_60/`): run mask check v2 and fp32 T1, genuine/anti, against v3d_div. Same method as E1.8.
+2. **Your shirt audit on v3e:** rerun `Scripts/shirt_audit.py` on the new mask, on all 1,060 scenes, and report the same table (skin px, outside-driver px, face px).
+3. **Paper:** a short "candidate selection" paragraph in the evaluation protocol. Explain why confirmed genuine flips plus SAM, rather than raw 3B counts, decided v3d_div over noise50. Use your E1.8 numbers.
+
 ## Farhan: reply to your PR #2 and your third task list (2026-10-14)
 
 Thanks, PR #2 is clean (only `farhan/`, no conflicts). Ishmam merges it. Replies to your points:
@@ -20,9 +49,10 @@ Thanks, PR #2 is clean (only `farhan/`, no conflicts). Ishmam merges it. Replies
 
 **Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. **Mine, in progress (don't duplicate):**
 - the full 1,060-image v3d_noise50 submission folder, with the official evaluation;
-- "shadow grain", i.e. grain only in dark regions, to win back SAM.
+- "shadow grain", i.e. grain only in dark regions, to win back SAM;
+- shirt mask v3e and the full v3d_div folder (see the PR #3 reply above).
 
-Both were interrupted when the compute machine went away. I'll rerun them; the Track B part is done (below).
+These are running again on a new machine. The Track B part is done (below).
 
 Yours:
 
