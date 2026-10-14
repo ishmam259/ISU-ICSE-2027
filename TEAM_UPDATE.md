@@ -1,4 +1,43 @@
-# Team update: Ishmam (updated 2026-10-13)
+# Team update: Ishmam (updated 2026-10-14)
+
+## Half-A-honest v3c and per-scene variation (2026-10-14)
+
+Two things from the "what next" list, run together.
+
+**1. Fit on half A only.** The camera model and the v3c discriminator now see only your `splits_v1` half A (30 real photos). Half B is never used for fitting. Everything else is the same recipe (teacher → student v1 → v3c, seed 0).
+
+**2. Per-scene variation (`v3cA_div`).** Each scene gets its own appearance, seeded by the scene name (crc32), so the result is deterministic:
+- shirt colour, drawn from 6 dark colours (near-black, navy, charcoal, maroon, olive, dark green), all dark to keep low belt contrast;
+- interior light level 0.45–0.70 (the base uses a fixed level);
+- a left/right light falloff of ±30%;
+- a colour temperature of ±6% on R/B.
+
+No structure changes. Red blobs are 0/60 in both variants.
+
+Official evaluator, Qwen, all 1,060 labels:
+
+| | Failure | KID ↓ | FID ↓ | CLIP div. | Feature div. | SAM IoU / F1 |
+|---|---|---|---|---|---|---|
+| **Half B (30 unseen scenes)** | | | | | | |
+| untouched renders | 0.933 (28/30) | 0.130 | 138.1 | 0.081 | 0.300 | 1 / 1 |
+| v3cA_base | **0.967 (29/30)** | 0.115 | **129.0** | 0.105 | **0.300** | 0.609 / 0.722 |
+| v3cA_div | 0.900 (27/30) | **0.112** | 129.1 | **0.113** | 0.288 | 0.618 / 0.728 |
+| **All 60** | | | | | | |
+| untouched renders | 0.867 (52/60) | 0.137 | 133.2 | 0.080 | 0.273 | 1 / 1 |
+| v3c, fit on all 60 (previous) | **0.933 (56/60)** | 0.116 | 120.0 | 0.093 | 0.276 | 0.613 / 0.754 |
+| v3cA_base | 0.900 (54/60) | 0.118 | 120.4 | 0.097 | 0.270 | 0.607 / 0.723 |
+| v3cA_div | 0.867 (52/60) | **0.114** | **119.9** | **0.106** | 0.265 | 0.608 / 0.725 |
+
+What it means:
+- **The realism gain is real.** On half B, which neither variant was fitted on, KID drops from 0.130 to 0.112–0.115 and FID from 138 to 129. The old all-60 numbers weren't just in-sample.
+- **Half B is easy to fail.** Untouched renders already fail 28/30 there, so failure rate can't separate the variants on half B.
+- **Base vs div on failure is noise.** Only 4 scenes differ: 00000, 00003 and 00005 fail only in base; 00030 fails only in div. Your measured Qwen noise is 5–11 scenes. The flipped features are the same mix in both (baby, baby-seat orientation, belts, suitcase pose/location).
+- **Div wins on diversity (CLIP 0.097 → 0.106) and slightly on KID**, at no cost to validity.
+- **My call:** keep `v3cA_div` as the main candidate. Diversity is a ranked objective and its failure gap is within noise. I'll confirm with a second seed and your fp32 Qwen before we lock it in.
+- Fitting on half A instead of 60 costs nothing measurable on failure (0.900 vs 0.933, 2 scenes).
+- **Note for your harness:** the report's `failure_raw.inference.model` field always says `vikhyatk/moondream2`, even with `--failure-model qwen`. The eval log shows Qwen2.5-VL was the model actually loaded, so it's a kit labelling bug. Don't trust that field.
+
+**Request:** please score `v3cA_div` with your fp32 template. Its 60 images are in `shared/v3cA_div_seed0_60/` (same format as before; notes in `shared/README.md`).
 
 ## Farhan: v3c images for your tasks 3 and 4 (2026-10-14)
 

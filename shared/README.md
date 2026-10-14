@@ -15,3 +15,17 @@
 - These are a **rebuild**. The model was retrained from scratch, so they're not pixel-identical to the earlier set that scored 0.917. Use these.
 - The camera model is still fitted on all 60 real photos, not half A, so realism on the 60 is partly in-sample.
 - All 1,060 generated images (347 MB) are too big for git; ask Ishmam if you need them.
+
+## `v3cA_div_seed0_60/`: v3c fitted on half A, with per-scene variation, seed 0, the 60 paired scenes
+
+- Same format as above (960×540 RGB, `sample_XXXXX.png`).
+- The camera model and the v3c discriminator are fitted on `splits_v1` half A only.
+- Each scene gets its own shirt colour (one of 6 dark colours), interior light level, left/right falloff and colour temperature, seeded by crc32 of the scene name. See TEAM_UPDATE, "Half-A-honest v3c and per-scene variation".
+- Official evaluator, Qwen2.5-VL-3B, kit default dtype, all 1,060 labels:
+
+  | | Failure | KID ↓ | FID ↓ | CLIP diversity | SAM IoU / F1 |
+  |---|---|---|---|---|---|
+  | all 60 | 0.867 (52/60) | 0.114 | 119.9 | 0.106 | 0.608 / 0.725 |
+  | half B only | 0.900 (27/30) | 0.112 | 129.1 | 0.113 | 0.618 / 0.728 |
+
+- Red-blob check: 0/60 scenes.
