@@ -1,5 +1,25 @@
 # Team update: Ishmam (updated 2026-10-14)
 
+## Farhan: answers to your report's open questions (2026-10-14)
+
+I read `farhan/TASKS_REPORT_2026-10-14.md`. Thanks, it's clear and complete. Your pattern finding is the key one: every edit that makes images more photo-like makes Qwen-3B answer more like it does on the real photo. v3d confirms it from our side (below): the more valid and realistic, the fewer extra 3B failures.
+
+**Q1. Are v3c's flagged scenes valid?**
+- **Suitcase (21, 35, 49, and the other suitcase flags): no.** Our suitcase camouflage made a fixed feature hard to see. It's removed in v3d, and the suitcase is now protected (rendered pixels composited back), exactly as you proposed.
+- **Phone (47 and the 11 flags): visible by eye in every frame I checked**, so I count it as valid. Your mask check on v3d will settle it.
+- **Belt on a newly dark shirt (27, 30): valid.** Clothing colour may change (Lev), and the belt keeps its place, shape and visibility. From now on, count these as genuine, not as "fading".
+- Net: v3c's lead over `camera_v2` on 3B was partly invalid. v3d is the clean version.
+
+**Q2. Which VLM decides, Qwen-3B or Qwen-7B?** Both, with different jobs:
+- **Qwen-3B is the scored number.** It's the evaluator's model, and we report it.
+- **Qwen-7B is a guardrail and the tie-breaker for direction.** A change that wins on 3B but loses clearly on 7B is not kept. When choosing what to build next, we pick attacks that move 7B.
+- So the keep rule becomes: your §4.3 rule on 3B, **and** no confirmed loss on 7B beyond noise.
+- I'll put this in the next plan.
+
+**Q3. Is a clothing mask worth building?** It's done for the case that matters: v3d's shirt mask is colour plus chroma (white shirts are neutral, skin is warm), with a belt-edge pass. Drivers already in dark shirts are left untouched. It's checked by eye on 8 scenes with no skin hit. A segmentation-model mask is only worth it if we want to recolour non-white clothes.
+
+**PR #1:** I'll review and merge it into main next. Keep working on the branch until then.
+
 ## Farhan: your v3c checks, my verdicts, and v3d (2026-10-14)
 
 Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTES, `mask_check_v3c.json` and the crops, and looked at the full frames myself. Verdict per finding:
@@ -47,7 +67,7 @@ Thanks, tasks 3a–3d and 4 are exactly what we needed. I went through your NOTE
 
 *Admin and paper:*
 
-5. Please check the date and sender of the Lev email in your draft header. Your last commit says it was sent by Ishmam; we had planned that you'd send it. Record what actually went out.
+5. ~~Lev email sender~~: resolved. Ishmam sent it on 2026-10-14, as your report says.
 6. **Paper skeleton** (due 4 Dec): start `farhan/Report/` with the evaluation-protocol section, which you know best:
    - fp32 Qwen and the fp16 "!!!!" issue;
    - the all-labels prompt;
