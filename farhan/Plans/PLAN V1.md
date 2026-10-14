@@ -367,5 +367,5 @@ Row ids refer to `EXPERIMENTS.md`; details and per-scene flips are in each kerne
 - Is v3c valid where our mask check fails (suitcase/phone/belt)? If not, fix v3c (protect suitcase/phone like the
   belt) and re-run E-v3c-3a/3b with the same kernels (one run).
 - Is Qwen-7B (or a larger VLM) a better proxy for the unseen industrial VLM than Qwen-3B? It reverses the v3c ranking.
-- Send the approved email (Farhan) — Lev's answers on SAM validity, efficiency and auxiliary inputs gate the submission.
+- Email sent by Ishmam 2026-10-14; Lev's answers on SAM validity, efficiency and auxiliary inputs gate the submission.
 - Fabric 0.4: worth one more strength/object variant (e.g. suitcase texture) on the final generator, or stop?

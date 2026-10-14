@@ -1,4 +1,4 @@
-# Combined team email (Farhan + Ishmam). **APPROVED by Ishmam 2026-10-14** (question 7 added at his request). NOT SENT YET: Farhan sends it.
+# Combined team email (Farhan + Ishmam). **APPROVED and SENT by Ishmam (2026-10-14).** Lev's reply goes in the repo when it comes.
 
 Merged 2026-10-13 from Farhan's draft and Ishmam's SAM-validity question (TEAM_UPDATE.md). Dropped: the clothing-colour
 question (answered by Lev on 2026-10-03: clothing type and colour may change). Question order = urgency.
