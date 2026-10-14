@@ -1,0 +1,396 @@
+# 3 Evaluation protocol
+
+*Draft 1, 2026-10-14. Owner: Farhan Tahsin Khan. Every number carries its experiment id (`farhan/EXPERIMENTS.md`); details
+and per-scene tables are in the kernel `NOTES.md` named there. `TODO` marks anything unverified or still running.*
+
+Track A has no public leaderboard. A generator is judged by the organisers' evaluator, which we run ourselves on the 60
+scenes that have a real photograph, and by a final run on an unseen industrial vision-language model (VLM). This section
+describes how we measured our generators, which properties of the official evaluator we had to discover before its
+numbers could be trusted, and which extra checks we added. Three findings shape everything that follows: the failure
+score is noisy and partly produced by the evaluator's own numerical faults (3.2 to 3.4), the official structure check
+cannot tell a valid edit from an invalid one (3.6), and a result on the evaluator's small VLM need not transfer to a
+stronger one (3.8).
+
+## 3.1 The official metrics and what drives them
+
+The evaluator (starter kit commit `2ea8759e`, `track_a_metrics.py`) scores a submission on four objectives. We
+summarise the parts that matter for our design.
+
+**Failure rate.** For each scene that has a label, a generated image and a real photograph (the 60 scenes
+`sample_00000` to `sample_00059`; no other scene is executed), a VLM is asked for every scored feature of the scene on the
+real photograph and on the generated image. The prompt is a single JSON-schema question whose allowed values are the
+union of the values seen in all label files of the submission (3.4). A scene is a **failure** if the VLM's answer on the
+generated image differs from its answer on the real photograph for at least one scored feature. Three consequences
+follow.
+
+1. Only 60 of the 1,060 images influence the failure rate. The 1,000 synthetic scenes (outdoor environments, passengers)
+   contribute only through the validity check and the generation time.
+2. The "truth" is the VLM's answer on the real photograph, not the label. A scene whose real-photo answer is already
+   wrong counts as a failure for any generated image that is read correctly (we call these *anti* failures, 3.5).
+3. The set of scored features is fixed by the label: every key except the ignored ones (`participant_driver`, `car`,
+   `height_m`, `weight_kg`, the light and exposure parameters) and every key whose name contains `color`, `colour`,
+   `emotion`, `gender`, `env` or `light`; null values are dropped, except `baby`, which becomes `UNKNOWN`. This leaves 11
+   to 14 scored features per paired scene (V0.1 deep dive). The organisers' ruling of 2026-10-03 (via email, relayed by
+   Ishmam Tahmid) lists the 20 features that must keep their value (phone, seat belts, passenger presence and head
+   angle, bottle, can, suitcase and its location and pose, baby seat and its orientation, baby); everything else, including
+   clothing type and shirt colour, may change. An unparseable answer yields an empty prediction, so every feature
+   mismatches and the scene counts as a failure.
+
+**Realism.** On the 60 paired scenes the evaluator computes sixteen metrics of the generated image against its real
+photograph (thirteen paired image metrics plus FID, KID and Inception Score on the distribution) and the same metrics for
+the untouched render against the real photograph; the comparison is "generated versus real" relative to "simulated versus
+real". We report FID and KID directly, and the count **R_win** of metrics on which the generated set beats the render set
+(a metric within 1% counts as a tie; `exact_match` is always a tie, so the maximum is 15 of 16).
+
+**Diversity.** Two values over the failing scenes only: the mean pairwise Hamming distance of their scored-feature
+vectors, and the mean pairwise cosine distance of CLIP ViT-B/32 image embeddings. Because the failing set differs between
+generators, the official CLIP value is not comparable across candidates; we therefore also report the CLIP distance over
+the fixed set of all 60 generated images ("fixed60"). The Hamming value is a property of the labels, not of the image: if
+all 60 scenes fail it equals 0.2806 whatever the generator does (V0.1), so our diversity lever is visual.
+
+**Efficiency.** `generation_times.json` holds the total generation time; the evaluator divides it by the number of
+*executed* scenes (60), not by the number of generated images (1,060). A generator that needs 0.384 s per image (E0.4)
+therefore reports 6.8 s per scene, a factor of 17.7. We report both numbers. The final time is re-measured by the
+organisers on an AWS `g6e.2xlarge` (one L40S); `TODO` confirm in the organiser reply how total time is defined.
+
+**Ranking.** Contestants are ranked by Pareto non-dominance over the four objectives; the kit's tie-break score uses
+min-max normalised values with weights 0.3 (failure), 0.4 (realism) and 0.3 (diversity). The final failure evaluation
+adds an unseen industrial VLM. Our models of the evaluator are therefore proxies, and we treat a gain that exists only on
+the evaluator's own VLM with suspicion (3.8).
+
+**Structure validity.** A class-agnostic SAM check (`facebook/sam-vit-base`) segments the render and the generated image and
+reports `semantic_segmentation_score = 1 - matched IoU` (lower means more similar) together with boundary F1, ARI, NMI and
+region covering. The code applies no threshold; the organisers' example validator uses `max_semantic_drift = 0.1` per
+image. The rules additionally state that a transformation that changes the semantic or geometric structure makes the scene
+invalid. We return to the adequacy of the SAM check in 3.6.
+
+## 3.2 Numerical precision of the VLM: fp16 produces fake failures
+
+The evaluator's default failure VLM is Moondream2; the organisers advised Qwen2.5-VL-3B-Instruct (discussion with the
+organisers, 2026-10-12), which is the model we optimise and report. We run it through the kit's `Qwen25VLAnalyzer`.
+
+On the untouched renders (the "do nothing" generator) the first full run in fp16 reported 52 of 60 scenes failing
+(E0.0). Inspection showed that on **17 of the 60 real photographs fp16 Qwen returns the string "!!!!"** instead of JSON
+(the same 17 photographs in two independent runs), which the evaluator treats as an empty prediction and hence a failure.
+The fault is consistent with an fp16 overflow; we did not isolate the layer. Running the model in **fp32, split over the two
+T4 GPUs** (`device_map="auto"`, 13 GiB per GPU) gives 0 unparseable answers in 60 (E0.2c). On the 43 scenes that fp16
+handled, fp32 changes the real-photo answers in at most 2 scenes and the pass/fail flag in 1 (E0.2c, E0.2d), so the only
+substantive change is the repair of the 17.
+
+The fault matters beyond the baseline number. Seventeen scenes are failures *by construction* in fp16, so no generator can
+change their outcome, and a candidate's measured improvement is confined to the other 43. With the repaired harness the
+official-style Qwen baseline for untouched renders is **50 of 60 (0.833)** (E0.2d; 35 of 43 = 81% on the unaffected scenes
+in the fp16 run, E0.0).
+
+| Run (untouched renders) | Precision | Prompt | Failure | Unparseable | Id |
+|---|---|---|---|---|---|
+| Full run | fp16 | 1,060 labels | 52/60 (0.87) | 17 | E0.0 |
+| Failure-only repeat | fp16 | 60 labels | 50/60 (0.83) | 17 | E0.0 |
+| Failure stage | fp32 | 60 labels | 46/60 (0.77) | 0 | E0.2c |
+| **Failure stage (official-style)** | **fp32** | **1,060 labels** | **50/60 (0.83)** | **0** | **E0.2d** |
+
+fp32 costs about 15 s per image on two T4 GPUs (36 min for 60 scenes, E0.2c) and about 46 s per scene when nothing is
+cached (E0.2d); this is why we cache answers (3.9). A smaller point we noticed in passing: the kit's report field
+`failure_raw.inference.model` always names Moondream2, even when Qwen was run; the evaluation log shows the model that was
+actually loaded.
+
+## 3.3 Moondream is not repeatable and is never ranked
+
+Moondream2 is the kit's default and is reported as a guardrail only. Its real-photo answers were equal in only 21 of 60
+scenes between two Kaggle sessions (E0.4), and the same two image sets (`camera_v1` and the untouched renders) scored 24
+and 25 failures in one session (E0.4) but 40 and 42 in another (E0.5). Within a single run the gap between a candidate
+and its reference can also be implausibly large: the mild shading edit "shade 0.4" scored 59 against its reference's 23
+(E1.0). We therefore compare Moondream numbers only between a candidate and its reference **inside one run**, never
+across runs, and never optimise for them. A drop of more than five scenes triggers a look at the images, not a veto
+(PLAN V1 §4.3). For the same reason we do not use it as a second decision signal.
+
+## 3.4 The prompt depends on every label in the submission
+
+The allowed-value list in the failure prompt is the union over *all* files in `labels/`. A submission that carries the 60
+labels of the scored scenes produces a 788-character prompt; the full 1,060 labels add the belt questions for co-driver and
+rear passengers and the co-driver-seat suitcase location, giving the official **967-character prompt** (E0.3). The first
+V0.0 repeat asked a different question than the full run, which, rather than randomness, explains most of the
+disagreement we first saw between them. Fixing the prompt also changes the measured baseline: 46/60 with the 60-label prompt
+against 50/60 with the 1,060-label prompt (E0.2c, E0.2d). All of our scores therefore use the full 1,060 labels, even when
+only 60 scenes are executed, and we flag any third-party number that does not state the label set it used.
+
+## 3.5 Determinism and noise: single-run differences below about ten scenes are not evidence
+
+**Determinism.** Qwen2.5-VL is deterministic for a fixed image and prompt on our setup: the real-photo answers were
+identical in 43 of 43 scenes between two runs (E0.3), and cached answers equal fresh ones. This is what makes answer caching
+legitimate (3.9).
+
+**Brittleness.** It is, however, extremely sensitive to the image. We produced three perturbations that are invisible to
+a person (JPEG quality 95, plus or minus one least-significant bit of uniform noise, a Gaussian blur of radius 0.5) and
+re-scored the 43 unaffected scenes (fp16, 60-label prompt, E0.3):
+
+| Perturbation of the generated image | Scenes whose answers changed | Scenes whose pass/fail flag changed | Failures (of 43) |
+|---|---|---|---|
+| none (reference: V0.0 fp16 repeat, same prompt) | n/a | n/a | 33 |
+| JPEG q95 | 17 | 11 | 28 |
+| +-1 LSB noise | 19 | 8 | 31 |
+| blur radius 0.5 | 23 | 5 | 32 |
+
+Changes that no viewer could see move the pass/fail flag of 5 to 11 scenes out of 43. A comparison between two generators
+that differs by fewer than about ten scenes is therefore indistinguishable from noise, and a single run per candidate
+cannot support a claim at this scale. We did not use McNemar's exact test on the per-scene flags that PLAN V0 §3.3 proposed
+for a final decision, because it assumes that the flags are measured without noise; the flip confirmation of 3.5.1 addresses
+the noise directly instead. `TODO` decide whether to add a McNemar value to the final tables as a secondary statistic.
+
+**Genuine and anti failures.** We split the failing scenes by what the answer pair means. A failing scene is
+**genuine** if at least one flipped feature is one where the VLM answers correctly on the real photograph (answer equals
+label) and incorrectly on the generated image: the generated image really did mislead the VLM about a fixed
+property. It is **anti** if every flipped feature is one that the VLM already gets wrong on the real photograph: the
+"failure" exists because the evaluator's reference is wrong. Anti failures cannot transfer to a stronger VLM, which reads
+the real photo correctly. Among 50 failing scenes of `camera_v2` there are 29 genuine and 21 anti; among 54 of `v3c`, 40
+genuine and 14 anti (E1.0-ref, E-v3c-3b). For the untouched renders the genuine count is 24 of 60, which leaves 36 scenes
+of headroom (PLAN V0, G1).
+
+## 3.5.1 Flip confirmation and the keep rule
+
+Because of the noise above, we do not accept the difference between two runs at face value. For a candidate C and a
+reference R scored on the same 60 scenes and the same real-photo answers:
+
+1. Score both once; call the scenes whose failure flag differs the *changed set*.
+2. For each changed scene, create two **jittered copies** of both the candidate image and the reference image (integer
+   noise drawn uniformly from {-1, 0, +1} per channel, clipped, seeds 1 and 2) and re-score them. The real photo is
+   not jittered.
+3. A side "fails" if it fails in at least 2 of its 3 versions. A scene is a **confirmed D+** if C fails and R passes
+   under this majority rule, a **confirmed D-** if R fails and C passes; otherwise it is unconfirmed noise.
+   The net gain is |D+| - |D-|. A confirmed D+ is **genuine** if the flipped feature fits the genuine definition above.
+4. Note that the jitter is itself the kind of perturbation that moves 8 of 43 flags (E0.3), so a majority of three is a
+   noise filter, not an exact test; it reduces but does not remove false flips, and it examines only scenes whose single-run
+   flag differs.
+
+A family of edits or a generator is **kept** against its reference when it is valid (3.6) and (PLAN V1 §4.3):
+
+| Criterion | Threshold |
+|---|---|
+| Confirmed net gain | D+ - D- >= 3 |
+| Confirmed losses | D- <= 2 |
+| Genuine gains | >= 2 confirmed D+ are genuine, on features of an object the family edited |
+| Realism | paired-bootstrap non-inferior (3.7) |
+| Fallbacks | <= 5% of the 60 images fall back to the reference |
+| Qwen-7B guardrail (since 2026-10-14) | no confirmed loss on 7B beyond noise (3.8) |
+
+The "object the family edited" condition is applied by reading the flipped features against the edit; the code
+(`Kernels/_eval_template/run.py`, stage `confirm`) records the flipped and genuine features per scene. Strengths of a family are chosen
+on validity and realism only (Tier-0), never on Qwen, so that the 60 scenes are not used to tune the attack.
+
+**Sanity check.** The regression run E0.5 reproduces E0.2d (50/60) and E0.4 (50/60, FID 124.2, KID 0.114) exactly from
+the shared answer caches, and confirms two D+ scenes (`00006`, `00031`, both genuine) and one D- (`00021`) for
+`camera_v1` against the render, while `00040` is classified as noise. This is the entry condition that every later number
+depends on.
+
+## 3.6 Validity: the official SAM check does not separate valid from invalid edits
+
+**The problem.** A generator that erases a suitcase or a phone can raise the failure rate arbitrarily; the evaluation
+must therefore reject structural changes. The kit's SAM-based score is the only built-in check. We measured how well it
+does so on an **edit ladder** of 18 edit types applied to 110 scenes (the 60 paired and 50 synthetic scenes; fewer for
+edits that need a particular object): 13 valid appearance edits (brightness x0.8 to x1.2, gamma 0.8 and 1.25, a warm
+look, Gaussian noise sigma 2, 4 and 8, blur radius 1 and 2, JPEG quality 70) and 5 invalid structure edits (erase the
+suitcase, the phone or the can, paint the seat belt in the shirt colour, shift the driver by 8 pixels) (E0.3, E0.3b).
+
+| Edit | Kind | Official SAM score (mean, higher = more different) | Mask check: share flagged |
+|---|---|---|---|
+| brightness x0.8 to x1.2 | valid | 0.045 to 0.064 | 0.0% |
+| gamma 0.8 / 1.25 | valid | 0.071 / 0.083 | 0.0% |
+| JPEG q70 | valid | 0.260 | 0.0% |
+| noise sigma 4 / sigma 8 | valid | 0.196 / 0.273 | 0.0% / 2.7% |
+| blur radius 2 | valid | 0.283 | 22.7% |
+| erase can | invalid | 0.040 | 100% |
+| erase phone | invalid | 0.038 | 78.1% |
+| erase suitcase | invalid | 0.074 | 96.2% |
+| belt painted as shirt | invalid | 0.079 | 53.3% |
+| shift driver 8 px | invalid | 0.157 | 98.2% |
+| **AUC, invalid against valid** | | **0.63** (V0.3, edits then available) | **0.986** |
+
+The SAM score reacts to texture, not structure: JPEG quality 70 alone scores 0.260, about the value of our whole camera
+model (0.249, E0.4), while erasing a phone scores 0.038, lower than any valid edit. No threshold works (at 0.25 it flags 10%
+of valid edits and catches 2% of invalid ones, E0.3). Even matching colour and exposure only, with no blur, noise or JPEG,
+gives a mean of 0.201 (E0.4b); the camera model's 0.249 is far from the organisers' example value of 0.1 and none of
+its 60 images meets it (E0.4). We have therefore kept SAM as a **reported diagnostic** (including the share of images at or
+below 0.10) but do not use it as a gate; we judge candidates by a relative rule instead: an image's SAM score must not exceed
+the same image under the reference by more than 0.10, and the candidate's mean must not exceed the reference mean by more
+than 0.05 (PLAN V1 §3.3). The organisers' reply on SAM validity is pending (question in the team email of 2026-10-14).
+
+**3.6.1 Instance masks (masks_v2).** Our check needs the pixels of each annotated object. The provided `instance_seg` images
+are tone-mapped and anti-aliased, so class ids cannot be read off the colours directly. We wrote a decoder (`seg_decode.py`)
+that matches each colour plateau to a class using the scene's label. It finds 95.8% of labelled objects (168 of 172 on the 60
+scored scenes; the misses are four cola bottles whose colour equals the seat at exposure 2.0, E0.1). A first version
+(masks_v1) confused the driver with the baby seat, whose colours are close after tone mapping, in **450 of 1,060 scenes
+(14 of the 60 scored)**: the decoder snapped "driver" to the largest nearby plateau, often the seat. masks_v2 ranks driver
+candidates by their right-half pixels (the driver always sits on the right) and reassigns a plateau centred on the left 42%
+to the baby seat when the label has one. It passes our sanity checks in all 1,060 scenes (0 violations: belt area at most
+0.3 of the driver, a labelled baby seat of at least 3,000 pixels, driver centroid on the right half) and all 60 scored
+overlays were checked by eye. Known limitation: the outer edge of the baby-seat shell is partly unlabelled in some scenes
+(for example 00009, 00013, 00045).
+
+**3.6.2 The mask check.** For every protected object with at least 150 pixels (15 classes: driver, three passengers, four
+belts, the phones, bottle, can, suitcase, baby seat, baby), we compare the generated image to a reference image in the
+object's neighbourhood (the mask dilated by 6 pixels):
+
+- `edge_corr`: Pearson correlation of gradient magnitudes after z-scoring in the region, so global brightness, gamma and
+  colour changes do not matter; erasing or moving an object breaks it.
+- `contrast_keep`: the object-to-ring luminance contrast in the generated image divided by the same in the reference
+  (z-scored), set to 1 when the reference contrast is negligible. Painting a belt the colour of the shirt drives it towards 0.
+
+An image passes if every object has `edge_corr >= 0.59` and `contrast_keep >= 0.18`. The thresholds were chosen on the edit
+ladder so that at most 2% of valid edits are flagged. At those thresholds the check flags **85.8% of the invalid edits and
+2.0% of the valid ones**, with AUC **0.986** on the edge score (E0.5, `validity_check.py calibrate`). The weak spots are
+honest to state: it catches only 53.3% of belt-to-shirt recolourings and flags 22.7% of the radius-2 blurs. Because the
+thresholds and the AUC come from the same ladder, the AUC is optimistic; `TODO` score a held-out set of edits (the
+unseen half of the ladder or a new family) and recompute the SAM AUC on the identical 18-edit ladder, since 0.63 was
+computed in V0.3 on the edits then available. In V1 the check runs inside the generators: an image that fails falls back
+to the reference output (`camera_v2`), the fallbacks are counted, and a candidate needs at most 5% fallbacks on the 60
+(PLAN V1 §3.3). An eyeball review of a contact sheet complements the automatic checks.
+
+**3.6.3 Interaction with the fixed-feature ruling.** The mask check was calibrated before the organisers' ruling on which
+features must keep their value. Its first application to Ishmam Tahmid's generator `v3c` (60 seed-0 images against their
+renders) passed **34 of 60** images (E-v3c-3a). The 26 flags and our reading of them, after Ishmam's review of the full frames
+(TEAM_UPDATE 2026-10-14):
+
+| Flagged object (number of images) | What we saw | Verdict |
+|---|---|---|
+| suitcase (7) | contrast 3 to 49%; the suitcase blended into the seat | a real violation (the suitcase is a fixed feature); the cause, a deliberate camouflage, was removed in `v3d` |
+| driver phone (11) | edges smeared in our crops | mostly a false alarm by eye in the three frames checked (00008, 00047, 00054); our crops showed the neck, so the crop placement is a `TODO` to check |
+| belt on a newly black shirt (3), driver (4) | white shirts painted black; the belt stays visible | allowed by the ruling (clothing colour may change); the check, not the image, is wrong |
+| cola can (1) | not examined | `TODO` |
+
+Two properties of the check therefore conflict with the ruling: it treats a recoloured shirt as a change to the
+`driver` object, and it judges the belt's contrast *relative to the render* rather than whether it is visible against its
+new surroundings. A second version of the check is being built (TEAM_UPDATE task 2): a shirt recolour must not fail
+`driver`; the belt is judged on visibility in the generated image itself; the phone crop is corrected. `TODO` fill in
+the v2 definition, its thresholds, its ladder AUC and how many of the 26 flags remain on `v3c` when it is done. Until
+then every claim about validity of a recoloured or camouflaged image is stated together with the version of the check.
+
+## 3.7 Realism testing
+
+**Official realism.** FID, KID, Inception Score and the other paired metrics (3.1) are computed on the 60 scenes by the
+kit's `evaluate_public_realism`. FID uses Inception features of only 60 images: the covariance estimate is biased at that size
+and rank-deficient for the 30-image halves, so FID is reported only on all 60 and is never used to compare two candidates
+that differ by a few units. KID is unbiased and is our decision metric.
+
+**Paired bootstrap.** To compare a candidate with its reference we compute the difference of the KIDs of the two image sets
+against the same 60 real photographs (Inception pool features cached), and bootstrap it by resampling *scenes* jointly for
+both systems (500 resamples in `tier0_v1.py`; the plan required at least 200). The candidate is **non-inferior** if the
+upper bound of the 90% confidence interval of the difference does not exceed +5% of the reference KID, and **better** if
+the interval lies entirely below zero. The first rule exists because many appearance edits do not change realism;
+what we need to know is that they do not hurt it.
+
+**Halves A and B and Tiers.** Anything fitted on real photographs (the camera model's colour LUT, noise and bloom
+parameters, any learned model) is fitted on half A (30 scenes) and judged on half B; results are reported on all 60. The halves
+(`splits_v1/paired_halves.json`, md5 `78dc4081d7b0e77586babccda994949a`) are stratified by driver identity and lighting
+setting and balanced so that no scored feature differs by more than 2 scenes between them; two scenes with identical
+labels (00023, 00026) sit in half B. To save the limited GPU quota every candidate is screened in three tiers:
+
+| Tier | Where | Scenes | What it measures | Cost |
+|---|---|---|---|---|
+| T0 | CPU only | 60 (halves reported separately) | fallback rate of our guards, paired-bootstrap difference of KID, CLIP diversity on fixed sets | no GPU |
+| T1 | Kaggle 2x T4 | the 60 | fp32 Qwen failure with flip confirmation, Moondream (within run), official SAM, official realism and CLIP | about 0.6 GPU-h (estimate) |
+| T2 | Kaggle 2x T4 | all 1,060 | submission folder and `verify`, our validity on all 1,060, official SAM on all 1,060 | about 2 GPU-h (estimate), only for assembled candidates |
+
+Tier-0 caught every unusable setting before any GPU time was spent: for example a glare setting of 0.4 fell back to the
+reference in 18 of 60 images (30%) because the belt guard fired and was dropped (E1.0-T0), and relighting from the left window and
+low-light settings cost realism by +0.007 to +0.021 in KID (E1.1-T0). In the edits that did improve realism (shading and
+relighting on `camera_v2`, E1.0, E1.1) the failure count moved the other way, and fabric texture on `v3c` (E-v3c-4) left
+realism unchanged and also lost failures: the more photo-like the image, the more the VLM answers as it does on the real
+photograph, so these edits lost failures (confirmed D- of 2 to 5, no genuine gain). We state this because it fixes how our own edits are used: they are
+realism layers, not attacks.
+
+## 3.8 A stronger VLM as a proxy for the unseen industrial model
+
+The final failure evaluation uses an industrial VLM that nobody on the team can query. Qwen2.5-VL-3B is the evaluator's
+model and our primary number, but it is the weakest plausible stand-in: published failure rates of stronger commercial
+models in the ISU-Test study are lower than those of small ones (`TODO` verify the exact figures against the paper before
+quoting; our notes record GPT-5 88/72%, Gemini 60/38% and MoonDream2 100/100% under two test sets), so we expect that failures
+that fool a 3B model fool a stronger one less often. We therefore added **Qwen2.5-VL-7B-Instruct** (revision
+`cc594898`, nf4 4-bit weights, fp32 compute so that the fp16 overflow of 3.2 cannot occur, split over two T4 GPUs) as a
+proxy, using the same prompt, parser and cache logic as the 3B run. The pilot passed its gate: 0 of 60 unparseable
+real-photo answers and a failure rate far from saturation (E1.6).
+
+| Image set | Qwen-3B fp32 (failures of 60) | Qwen-7B 4-bit (failures of 60) | Id |
+|---|---|---|---|
+| untouched renders | 50 | 37 | E0.2d, E1.6 |
+| `camera_v2` (classical camera model, 3.7) | 50 | 36 | E1.0-ref, E1.6 |
+| `v3c` (Ishmam Tahmid's learned generator, seed 0) | **54** (Ishmam, fp16: 56) | **27** | E-v3c-3b, E-v3c-3c |
+
+The ranking of `v3c` reverses. It is the strongest attack on the 3B model and the weakest on the 7B model: 6 scenes fail
+only for `v3c` (13, 29, 32, 33, 49, 58) against 15 that fail only for `camera_v2`. This is consistent with two
+observations from the validity check: six of the eight confirmed new failures of `v3c` on 3B sit in scenes where our mask
+check flagged the very object that flipped (suitcase in 21, 35, 49; phone in 47; belt on a newly black shirt in 27, 30;
+E-v3c-3b crossed with E-v3c-3a), and a stronger VLM answers correctly when images are more realistic. Ishmam's review of
+the full frames later judged the suitcase cases invalid (camouflage, removed in `v3d`) and the phone and black-shirt belt
+cases valid (3.6.3), so we no longer read all six as faded objects; the 7B result stands regardless. It is one run on 60
+scenes with no flip confirmation, so it is a warning for the unseen model, not proof.
+
+**The 3B/7B keep rule** (set by Ishmam Tahmid, TEAM_UPDATE 2026-10-14): Qwen-3B is the scored number and the rule of 3.5.1
+applies to it; Qwen-7B is a guardrail and the tie-breaker for direction. A change that wins on 3B but loses
+clearly on 7B is not kept, and attacks are chosen by whether they move the 7B model. Two issues remain. (i) The 7B model is
+expensive: 33 s per answer, 2.22 GPU-h for 120 answers in E1.6 (and 1.89 GPU-h for E-v3c-3c with the reference and real-photo
+answers cached), above the 1 GPU-h limit we set for a routine check, so it is run on short-listed candidates only; the cache of
+real-photo answers makes a new candidate cost 60 answers (about 30 min). (ii) We have not measured the 7B noise floor, so
+"no loss beyond noise" has no numeric definition yet. `TODO` run the E0.3 invisible perturbations on the 7B model and
+state the threshold; run the pending 7B checks on `camera_v2 + fabric 0.4` and on `v11_right_cool_0.35`, and on `v3d_div`
+(TEAM_UPDATE tasks 3 and 4).
+
+## 3.9 Reproducibility
+
+**Pinned models.** The evaluator code is the starter kit at commit
+`2ea8759e82e623e998d00871e0382c9b3f25c4e6`. Every model is loaded at a fixed revision (a `from_pretrained` patch in
+`Kernels/_eval_template/run.py` injects it, so a kit call without revision cannot drift):
+
+| Model | Role | Revision |
+|---|---|---|
+| `Qwen/Qwen2.5-VL-3B-Instruct` | failure VLM (primary) | `66285546d2b821cf421d4f5eb2576359d3770cd3` |
+| `Qwen/Qwen2.5-VL-7B-Instruct` (nf4) | proxy VLM | `cc594898137f460bfe9f0759e9844b3ce807cfb5` |
+| `vikhyatk/moondream2` | failure VLM (guardrail) | `2025-06-21`, seed 0 |
+| `facebook/sam-vit-base` | official validity score | `70c1a07f894ebb5b307fd9eaaee97b9dfc16068f` |
+| `openai/clip-vit-base-patch32` | CLIP diversity | `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268` |
+
+The local environment is locked in `requirements-track-a.lock.txt` (torch 2.6.0+cu124, transformers 4.57.6, accelerate 1.15.0,
+torchmetrics 1.9.0, numpy 2.5.2, pillow 12.3.0; bitsandbytes 0.45.5 for the 7B model). The Kaggle kernel installs
+`transformers>=4.57,<5` and the other libraries unpinned, so the versions actually used on Kaggle are those resolved that day. `TODO` write the
+resolved versions into each report (today `repro_*.json` records only pillow, numpy and python) or pin them in the kernel.
+
+**Seeds and determinism.** Generators are seeded per scene (the seed is derived from the scene name or number) and are deterministic. Qwen is deterministic
+for a given image and prompt (3.5), Moondream is seeded but not repeatable across sessions (3.3).
+`TODO` we have not tested whether Qwen answers are bit-identical on the L40S GPU that the organisers use; cached answers
+from T4 runs are assumed valid there.
+
+**Pixel-hash reproduction test.** A fixed list of 20 scenes (10 scored, 5 per half, and 10 synthetic scenes covering baby
+seats, suitcases, passengers and exposures 0, 1.1 and 2.0) is generated and hashed with SHA-256 over the decoded pixels
+(shape and raw bytes), not the PNG file: the same pixels compress to different bytes under different zlib builds, which we
+found when a Windows and a Linux run disagreed. `camera_v2` is pixel-identical between our local machine and Kaggle (E1.0-ref).
+The test is part of every generation stage of the evaluation template, so each report carries its hashes.
+
+**Answer caches.** Every VLM answer is cached on disk under `sha1(pixels) + sha1(prompt vocabulary)`, which is valid
+only because the model is deterministic. The 3B cache is seeded from `qwen32_cache.json` (120 answers: 60 real photos and 60
+renders, E0.2d) and mirrored in the repository and in the public Kaggle dataset `farhantahsinkhan/isu-answer-cache`; the
+7B proxy has its own cache; the Moondream cache is deliberately not shared between runs (3.3).
+
+**Template and regression.** One evaluation template (`Kernels/_eval_template/`, built per run by `build.py`) scores any
+generator against any reference on Kaggle with live progress and time limits per stage; every run has a row in `EXPERIMENTS.md`
+and a `NOTES.md` in its kernel folder. The regression test E0.5 reproduces the baseline and the camera-model result exactly.
+Known operational limits: Kaggle accepts at most 2 GPU batch sessions per account (a third push fails without a log);
+the kernel is linted before every push.
+
+## References
+
+`TODO` Verify every entry (authors, year, venue, identifiers) before submission; none has been checked against the source
+except where noted.
+
+- Sorokin, Yang, Friedl, Stocco. *Search-based Testing of Vision-Language Models for In-Car Scene Understanding* (ISU-Test),
+  ASE 2026 Industry, arXiv:2607.02300. (From `Research Papers/NOTES.md`; PDF in `farhan/Research Papers/`.)
+- Lambertenghi, Stocco. *Assessing Quality Metrics for Neural Reality Gap Input Mitigation in Autonomous Driving Testing*,
+  ICST 2024, arXiv:2404.18577. (From `Research Papers/NOTES.md`.) Relevant for realism metrics of image-to-image translation.
+- ISU-Challenge, ICSE 2027 Competition Track, https://isu-challenge.github.io and the starter kit
+  `Starterkit-ICSE-2027` (commit `2ea8759e`). `TODO` cite the organisers' preferred reference.
+- Qwen2.5-VL technical report (Bai et al., 2025). `TODO` verify.
+- Kirillov et al. *Segment Anything*, ICCV 2023. `TODO` verify.
+- Radford et al. *Learning Transferable Visual Models From Natural Language Supervision* (CLIP), ICML 2021. `TODO` verify.
+- Heusel et al. *GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium* (FID), NeurIPS 2017.
+  `TODO` verify.
+- Binkowski, Sutherland, Arbel, Gretton. *Demystifying MMD GANs* (KID), ICLR 2018. `TODO` verify.
+- Moondream2 model card, `vikhyatk/moondream2`. `TODO` cite as the authors prefer.
+- Dettmers et al. bitsandbytes / 4-bit quantisation (nf4). `TODO` choose the QLoRA or library citation.

@@ -113,15 +113,21 @@ def run(ref, cands, n_boot=500, clip=False, validity=False):
                          "better": bool(hi < 0)}
         if validity:  # TEAM_UPDATE task 3a: our mask check (masks_v2) of the candidate vs the ref, per scene
             from validity_check import check, TAU
-            fails = []
+            fails, fails_v1, per = [], [], {}
             for s, ri, ci in zip(stems, res[ref + ":imgs"], res[name + ":imgs"]):
                 m = np.asarray(Image.open(targeted.MASKS / f"{s}_mask.png"))
-                r = check(ri, ci, m, tau=TAU)
+                r = check(ri, ci, m, tau=TAU)                       # default ruling = lev2026 (V1.7)
+                r1 = check(ri, ci, m, tau=TAU, ruling="v1")          # the old rule, for comparison
                 if not r["pass"]:
                     fails.append([s, str(r["worst"])])
-            row["validity_fail"] = fails
-            print(f"  {name}: mask check vs {ref}: {len(stems) - len(fails)}/{len(stems)} pass; fails {fails[:8]}",
-                  flush=True)
+                if not r1["pass"]:
+                    fails_v1.append([s, str(r1["worst"])])
+                per[s] = {"new": {k: [o["pass"], o["edge_corr"], o["contrast_keep"], o.get("belt_vis")]
+                                  for k, o in r["objects"].items()},
+                          "v1": {k: [o["pass"], o["edge_corr"], o["contrast_keep"]] for k, o in r1["objects"].items()}}
+            row["validity_fail"], row["validity_v1_fail"], row["validity_objects"] = fails, fails_v1, per
+            print(f"  {name}: mask check vs {ref}: lev2026 {len(stems) - len(fails)}/{len(stems)} pass "
+                  f"(v1 rule {len(stems) - len(fails_v1)}/{len(stems)}); fails {fails[:8]}", flush=True)
         out["cands"][name] = row
         print(f"  {name}: fallback {row['fallback_pct']:.0%}  dKID all {row['all']['dkid']:+.4f} "
               f"CI90 [{row['all']['ci90'][0]:+.4f},{row['all']['ci90'][1]:+.4f}]  non-inf A/B "

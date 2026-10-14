@@ -1,3 +1,40 @@
-# Report
+# Report: solution paper skeleton (ISU-Challenge, ICSE 2027, Track A)
 
-Write-up of the solution (report / paper), its figures and LaTeX sources.
+Team **IUT_event_horizon** (Ishmam Tahmid, Farhan Tahsin Khan). Submission deadline 27 Nov 2026, **solution paper due 4 Dec 2026**.
+Started 2026-10-14 (TEAM_UPDATE task 6). Section files live in this folder; numbers always carry their experiment id
+(`EXPERIMENTS.md`) so every claim can be traced to a kernel `NOTES.md`.
+
+Status legend: **draft** = full text, needs a read-through; **skeleton** = headings and bullet facts only; **empty** = not started.
+
+## Outline
+
+| # | Section | Owner | File | Status | Notes |
+|---|---|---|---|---|---|
+| 0 | Abstract | Ishmam + Farhan | `abstract.md` (not yet created) | empty | Write last, after the final candidate and its numbers are fixed |
+| 1 | Introduction | Ishmam | `introduction.md` (not yet created) | empty | Sim-to-real gap for in-car scene understanding, why failure rate is a trade-off with validity, our contributions (generator, attacks, evaluation protocol) |
+| 2 | Task and data | Farhan | `task_and_data.md` (not yet created) | skeleton | Source: `farhan/CLAUDE.md` §1-§2 (60 scored scenes are a special subset: garage, no passengers, 3 drivers; sim vs real photometrics) |
+| 3 | Evaluation protocol | Farhan | [`evaluation_protocol.md`](evaluation_protocol.md) | **draft** | Official metrics, fp32 Qwen, all-labels prompt, noise and flip confirmation, validity (mask check vs SAM), realism testing, Qwen-7B proxy, reproducibility. Open TODOs inside |
+| 4 | Generators | Ishmam | `generators.md` (not yet created) | empty | Classical camera model (camera_v2, Farhan's E0.4), teacher, student, GAN (v3c, v3d); pinned models and licences |
+| 5 | Attacks | Ishmam (with Farhan's negative results) | `attacks.md` (not yet created) | skeleton | Ishmam's attacks (task 1 in TEAM_UPDATE); Farhan's targeted edits E1.0, relighting E1.1 and stacking E-v3c-4 are negative results, source: PLAN V1 Conclusion |
+| 6 | Results | Farhan (tables), Ishmam (generator rows) | `results.md` (not yet created) | skeleton | One table per objective on the 60 scenes, same protocol for every row; final selection per PLAN V2. Must report 3B and 7B side by side |
+| 7 | Validity | Farhan | `validity.md` (not yet created) | skeleton | Mask check (masks_v2) vs SAM, per-object findings on v3c, v3d re-check, eyeball review; depends on the v2 of the check (Lev's ruling) |
+| 8 | Efficiency | Ishmam | `efficiency.md` (not yet created) | empty | Generation time per image vs the evaluator's seconds-per-scene (total / 60); L40S re-measurement is organiser-side |
+| 9 | Limitations | Both | `limitations.md` (not yet created) | skeleton | n = 60 scored scenes, Qwen brittleness, unseen industrial VLM, SAM threshold unknown, single seed |
+| 10 | Reproducibility | Farhan | section 3.9 of [`evaluation_protocol.md`](evaluation_protocol.md), extended in `reproducibility.md` (not yet created) | skeleton | Pinned revisions, seeds, repro hashes, caches, Kaggle kernels; add generator pins from Ishmam |
+| 11 | References | Both | end of each file, merged into `references.bib` (not yet created) | skeleton | Unverified entries are marked TODO in `evaluation_protocol.md` |
+
+## Conventions for the paper
+
+- Numbers: every number has an experiment id (E0.2d, E1.0-ref, E-v3c-3b, ...). If a number is an estimate, say so.
+- Failure rate is always the **fp32 Qwen2.5-VL-3B, all-1,060-label prompt** number unless stated; Moondream numbers appear only with the
+  caveat that they are not repeatable across sessions.
+- "Valid" means passes the structure check **and** the Lev-ruling fixed features (20) are unchanged. Do not call an image valid on SAM alone.
+- Table of the 20 fixed features: `farhan/CLAUDE.md` §1a. Lev's ruling arrived by email on 2026-10-03.
+- Use the same protocol numbers (60 scored scenes, halves A and B, `splits_v1` md5 `78dc4081d7b0e77586babccda994949a`) in all sections.
+
+## Open items that gate the paper
+
+1. Organiser answers (SAM validity threshold, efficiency measurement, auxiliary inputs) from the email Ishmam sent on 2026-10-14.
+2. Which candidate is final (v3d_div vs v3c vs classical). Ishmam's plan decides; TEAM_UPDATE task 4 (mask check, fp32 T1 and Qwen-7B on v3d_div) is the evidence.
+3. Version 2 of our mask check (clothing colour allowed, belt judged against its new surroundings, phone crop placement), TEAM_UPDATE task 2.
+4. Per-feature table of what transfers to Qwen-7B (TEAM_UPDATE task 1); feeds the Attacks and Results sections.
