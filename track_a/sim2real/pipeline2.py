@@ -3,7 +3,7 @@
 synthetic -> input attacks -> STUDENT (sim + canny + depth) -> low_light -> camera model
              (pixel ops)      (one forward pass)               (pixel ops)
 
-Teacher: Pipeline 1 with the v1 input attacks (dark_shirt, suitcase_camo) at strength 0.35.
+Teacher: Pipeline 1 with the input attack (dark_shirt; v1/v3c also used suitcase_camo) at strength 0.35.
 Its output before low light and the camera model is the target. Those two steps stay
 analytic, outside the network.
 
@@ -25,12 +25,13 @@ import torch.nn.functional as F
 import torchvision
 from PIL import Image
 
-from .attacks import INPUT_ATTACKS, attack_low_light
+from .attacks import INPUT_ATTACKS, attack_dark_shirt, attack_low_light, scene_variation, varied_light
 from .camera_model import apply_camera
 from .data import load_real, load_sim
 from .segmentation import class_map, load_canny, load_depth
 
-TEACHER_INPUT_ATTACKS = ["dark_shirt", "suitcase_camo"]  # v1 minus low_light (applied after the student)
+# v3d: dark shirt only. v1/v3c also used suitcase_camo, which made a fixed feature hard to see
+TEACHER_INPUT_ATTACKS = ["dark_shirt"]
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
@@ -288,6 +289,34 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
         out = add_led_dots(out, led, seed)
     return out
+
+
+@torch.inference_mode()
+def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0):
+    """The v3d generator: per-scene shirt colour -> student -> restore protected regions
+    -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
+
+    Every per-scene parameter is seeded by the scene name (attacks.scene_variation), so the output
+    is deterministic. Use it with the v3d student and camera/LED models fitted on data.HALF_A.
+    """
+    from .camera_model import add_led_dots
+    from .segmentation import protect_mask
+
+    device = next(net.parameters()).device
+    var = scene_variation(stem)
+    classes = class_map(data_dir, stem)
+    inp = attack_dark_shirt(load_sim(data_dir, stem), classes, colour=var["shirt"])
+    five = np.concatenate([inp, load_canny(data_dir, stem)[..., None], load_depth(data_dir, stem)[..., None]], -1)
+    x = torch.from_numpy(five).permute(2, 0, 1)[None].to(device).float() / 255
+    h, w = x.shape[-2:]
+    x = F.pad(x, (0, (-w) % 32, 0, (-h) % 32), mode="replicate")
+    with torch.autocast(device.type, dtype=torch.bfloat16, enabled=device.type == "cuda"):
+        y = net(x)
+    gen = y[0, :, :h, :w].float().clamp(0, 1).permute(1, 2, 0).cpu().numpy() * 255
+    m = protect_mask(data_dir, stem)[..., None]
+    gen = np.clip(m * inp.astype(np.float32) + (1 - m) * gen, 0, 255).astype(np.uint8)
+    gen = apply_camera(varied_light(gen, classes, var), camera, seed)
+    return add_led_dots(gen, led, seed)
 
 
 # --- student v3 / v3b: EPE-style adversarial fine-tuning -------------------------

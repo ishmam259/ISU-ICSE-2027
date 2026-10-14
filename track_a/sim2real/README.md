@@ -30,8 +30,8 @@ than Pipeline 1 and deterministic.
 | `pipeline2.py` | **Pipeline 2.** Student U-Net, VGG perceptual loss, teacher-target generation, distillation training, inference. Also keeps the adversarial fine-tune (`train_student_gan`), which did not help. |
 | `train_student.py` | Generates teacher targets (cached), then trains the student. |
 | `segmentation.py` | Class masks from `instance_seg` (classified per unique colour and cached), ControlNet control maps, and the protection mask. |
-| `attacks.py` | Appearance-only failure edits: `dark_shirt`, `suitcase_camo`, `suitcase_blend`, `babyseat_camo`, `low_light`. |
-| `make_submission.py` | Builds an official-layout submission folder. |
+| `attacks.py` | Appearance-only failure edits: `dark_shirt` (skin-safe), `suitcase_camo`, `suitcase_blend`, `babyseat_camo`, `low_light`, plus v3d's per-scene variation (`scene_variation`, `varied_light`). |
+| `make_submission.py` | Builds an official-layout submission folder (`--method v3d` is the current candidate). |
 
 ## Usage
 
@@ -93,13 +93,40 @@ Multi-seed rows give mean ± standard deviation over seeds 0–2. "det." means d
   - **v3c** (the `train_student_v3` defaults) adds a **no-new-red penalty** (saturated red the teacher target doesn't have) and, at inference, `pipeline2(..., protect=True, led=...)` copies the phone, belt and small objects back from the input. **Red blobs: 0/60.** v3/v3b's higher failure rates were partly caused by their own blobs.
   - On all 60 scenes v3c has FID 118.0 (Pipeline 1 averages 120.0), KID 0.112, SAM 0.63 / boundary F1 0.74, failure 0.82, about 0.2 s/scene end to end.
 
-**Current main candidate: Pipeline 2 student v3c.** It has the best validity of any method, realism at or above Pipeline 1's on unseen scenes, no artifacts, and it is deterministic and fast. Build it with:
+**Superseded by v3d (below).** v3c is rebuilt with `--fit-on first30`, the old teacher attacks (`dark_shirt` + `suitcase_camo`) and `make_submission --method pipeline2 --v3c`.
+
+## Current main candidate: v3d (2026-10-14)
+
+v3d is v3c with four changes, made after Farhan's mask check flagged v3c:
+
+1. **Skin-safe shirt mask** (`attacks.attack_dark_shirt`). The old mask painted the driver's brightly lit far arm and left a white outline along the belt. Skin is warm (R > B) and the white shirt is neutral, so warm pixels are excluded. A belt-edge pass removes the outline. Drivers already in dark shirts are left alone.
+2. **No suitcase camouflage, and the suitcase is protected.** `suitcase` is a fixed feature, and the camouflage made it blend into the seat without adding failures.
+3. **Per-scene variation** (`attacks.scene_variation`, `varied_light`), seeded by the scene name:
+   - shirt colour, one of 6 dark colours;
+   - cabin light level 0.45–0.70;
+   - a left/right falloff of ±30%;
+   - colour temperature ±6%.
+4. **Fit on half A only.** The camera model, LED model and discriminator use `data.HALF_A` (Farhan's `splits_v1`), so half B is an honest test set.
 
 ```bash
-python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v1 --out student_v1.pt
-python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v1 --v3c-from student_v1.pt --out student_v3c.pt
-python -m sim2real.make_submission --data-dir ../data --method pipeline2 --student student_v3c.pt --v3c --name p2_v3c
+python -m sim2real.make_submission --data-dir ../data --download --scenes all
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v3d --out student_v1_v3d.pt
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_v3d --v3c-from student_v1_v3d.pt --out student_v3d.pt
+python -m sim2real.make_submission --data-dir ../data --method v3d --student student_v3d.pt --name v3d_div
 ```
+
+Run with the v3d checkpoint, `make_submission --method v3d` reproduces our 60 scored images **pixel-identically** (checked 2026-10-14).
+
+Official evaluator, Qwen2.5-VL-3B (kit default dtype), all 1,060 labels:
+
+| | Failure, all 60 | Failure, half B | KID ↓ (60) | FID ↓ (60) | KID ↓ (B) | SAM IoU / F1 (60) | CLIP div. (60) |
+|---|---|---|---|---|---|---|---|
+| untouched renders | 0.867 | 0.933 | 0.137 | 133.2 | 0.130 | 1 / 1 | 0.080 |
+| v3c, camera fitted on all 60 | 0.933 | – | 0.116 | 120.0 | – | 0.613 / 0.754 | 0.093 |
+| v3c fitted on half A, with variation | 0.867 | 0.900 | 0.114 | 119.9 | 0.112 | 0.608 / 0.725 | 0.106 |
+| **v3d** (with variation) | 0.833 | 0.900 | **0.113** | **119.2** | **0.108** | **0.636 / 0.755** | 0.100 |
+
+v3d is our most valid and most realistic generator. It does **not** add Qwen-3B failures over the untouched renders (a 2-scene difference is within Qwen's noise). Farhan's Qwen-7B check also found that v3c's extra failures don't transfer to a stronger VLM. The next step is attacks that transfer.
 
 Findings from the ablation:
 - **`low_light` drives realism.** The real cabin is darker than the renders. VGG distance is about 0.52 with it and about 0.65 without, consistently across seeds.

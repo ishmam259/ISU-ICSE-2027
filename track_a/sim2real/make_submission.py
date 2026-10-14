@@ -6,6 +6,7 @@ Examples (run from the track_a directory):
     python -m sim2real.make_submission --data-dir ../data --method stage0 --name stage0
     python -m sim2real.make_submission --data-dir ../data --method pipeline1 --attacks v1 --name p1_v1
     python -m sim2real.make_submission --data-dir ../data --method pipeline2 --student student_v1.pt --name p2_v1
+    python -m sim2real.make_submission --data-dir ../data --method v3d --student student_v3d.pt --name v3d_div
 
 Then score it with the starter-kit evaluator:
 
@@ -21,7 +22,7 @@ from PIL import Image
 
 from .attacks import ATTACK_SETS, ATTACKS
 from .camera_model import apply_camera, fit_camera_model, load_camera_model, save_camera_model
-from .data import all_stems, download, load_sim, paired_stems
+from .data import HALF_A, all_stems, download, load_sim, paired_stems
 
 
 def build_submission(root, data_dir, stems, translate, hardware="gpu", overwrite=False):
@@ -58,8 +59,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", default="../data")
     parser.add_argument("--download", action="store_true", help="download the dataset first")
-    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1", "pipeline2"), default="pipeline1")
-    parser.add_argument("--student", default="student_v1.pt", help="Pipeline 2 checkpoint (see train_student)")
+    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1", "pipeline2", "v3d"),
+                        default="v3d")
+    parser.add_argument("--student", default="student_v3d.pt", help="Pipeline 2 / v3d checkpoint (see train_student)")
     parser.add_argument("--v3c", action="store_true",
                         help="Pipeline 2 as used with the v3c student: restore protected regions and paint "
                              "LED specks (fitted on real photos sample_00000-00029)")
@@ -71,8 +73,9 @@ def main():
                         help=f"attack set ({', '.join(ATTACK_SETS)}) or comma-separated names from {ATTACKS}")
     parser.add_argument("--strength", type=float, default=0.35)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--camera-model", default="camera_model.npz",
-                        help="fitted camera model; fitted on the paired scenes and saved here if missing")
+    parser.add_argument("--camera-model", default=None,
+                        help="fitted camera model, saved here if missing; default camera_model_halfA.npz for v3d "
+                             "(fitted on data.HALF_A), camera_model.npz otherwise (fitted on all 60 pairs)")
     parser.add_argument("--hardware", default="gpu", help="label written to generation_times.json")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
@@ -85,11 +88,12 @@ def main():
 
     camera = None
     if args.method != "identity":
-        cam_path = Path(args.camera_model)
+        half_a = args.method == "v3d"
+        cam_path = Path(args.camera_model or ("camera_model_halfA.npz" if half_a else "camera_model.npz"))
         if cam_path.exists():
             camera = load_camera_model(cam_path)
         else:
-            camera = fit_camera_model(data_dir, paired_stems(data_dir))
+            camera = fit_camera_model(data_dir, HALF_A if half_a else paired_stems(data_dir))
             save_camera_model(camera, cam_path)
 
     if args.method == "identity":
@@ -108,6 +112,13 @@ def main():
         translate = lambda stem: pipeline2(  # noqa: E731
             net, camera, data_dir, stem, seed=args.seed, led=led, protect=args.v3c
         )
+    elif args.method == "v3d":
+        from .camera_model import fit_led_model
+        from .pipeline2 import load_student, pipeline2_v3d
+
+        net = load_student(args.student)
+        led = fit_led_model(data_dir, HALF_A)
+        translate = lambda stem: pipeline2_v3d(net, camera, led, data_dir, stem, seed=args.seed)  # noqa: E731
     else:
         from .pipeline1 import load_sd_pipeline, pipeline1
 

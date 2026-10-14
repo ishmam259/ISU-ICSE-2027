@@ -30,8 +30,9 @@ SEG_PALETTES = {
     },
 }
 SEG_CLASSES = list(SEG_PALETTES["A"])
-# Label-critical regions that diffusion must not repaint
-PROTECTED_CLASSES = ("driver_belt", "baby_seat", "baby", "phone_codriver", "cola_bottle", "cola_can")
+# Label-critical regions that diffusion must not repaint. The suitcase was added for v3d: it is a fixed
+# feature, and repainting it (v3c) made it blend into the seat
+PROTECTED_CLASSES = ("driver_belt", "baby_seat", "baby", "phone_codriver", "cola_bottle", "cola_can", "suitcase")
 
 
 def _seg_image(data_dir, stem):
