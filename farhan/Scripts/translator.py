@@ -138,23 +138,29 @@ class DiversityTranslator(Translator):
         return self.fn(image, auxiliary_data)
 
 
-def _v3c_dir():
-    """Ishmam's v3c outputs (<stem>.png), from an attached Kaggle dataset or ISU_V3C."""
+def _gen_dir(name="v3c"):
+    """Ishmam's generated images (<stem>.png) for generator `name` (v3c, v3cA_div, v3d_div): env ISU_<NAME>, the repo's
+    shared/<name>_seed0_60/, or an attached Kaggle dataset isu-<name>-seed0-60 (lower case, '_' -> '-')."""
     import os
-    if os.environ.get("ISU_V3C"):
-        return Path(os.environ["ISU_V3C"])
-    hits = [h for h in Path("/kaggle/input").rglob("sample_00000.png") if "v3c" in str(h).lower()]         if Path("/kaggle/input").exists() else []                    # other attached outputs hold sample_00000.png too
-    hit = hits[0] if hits else None
-    if hit is None:
-        raise FileNotFoundError("v3c images not attached (set ISU_V3C or attach Ishmam's dataset)")
-    return hit.parent
+    env = os.environ.get("ISU_" + name.upper())
+    if env:
+        return Path(env)
+    local = ROOT.parent / "shared" / f"{name}_seed0_60"
+    if local.exists():
+        return local
+    slug = f"isu-{name.lower().replace('_', '-')}-seed0-60"
+    hits = [h for h in Path("/kaggle/input").rglob("sample_00000.png") if slug in str(h).lower()]         if Path("/kaggle/input").exists() else []        # other attached outputs hold sample_00000.png too
+    if not hits:
+        raise FileNotFoundError(f"{name} images not attached (dataset {slug}, or set ISU_{name.upper()})")
+    return hits[0].parent
 
 
 class V3cTranslator(Translator):
-    """TEAM_UPDATE task 3: Ishmam's Pipeline 2 student v3c, read from its generated images (not re-run here)."""
+    """Ishmam's Pipeline 2 student outputs, read from its generated images (not re-run here). name: v3c (TEAM_UPDATE
+    task 3), v3cA_div, v3d_div (2026-10-14 tasks)."""
 
-    def __init__(self):
-        self.dir = _v3c_dir()
+    def __init__(self, name="v3c"):
+        self.dir = _gen_dir(name)
 
     def translate(self, image, auxiliary_data=None):
         return Image.open(self.dir / f"{auxiliary_data['stem']}.png").convert("RGB")
@@ -208,5 +214,5 @@ TRANSLATORS.update({f"v10_shirt_{s}_belt{b}": (lambda s=s, b=b: TargetedTranslat
                     for s in (0.5, 0.8) for b in (0.9, 0.6)})
 TRANSLATORS.update({k: (lambda p=p, c=c: RelightTranslator(p, c)) for k, (p, c) in V11.items()})
 TRANSLATORS.update({k: (lambda lam=lam: DiversityTranslator(V12_BASE, lam)) for k, lam in V12.items()})
-TRANSLATORS["v3c"] = lambda: V3cTranslator()
+TRANSLATORS.update({n: (lambda n=n: V3cTranslator(n)) for n in ("v3c", "v3cA_div", "v3d_div")})
 TRANSLATORS.update({k: (lambda e=e: StackTranslator(e)) for k, e in V3C_STACK.items()})
