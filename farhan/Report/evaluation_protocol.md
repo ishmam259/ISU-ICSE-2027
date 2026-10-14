@@ -331,7 +331,7 @@ expensive: 33 s per answer, 2.22 GPU-h for 120 answers in E1.6 (and 1.89 GPU-h f
 answers cached), above the 1 GPU-h limit we set for a routine check, so it is run on short-listed candidates only; the cache of
 real-photo answers makes a new candidate cost 60 answers (about 30 min). (ii) We have not measured the 7B noise floor, so
 "no loss beyond noise" has no numeric definition yet. `TODO` run the E0.3 invisible perturbations on the 7B model and
-state the threshold; run the pending 7B checks on `camera_v2 + fabric 0.4` and on `v11_right_cool_0.35`, and on `v3d_div`
+state the threshold; 7B on `camera_v2 + fabric 0.4` (30/60) and `v11_right_cool_0.35` (36/60) vs `camera_v2` 36/60 is done (E1.7-7b, neither transfers); 7B on `v3d_div` is Ishmam's full-precision run
 (TEAM_UPDATE tasks 3 and 4).
 
 ## 3.9 Reproducibility
