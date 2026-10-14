@@ -1,0 +1,105 @@
+{
+ "ref": "v3c",
+ "kid_ref": 0.11687508524225265,
+ "clip60_ref": null,
+ "cands": {
+  "v3c_glare_0.2": {
+   "kid": 0.11640305873034063,
+   "fallbacks": [
+    [
+     "sample_00002",
+     "mask check: {'object': 'driver_phone', 'px': 296, 'edge_corr': 0.4683, 'contrast_keep': 1.0, 'pass': False}"
+    ],
+    [
+     "sample_00003",
+     "mask check: {'object': 'driver_phone', 'px': 603, 'edge_corr': 0.5407, 'contrast_keep': 1.6591, 'pass': False}"
+    ],
+    [
+     "sample_00004",
+     "mask check: {'object': 'driver_phone', 'px': 324, 'edge_corr': 0.3384, 'contrast_keep': 4.2437, 'pass': False}"
+    ],
+    [
+     "sample_00005",
+     "mask check: {'object': 'driver_phone', 'px': 323, 'edge_corr': 0.5018, 'contrast_keep': 2.4849, 'pass': False}"
+    ],
+    [
+     "sample_00008",
+     "mask check: {'object': 'suitcase', 'px': 2460, 'edge_corr': 0.9643, 'contrast_keep': 0.0793, 'pass': False}"
+    ],
+    [
+     "sample_00011",
+     "mask check: {'object': 'driver_phone', 'px': 324, 'edge_corr': 0.534, 'contrast_keep': 1.0, 'pass': False}"
+    ],
+    [
+     "sample_00014",
+     "mask check: {'object': 'driver_phone', 'px': 614, 'edge_corr': 0.5257, 'contrast_keep': 1.5942, 'pass': False}"
+    ],
+    [
+     "sample_00015",
+     "mask check: {'object': 'suitcase', 'px': 7718, 'edge_corr': 0.9498, 'contrast_keep': 0.147, 'pass': False}"
+    ],
+    [
+     "sample_00016",
+     "mask check: {'object': 'suitcase', 'px': 2460, 'edge_corr': 0.9641, 'contrast_keep': 0.0627, 'pass': False}"
+    ],
+    [
+     "sample_00022",
+     "mask check: {'object': 'driver_phone', 'px': 614, 'edge_corr': 0.5772, 'contrast_keep': 1.5098, 'pass': False}"
+    ],
+    [
+     "sample_00024",
+     "mask check: {'object': 'driver_phone', 'px': 293, 'edge_corr': 0.5687, 'contrast_keep': 3.3405, 'pass': False}"
+    ],
+    [
+     "sample_00044",
+     "mask check: {'object': 'driver_phone', 'px': 324, 'edge_corr': 0.334, 'contrast_keep': 5.6216, 'pass': False}"
+    ],
+    [
+     "sample_00049",
+     "mask check: {'object': 'driver_phone', 'px': 605, 'edge_corr': 0.5744, 'contrast_keep': 2.0902, 'pass': False}"
+    ],
+    [
+     "sample_00057",
+     "mask check: {'object': 'driver_phone', 'px': 614, 'edge_corr': 0.5248, 'contrast_keep': 1.5862, 'pass': False}"
+    ],
+    [
+     "sample_00058",
+     "mask check: {'object': 'driver_phone', 'px': 323, 'edge_corr': 0.5635, 'contrast_keep': 4.2358, 'pass': False}"
+    ]
+   ],
+   "fallback_pct": 0.25,
+   "s_per_img": 1.3407505915666662,
+   "clip60": null,
+   "A": {
+    "dkid": -0.000720741859938201,
+    "ci90": [
+     -0.0021000260384900437,
+     0.00034572819658926755
+    ],
+    "kid_ref": 0.11760994088862864,
+    "non_inferior": true,
+    "better": false
+   },
+   "B": {
+    "dkid": -0.00010919211964788289,
+    "ci90": [
+     -0.0016627381818855368,
+     0.0013045560113749786
+    ],
+    "kid_ref": 0.11174574019673011,
+    "non_inferior": true,
+    "better": false
+   },
+   "all": {
+    "dkid": -0.00047202651191202705,
+    "ci90": [
+     -0.0014182540078926831,
+     0.0003945762634452342
+    ],
+    "kid_ref": 0.11687508524225265,
+    "non_inferior": true,
+    "better": false
+   }
+  }
+ }
+}

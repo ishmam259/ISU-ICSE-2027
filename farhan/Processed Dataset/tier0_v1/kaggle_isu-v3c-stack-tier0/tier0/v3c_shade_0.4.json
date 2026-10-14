@@ -1,0 +1,57 @@
+{
+ "ref": "v3c",
+ "kid_ref": 0.11687508524225265,
+ "clip60_ref": null,
+ "cands": {
+  "v3c_shade_0.4": {
+   "kid": 0.1230291221027846,
+   "fallbacks": [
+    [
+     "sample_00002",
+     "belt guard: contrast_keep 0.8238"
+    ],
+    [
+     "sample_00023",
+     "belt guard: contrast_keep 0.656"
+    ],
+    [
+     "sample_00043",
+     "belt guard: contrast_keep 0.8234"
+    ]
+   ],
+   "fallback_pct": 0.05,
+   "s_per_img": 1.3434337624166668,
+   "clip60": null,
+   "A": {
+    "dkid": 0.005329797532976244,
+    "ci90": [
+     0.002854538677199026,
+     0.008367481861126479
+    ],
+    "kid_ref": 0.11760994088862864,
+    "non_inferior": false,
+    "better": false
+   },
+   "B": {
+    "dkid": 0.007034771121583017,
+    "ci90": [
+     0.0037782898595901007,
+     0.010307733345662018
+    ],
+    "kid_ref": 0.11174574019673011,
+    "non_inferior": false,
+    "better": false
+   },
+   "all": {
+    "dkid": 0.006154036860531953,
+    "ci90": [
+     0.004141021227052866,
+     0.008439769257940032
+    ],
+    "kid_ref": 0.11687508524225265,
+    "non_inferior": false,
+    "better": false
+   }
+  }
+ }
+}
