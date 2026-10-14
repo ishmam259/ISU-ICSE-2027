@@ -59,3 +59,15 @@
   | 1 | 0.900 (54/60) | 0.104 | 116.4 | 0.601 / 0.748 |
 
 - Qwen-3B over 3 seeds: 54 / 54 / 53. Qwen-7B (full precision): 32 / 31 / 27, against 30 for v3d_div.
+
+## `vlm_32b_failures_2026-10-14.json`: Qwen2.5-VL-32B answers on the same sets
+
+- Full precision, the official failure logic, and all 1,060 labels in the prompt.
+- Per scene: `failure`, `flips` and `unparseable`, for:
+  - renders;
+  - v3cA_div;
+  - v3d_div;
+  - v3d_noise50;
+  - v3d_noise70;
+  - v3d_dark.
+- Totals: 52 / 60 / 57 / 57 / 53 / 56. The summary is in TEAM_UPDATE.md.

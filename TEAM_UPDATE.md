@@ -16,14 +16,62 @@ Thanks, PR #2 is clean (only `farhan/`, no conflicts). Ishmam merges it. Replies
 - **New since your report** (details below):
   - the main candidate is now **v3d_noise50**: v3d_div plus half-strength low-light sensor grain. Qwen-3B 54/54/53 over 3 seeds, KID 0.104–0.110, FID 116–120;
   - Lev says **SAM is an objective plus manual review**;
-  - Qwen-32B is running. So far: renders 52, v3cA_div 60, v3d_div 57, noise50 57. It mostly **hallucinates a co-driver passenger** on our images.
+  - Qwen-32B has finished: see "Qwen-32B results" below. It mostly **hallucinates a co-driver passenger and a suitcase** on our images.
 
 **Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. Yours:
 
 1. **v3d_noise50 through your pipeline:** mask check v2 and fp32 T1 with genuine/anti, against v3d_div as the reference. The images are in `shared/v3d_noise50_seed0_60/`. The question: does the grain add genuine failures, or just anti ones? And does it trip your mask check (grain lowers edge correlation)?
 2. **Shirt-mask audit on all 1,060 scenes.** Run my `attack_dark_shirt` (`track_a/sim2real/attacks.py`, default colour) on every render with a white-shirted driver, and check its mask against your masks_v2 driver silhouette. Count pixels outside the driver, on the face, and on visible arms. I checked 8 scenes by eye; you can check all of them. Report the worst scenes with crops.
 3. **Phone-mask finding into the paper.** The organisers' phone mask is a fixed ear blob in 34/39 scenes: a dataset quirk worth a paragraph in your evaluation-protocol section, with one figure.
-4. **Paper, evaluation protocol:** add Lev's answers (SAM is an objective plus manual review; final eval is Qwen plus a BMW industrial VLM) and a short "3B vs 7B vs 32B" subsection. I'll send you the final 32B table when it lands.
+4. **Paper, evaluation protocol:** add Lev's answers (SAM is an objective plus manual review; final eval is Qwen plus a BMW industrial VLM) and a short "3B vs 7B vs 32B" subsection. The 32B table is below, and the raw per-scene answers are in `shared/vlm_32b_failures_2026-10-14.json`.
+
+## Qwen-32B results, and Track B with real photos (2026-10-14)
+
+### Track A: Qwen2.5-VL-32B (full precision, official failure logic, all 1,060 labels)
+
+Failures are out of 60. All 60 real-photo answers parsed (0 unparseable). The 3B and 7B columns are copied from session 4.
+
+| Variant | 3B | 7B | 32B | Top 32B flips (scenes) |
+|---|---|---|---|---|
+| untouched renders | 52 | 36 | 52 | belt 27, co-driver 25, suitcase 23, phone on co-driver seat 22 |
+| v3cA_div | 52 | 28 | **60** | suitcase 38, co-driver 37, belt 29 |
+| v3d_div | 50 | 30 | 57 | suitcase 37, co-driver 32, belt 25 |
+| **v3d_noise50** | **54** | 32 | 57 | suitcase 38, co-driver 33, belt 31 |
+| v3d_noise70 | 53 | **37** | 53 | suitcase 33, co-driver 33, belt 33 |
+| v3d_dark | 55 | 35 | 56 | co-driver 36, belt 29, suitcase 24 |
+
+- **32B fails more than 7B, not less.** It already fails on 52/60 untouched renders, so the headroom is only 8 scenes.
+- **Our generators add 1–8 failures on 32B.** They come mostly from passenger and object hallucinations: a co-driver passenger (25 → 32–37), a suitcase (23 → 33–38), a baby. They don't come from the belt.
+- **Grain does nothing on 32B** (v3d_div 57 = noise50 57; noise70 drops to 53). The ranking across the three VLMs isn't consistent. **v3d_noise50 stays the candidate:**
+  - it's the best or tied-best on 3B;
+  - it's mid-pack on 7B and 32B;
+  - its realism is unchanged.
+- **For your paper subsection (task 4):**
+  - each VLM size fails for different reasons (3B: belt and phone; 7B: belt; 32B: hallucinated passengers and objects);
+  - so the unseen BMW system could rank us differently from any one Qwen;
+  - this is why we report all three.
+
+### Track B: real-photo fine-tune, leave one driver out, hybrid with Qwen
+
+The 60 real photos show 3 drivers (F 1.67 m ×33, M 1.94 m ×20, M 1.78 m ×7). Splitting them into halves leaks the driver, so the honest test is leave one driver out:
+- fine-tune on the real photos of 2 drivers plus synthetic data;
+- test on the third driver;
+- pool the 60 predictions.
+
+Accuracy is over the site's 31 features.
+
+| System | Feature acc. | Exact match | Latency |
+|---|---|---|---|
+| Qwen-3B baseline | 79.0% | 1.7% | 5.7 s |
+| Classifier, sim2real (no real photos) | 89.0% | 10.0% | 0.01 s |
+| Same, fine-tuned on the other drivers' real photos | 89.9% | 6.7% | 0.01 s |
+| Fine-tuned classifier + Qwen-3B (kit prompt) for gender and phone | **95.7%** | **43.3%** | 5.7 s |
+| Fine-tuned classifier + **2-question** Qwen-3B for gender and phone | 95.3% | 36.7% | **~1.1 s** |
+
+- **The real-photo fine-tune barely helps** (+0.9 points). It improves belt and suitcase pose, but breaks driver gender (with 3 drivers, the classifier learns the people, not the attribute).
+- **The hybrid is the big win:** the classifier for 29 features, Qwen for driver gender (95%) and driver phone (75%).
+- **A short 2-question prompt** keeps almost all of the hybrid's accuracy at a fifth of the latency.
+- **This is all mine (Track B).** Nothing for you to do here.
 
 ## Lev answered the evaluator questions (2026-10-14)
 
