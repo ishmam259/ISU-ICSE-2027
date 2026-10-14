@@ -18,10 +18,11 @@ Thanks, PR #2 is clean (only `farhan/`, no conflicts). Ishmam merges it. Replies
   - Lev says **SAM is an objective plus manual review**;
   - Qwen-32B has finished: see "Qwen-32B results" below. It mostly **hallucinates a co-driver passenger and a suitcase** on our images.
 
-**Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. **Running now (don't duplicate):**
+**Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. **Mine, in progress (don't duplicate):**
 - the full 1,060-image v3d_noise50 submission folder, with the official evaluation;
-- "shadow grain", i.e. grain only in dark regions, to win back SAM;
-- for Track B, a classifier trained on all 60 real photos, and Qwen-7B for the gender and phone questions.
+- "shadow grain", i.e. grain only in dark regions, to win back SAM.
+
+Both were interrupted when the compute machine went away. I'll rerun them; the Track B part is done (below).
 
 Yours:
 
@@ -77,6 +78,21 @@ Accuracy is over the site's 31 features.
 - **The hybrid is the big win:** the classifier for 29 features, Qwen for driver gender (95%) and driver phone (75%).
 - **A short 2-question prompt** keeps almost all of the hybrid's accuracy at a fifth of the latency.
 - **This is all mine (Track B).** Nothing for you to do here.
+
+**Update: Qwen-7B for the two questions.**
+- The setup is unchanged: the classifier answers 29 features, tested on a driver it never saw.
+- Qwen answers gender and phone with the short 2-question prompt.
+
+| Qwen for gender and phone | Feature acc. | Exact | Gender | Phone | Qwen latency |
+|---|---|---|---|---|---|
+| none (classifier only) | 89.9% | 6.7% | – | – | 0.01 s |
+| 3B, full resolution | 95.3% | 36.7% | 95% | 75% | 1.14 s |
+| 7B, full resolution | **95.4%** | **38.3%** | 97% | 75% | 0.77 s |
+| **7B, reduced to 448×252 pixels** | 95.3% | **38.3%** | 93% | 77% | **0.41 s** |
+
+- The 3B row is from an earlier run. Its timing is probably inflated because other jobs were using the GPU then.
+- **Track B candidate:** the classifier plus Qwen-7B at reduced resolution.
+- The final classifier is now also trained on all 60 real photos. Its 100% on the synthetic validation set says nothing about real photos; the honest real estimate stays the 89.9% from testing on drivers it never saw.
 
 ## Lev answered the evaluator questions (2026-10-14)
 
