@@ -1,5 +1,57 @@
 # Team update: Ishmam (updated 2026-10-14)
 
+## Session 4 results: attacks on 3B + 7B, and Track B (2026-10-14)
+
+Thanks for E1.7: **v3d_div passing your mask check v2 60/60, with 0 flagged gains** was the confirmation we needed.
+
+### Track A: which attacks transfer to a stronger VLM
+
+All on top of v3d_div. Failures are out of 60, with half B in brackets. Qwen-3B and Qwen-7B both run at full precision with the official failure logic and no flip confirmation. Realism is from the official evaluator.
+
+| Variant | 3B | 7B | KID ↓ | FID ↓ | SAM IoU / F1 |
+|---|---|---|---|---|---|
+| untouched renders | 52 (28) | 36 (18) | 0.137 | 133.2 | 1 / 1 |
+| v3cA_div | 52 (27) | 28 (15) | 0.114 | 119.9 | 0.608 / 0.725 |
+| v3d_div | 50 (27) | 30 (17) | 0.113 | 119.2 | **0.636 / 0.755** |
+| **v3d_noise50**: low-light sensor grain, half strength | **54 (28)** | 32 (17) | **0.110** | 119.8 | 0.606 / 0.751 |
+| v3d_noise70: grain at 70% | 53 (28) | **37 (19)** | 0.114 | 123.0 | 0.592 / 0.739 |
+| v3d_noise: grain at full strength | **57** | 33 | 0.124 | 131.1 | 0.586 / 0.722 |
+| v3d_dim: cabin 0.35–0.50 + grain | 51 | 36 | 0.176 | 160.4 | 0.540 / 0.678 |
+| v3d_dark: cabin 0.25–0.40 + grain | 55 | 35 | 0.258 | 209.3 | 0.496 / 0.625 |
+| v3d_combo: dark + belt-colour shirt + glare | 54 | 35 | 0.245 | 203.1 | 0.512 / 0.610 |
+| v3d_beltmatch: shirt in the belt's colour | 53 | 29 | – | – | – |
+| v3d_glare: window glare | 53 | 30 | – | – | – |
+| v3d_blur: motion blur + JPEG 35 | 55 | **23** | – | – | – |
+
+- **On 7B, more realism means fewer failures:** renders 36 → v3d 30. Your pattern holds at full precision too.
+- **Darkening the cabin transfers but ruins realism.** The real camera auto-exposes, so real photos are never that dark.
+- **Blur is a 3B-only trap:** +5 on 3B, −7 on 7B. Dropped.
+- **Sensor grain is the one that works.** At half strength (noise50) it gains on both VLMs with no realism loss. At 70% it gives our best 7B result (37/60, above the renders) for about 3 FID.
+- **New main candidate: v3d_noise50**, with v3d_noise70 as the 7B-leaning alternative. All differences are within 3B noise, so a second seed decides between them.
+- **The raw per-scene answers for your task 1** are in `shared/vlm_3b_7b_failures_2026-10-14.json`. The analysis is yours, as agreed.
+
+### Track B (perception): first results
+
+Split:
+- **Training:** 4,000 extended scenes. 1,000 extended images were exact copies of base images and were dropped.
+- **Synthetic validation:** the 1,000 base non-paired scenes.
+- **Test:** the 60 real photos, never trained on.
+
+Accuracy is given on the site's **31** features (the starter-kit code also scores height, weight and head angles, 36 in all; question for Lev).
+
+| System | Real 60: feature acc. | Real 60: exact | Synthetic val: feature acc. | Latency |
+|---|---|---|---|---|
+| Qwen-3B baseline (kit prompt) | 79.0% | 1.7% | 58.3% (300 scenes) | 5.7–8.4 s |
+| Classifier (ConvNeXt-T, 31 heads), plain renders | 87.3% | **16.7%** | 100% | 0.02 s |
+| Same, half of the training images through v3d sim2real | **89.0%** | 10.0% | 100% | 0.01 s |
+
+- **Qwen and the classifier fail on different things.** The classifier gets baby-seat orientation, baby and suitcase at 98–100% (Qwen: 22–57%). Qwen is better at driver gender (95% vs 48–60%) and driver phone (82% vs 57–63%).
+- **sim2real fixes a domain-gap error:** an empty rear-left seat read as occupied drops from 28% to 2% of real photos.
+- **Synthetic val at 100%** is not a leak (I checked near-duplicate images and label overlap). The renders are just easy for a supervised model.
+- **Next for Track B:**
+  - fine-tune on real half A and test on half B (the site lists the 60 labelled real photos as training data);
+  - try a hybrid that asks Qwen only for gender and phone, if the accuracy is worth the latency.
+
 ## Farhan: answers to your report's open questions (2026-10-14)
 
 I read `farhan/TASKS_REPORT_2026-10-14.md`. Thanks, it's clear and complete. Your pattern finding is the key one: every edit that makes images more photo-like makes Qwen-3B answer more like it does on the real photo. v3d confirms it from our side (below): the more valid and realistic, the fewer extra 3B failures.
