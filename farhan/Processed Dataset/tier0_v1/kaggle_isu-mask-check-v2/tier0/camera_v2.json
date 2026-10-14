@@ -1,0 +1,2726 @@
+{
+ "ref": "identity",
+ "kid_ref": 0.1369264932019547,
+ "clip60_ref": null,
+ "cands": {
+  "camera_v2": {
+   "kid": 0.11414216274117583,
+   "fallbacks": [],
+   "fallback_pct": 0.0,
+   "s_per_img": 0.23460924375000047,
+   "clip60": null,
+   "A": {
+    "dkid": -0.023857534169597017,
+    "ci90": [
+     -0.031980277299589986,
+     -0.014631160094387965
+    ],
+    "kid_ref": 0.14013951796142132,
+    "non_inferior": true,
+    "better": true
+   },
+   "B": {
+    "dkid": -0.022315873854706236,
+    "ci90": [
+     -0.029003847453162403,
+     -0.01562108667505351
+    ],
+    "kid_ref": 0.12949041242019188,
+    "non_inferior": true,
+    "better": true
+   },
+   "all": {
+    "dkid": -0.02278433046077888,
+    "ci90": [
+     -0.02850611135019492,
+     -0.016978672918088546
+    ],
+    "kid_ref": 0.1369264932019547,
+    "non_inferior": true,
+    "better": true
+   },
+   "validity_fail": [],
+   "validity_v1_fail": [],
+   "validity_objects": {
+    "sample_00000": {
+     "new": {
+      "driver": [
+       true,
+       0.948,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9516,
+       null,
+       1.0
+      ],
+      "phone_codriver": [
+       true,
+       0.9662,
+       1.0161,
+       null
+      ],
+      "cola_bottle": [
+       true,
+       0.9694,
+       0.9232,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9482,
+       1.0386
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9516,
+       0.8427
+      ],
+      "phone_codriver": [
+       true,
+       0.9662,
+       1.0161
+      ],
+      "cola_bottle": [
+       true,
+       0.9694,
+       0.9232
+      ]
+     }
+    },
+    "sample_00001": {
+     "new": {
+      "driver": [
+       true,
+       0.9576,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9536,
+       null,
+       0.867
+      ],
+      "suitcase": [
+       true,
+       0.9303,
+       1.0371,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9508,
+       0.8222,
+       null
+      ],
+      "baby": [
+       true,
+       0.932,
+       0.9837,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9526,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9536,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9303,
+       1.0371
+      ],
+      "baby_seat": [
+       true,
+       0.9508,
+       0.8222
+      ],
+      "baby": [
+       true,
+       0.932,
+       0.9837
+      ],
+      "driver_phone": [
+       true,
+       0.9589,
+       0.9865
+      ]
+     }
+    },
+    "sample_00002": {
+     "new": {
+      "driver": [
+       true,
+       0.9604,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9604,
+       null,
+       1.0
+      ],
+      "cola_bottle": [
+       true,
+       0.9619,
+       0.9601,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9426,
+       0.97,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9582,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9604,
+       0.6923
+      ],
+      "cola_bottle": [
+       true,
+       0.9619,
+       0.9601
+      ],
+      "suitcase": [
+       true,
+       0.9426,
+       0.97
+      ],
+      "driver_phone": [
+       true,
+       0.9431,
+       1.0
+      ]
+     }
+    },
+    "sample_00003": {
+     "new": {
+      "driver": [
+       true,
+       0.9604,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9691,
+       null,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.942,
+       1.0,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9471,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.953,
+       1.0626,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9564,
+       1.1237
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9691,
+       0.9495
+      ],
+      "suitcase": [
+       true,
+       0.942,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9471,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.953,
+       1.0626
+      ],
+      "driver_phone": [
+       true,
+       0.8641,
+       0.6872
+      ]
+     }
+    },
+    "sample_00004": {
+     "new": {
+      "driver": [
+       true,
+       0.965,
+       null,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9579,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9495,
+       1.0164
+      ]
+     }
+    },
+    "sample_00005": {
+     "new": {
+      "driver": [
+       true,
+       0.9578,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9592,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.954,
+       1.0279
+      ],
+      "baby_seat": [
+       true,
+       0.9592,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.934,
+       1.0
+      ]
+     }
+    },
+    "sample_00006": {
+     "new": {
+      "driver": [
+       true,
+       0.9626,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.957,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9631,
+       0.9633
+      ],
+      "suitcase": [
+       true,
+       0.957,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9587,
+       1.096
+      ]
+     }
+    },
+    "sample_00007": {
+     "new": {
+      "driver": [
+       true,
+       0.9492,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9372,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9244,
+       1.1235,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9472,
+       1.0642
+      ],
+      "baby_seat": [
+       true,
+       0.9372,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9244,
+       1.1235
+      ],
+      "driver_phone": [
+       true,
+       0.9178,
+       0.8865
+      ]
+     }
+    },
+    "sample_00008": {
+     "new": {
+      "driver": [
+       true,
+       0.9476,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9333,
+       0.7342,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9365,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9244,
+       1.1335,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9486,
+       1.0478
+      ],
+      "suitcase": [
+       true,
+       0.9333,
+       0.7342
+      ],
+      "baby_seat": [
+       true,
+       0.9365,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9244,
+       1.1335
+      ],
+      "driver_phone": [
+       true,
+       0.914,
+       0.9098
+      ]
+     }
+    },
+    "sample_00009": {
+     "new": {
+      "driver": [
+       true,
+       0.9534,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9577,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9534,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9577,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9535,
+       0.7817
+      ]
+     }
+    },
+    "sample_00010": {
+     "new": {
+      "driver": [
+       true,
+       0.9563,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9436,
+       0.9485,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9508,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9428,
+       1.2498,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9511,
+       0.8886
+      ],
+      "suitcase": [
+       true,
+       0.9436,
+       0.9485
+      ],
+      "baby_seat": [
+       true,
+       0.9508,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9428,
+       1.2498
+      ],
+      "driver_phone": [
+       true,
+       0.9535,
+       0.742
+      ]
+     }
+    },
+    "sample_00011": {
+     "new": {
+      "driver": [
+       true,
+       0.968,
+       null,
+       null
+      ],
+      "phone_codriver": [
+       true,
+       0.961,
+       1.0033,
+       null
+      ],
+      "cola_can": [
+       true,
+       0.9395,
+       0.9115,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9583,
+       1.0072,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.963,
+       1.0116
+      ],
+      "phone_codriver": [
+       true,
+       0.961,
+       1.0033
+      ],
+      "cola_can": [
+       true,
+       0.9395,
+       0.9115
+      ],
+      "suitcase": [
+       true,
+       0.9583,
+       1.0072
+      ],
+      "driver_phone": [
+       true,
+       0.9397,
+       1.0
+      ]
+     }
+    },
+    "sample_00012": {
+     "new": {
+      "driver": [
+       true,
+       0.9456,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9346,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9263,
+       1.1372,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9482,
+       1.102
+      ],
+      "baby_seat": [
+       true,
+       0.9346,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9263,
+       1.1372
+      ],
+      "driver_phone": [
+       true,
+       0.9617,
+       1.019
+      ]
+     }
+    },
+    "sample_00013": {
+     "new": {
+      "driver": [
+       true,
+       0.9534,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9427,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.924,
+       1.1221,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9478,
+       0.9945
+      ],
+      "baby_seat": [
+       true,
+       0.9427,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.924,
+       1.1221
+      ],
+      "driver_phone": [
+       true,
+       0.9562,
+       1.0
+      ]
+     }
+    },
+    "sample_00014": {
+     "new": {
+      "driver": [
+       true,
+       0.953,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.946,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9519,
+       1.0652,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9519,
+       1.125
+      ],
+      "baby_seat": [
+       true,
+       0.946,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9519,
+       1.0652
+      ],
+      "driver_phone": [
+       true,
+       0.8449,
+       0.7352
+      ]
+     }
+    },
+    "sample_00015": {
+     "new": {
+      "driver": [
+       true,
+       0.9501,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9488,
+       1.0298,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9453,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9398,
+       1.2147,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9572,
+       0.8652
+      ],
+      "suitcase": [
+       true,
+       0.9488,
+       1.0298
+      ],
+      "baby_seat": [
+       true,
+       0.9453,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9398,
+       1.2147
+      ],
+      "driver_phone": [
+       true,
+       0.9641,
+       1.019
+      ]
+     }
+    },
+    "sample_00016": {
+     "new": {
+      "driver": [
+       true,
+       0.9489,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9313,
+       0.8043,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9356,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9241,
+       1.1308,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9468,
+       1.0629
+      ],
+      "suitcase": [
+       true,
+       0.9313,
+       0.8043
+      ],
+      "baby_seat": [
+       true,
+       0.9356,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9241,
+       1.1308
+      ],
+      "driver_phone": [
+       true,
+       0.9106,
+       0.8857
+      ]
+     }
+    },
+    "sample_00017": {
+     "new": {
+      "driver": [
+       true,
+       0.9676,
+       null,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9608,
+       1.0689
+      ],
+      "driver_phone": [
+       true,
+       0.939,
+       0.6588
+      ]
+     }
+    },
+    "sample_00018": {
+     "new": {
+      "driver": [
+       true,
+       0.9503,
+       null,
+       null
+      ],
+      "cola_can": [
+       true,
+       0.9428,
+       0.9311,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9514,
+       0.8297,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.961,
+       1.0
+      ],
+      "cola_can": [
+       true,
+       0.9428,
+       0.9311
+      ],
+      "suitcase": [
+       true,
+       0.9514,
+       0.8297
+      ],
+      "driver_phone": [
+       true,
+       0.9636,
+       0.9857
+      ]
+     }
+    },
+    "sample_00019": {
+     "new": {
+      "driver": [
+       true,
+       0.9488,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9523,
+       0.969,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9636,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9574,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9523,
+       0.969
+      ],
+      "baby_seat": [
+       true,
+       0.9636,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.963,
+       0.9797
+      ]
+     }
+    },
+    "sample_00020": {
+     "new": {
+      "driver": [
+       true,
+       0.9518,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9618,
+       null,
+       0.9
+      ],
+      "baby_seat": [
+       true,
+       0.9441,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9447,
+       1.2454,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9551,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9618,
+       0.805
+      ],
+      "baby_seat": [
+       true,
+       0.9441,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9447,
+       1.2454
+      ],
+      "driver_phone": [
+       true,
+       0.9535,
+       0.9882
+      ]
+     }
+    },
+    "sample_00021": {
+     "new": {
+      "driver": [
+       true,
+       0.9516,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9425,
+       0.9567,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9451,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9439,
+       1.2425,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9564,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9425,
+       0.9567
+      ],
+      "baby_seat": [
+       true,
+       0.9451,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9439,
+       1.2425
+      ]
+     }
+    },
+    "sample_00022": {
+     "new": {
+      "driver": [
+       true,
+       0.951,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9481,
+       0.977,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9444,
+       0.8117,
+       null
+      ],
+      "baby": [
+       true,
+       0.9367,
+       1.1962,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.952,
+       1.1566
+      ],
+      "suitcase": [
+       true,
+       0.9481,
+       0.977
+      ],
+      "baby_seat": [
+       true,
+       0.9444,
+       0.8117
+      ],
+      "baby": [
+       true,
+       0.9367,
+       1.1962
+      ],
+      "driver_phone": [
+       true,
+       0.8563,
+       0.766
+      ]
+     }
+    },
+    "sample_00023": {
+     "new": {
+      "driver": [
+       true,
+       0.9582,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9638,
+       null,
+       1.0
+      ],
+      "phone_codriver": [
+       true,
+       0.963,
+       1.0569,
+       null
+      ],
+      "cola_bottle": [
+       true,
+       0.9611,
+       0.9506,
+       null
+      ],
+      "cola_can": [
+       true,
+       0.9467,
+       1.0005,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9552,
+       1.1407
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9638,
+       0.7142
+      ],
+      "phone_codriver": [
+       true,
+       0.963,
+       1.0569
+      ],
+      "cola_bottle": [
+       true,
+       0.9611,
+       0.9506
+      ],
+      "cola_can": [
+       true,
+       0.9467,
+       1.0005
+      ],
+      "driver_phone": [
+       true,
+       0.9524,
+       1.1113
+      ]
+     }
+    },
+    "sample_00024": {
+     "new": {
+      "driver": [
+       true,
+       0.9566,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.952,
+       null,
+       0.818
+      ],
+      "phone_codriver": [
+       true,
+       0.9547,
+       1.0114,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9515,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.952,
+       1.0
+      ],
+      "phone_codriver": [
+       true,
+       0.9547,
+       1.0114
+      ],
+      "driver_phone": [
+       true,
+       0.9498,
+       1.0497
+      ]
+     }
+    },
+    "sample_00025": {
+     "new": {
+      "driver": [
+       true,
+       0.9562,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9679,
+       null,
+       0.875
+      ],
+      "baby_seat": [
+       true,
+       0.942,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9517,
+       1.0402,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9554,
+       1.0254
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9679,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.942,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9517,
+       1.0402
+      ]
+     }
+    },
+    "sample_00026": {
+     "new": {
+      "driver": [
+       true,
+       0.9595,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9638,
+       null,
+       1.0
+      ],
+      "phone_codriver": [
+       true,
+       0.9619,
+       1.0459,
+       null
+      ],
+      "cola_bottle": [
+       true,
+       0.96,
+       0.9504,
+       null
+      ],
+      "cola_can": [
+       true,
+       0.9479,
+       1.0107,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9511,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9638,
+       1.0
+      ],
+      "phone_codriver": [
+       true,
+       0.9619,
+       1.0459
+      ],
+      "cola_bottle": [
+       true,
+       0.96,
+       0.9504
+      ],
+      "cola_can": [
+       true,
+       0.9479,
+       1.0107
+      ],
+      "driver_phone": [
+       true,
+       0.953,
+       0.9923
+      ]
+     }
+    },
+    "sample_00027": {
+     "new": {
+      "driver": [
+       true,
+       0.9538,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9636,
+       null,
+       0.875
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9546,
+       1.0372
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9636,
+       1.0
+      ]
+     }
+    },
+    "sample_00028": {
+     "new": {
+      "driver": [
+       true,
+       0.9516,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9423,
+       0.9988,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9517,
+       1.2603,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9553,
+       1.0712
+      ],
+      "suitcase": [
+       true,
+       0.9423,
+       0.9988
+      ],
+      "baby_seat": [
+       true,
+       0.9517,
+       1.2603
+      ]
+     }
+    },
+    "sample_00029": {
+     "new": {
+      "driver": [
+       true,
+       0.945,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9359,
+       1.0746,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9429,
+       0.6863,
+       null
+      ],
+      "baby": [
+       true,
+       0.9316,
+       0.9775,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9511,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9359,
+       1.0746
+      ],
+      "baby_seat": [
+       true,
+       0.9429,
+       0.6863
+      ],
+      "baby": [
+       true,
+       0.9316,
+       0.9775
+      ]
+     }
+    },
+    "sample_00030": {
+     "new": {
+      "driver": [
+       true,
+       0.9562,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.957,
+       null,
+       1.0
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9564,
+       1.0325
+      ],
+      "driver_seatbelt": [
+       true,
+       0.957,
+       0.9699
+      ]
+     }
+    },
+    "sample_00031": {
+     "new": {
+      "driver": [
+       true,
+       0.9592,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9566,
+       null,
+       1.0
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9549,
+       1.1589
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9566,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9569,
+       0.9697
+      ]
+     }
+    },
+    "sample_00032": {
+     "new": {
+      "driver": [
+       true,
+       0.9619,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9576,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9594,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9576,
+       1.0
+      ]
+     }
+    },
+    "sample_00033": {
+     "new": {
+      "driver": [
+       true,
+       0.946,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9361,
+       0.8698,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9361,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9211,
+       1.1036,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9518,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9361,
+       0.8698
+      ],
+      "baby_seat": [
+       true,
+       0.9361,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9211,
+       1.1036
+      ]
+     }
+    },
+    "sample_00034": {
+     "new": {
+      "driver": [
+       true,
+       0.944,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9359,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9239,
+       1.1083,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9504,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9359,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9239,
+       1.1083
+      ]
+     }
+    },
+    "sample_00035": {
+     "new": {
+      "driver": [
+       true,
+       0.9605,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9721,
+       null,
+       0.875
+      ],
+      "suitcase": [
+       true,
+       0.9378,
+       0.9614,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9445,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9394,
+       1.2257,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9572,
+       1.0425
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9721,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9378,
+       0.9614
+      ],
+      "baby_seat": [
+       true,
+       0.9445,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9394,
+       1.2257
+      ]
+     }
+    },
+    "sample_00036": {
+     "new": {
+      "driver": [
+       true,
+       0.9492,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9551,
+       null,
+       0.933
+      ],
+      "suitcase": [
+       true,
+       0.9444,
+       1.0,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9521,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9497,
+       1.022
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9551,
+       1.0755
+      ],
+      "suitcase": [
+       true,
+       0.9444,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9521,
+       1.0
+      ]
+     }
+    },
+    "sample_00037": {
+     "new": {
+      "driver": [
+       true,
+       0.9511,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9531,
+       null,
+       0.933
+      ],
+      "suitcase": [
+       true,
+       0.9431,
+       1.0,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9558,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9503,
+       1.0244
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9531,
+       1.0914
+      ],
+      "suitcase": [
+       true,
+       0.9431,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9558,
+       1.0
+      ]
+     }
+    },
+    "sample_00038": {
+     "new": {
+      "driver": [
+       true,
+       0.9466,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9379,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9224,
+       1.1135,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9467,
+       1.0147
+      ],
+      "baby_seat": [
+       true,
+       0.9379,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9224,
+       1.1135
+      ]
+     }
+    },
+    "sample_00039": {
+     "new": {
+      "driver": [
+       true,
+       0.9516,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9632,
+       null,
+       0.923
+      ],
+      "baby_seat": [
+       true,
+       0.9352,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.928,
+       1.1868,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9543,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9632,
+       0.982
+      ],
+      "baby_seat": [
+       true,
+       0.9352,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.928,
+       1.1868
+      ]
+     }
+    },
+    "sample_00040": {
+     "new": {
+      "driver": [
+       true,
+       0.9453,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9362,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9241,
+       1.0997,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9503,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9362,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9241,
+       1.0997
+      ]
+     }
+    },
+    "sample_00041": {
+     "new": {
+      "driver": [
+       true,
+       0.9572,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.956,
+       1.0353,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9572,
+       1.1436,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9578,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.956,
+       1.0353
+      ],
+      "baby_seat": [
+       true,
+       0.9572,
+       1.1436
+      ]
+     }
+    },
+    "sample_00042": {
+     "new": {
+      "driver": [
+       true,
+       0.9444,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.95,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9494,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.95,
+       1.0
+      ]
+     }
+    },
+    "sample_00043": {
+     "new": {
+      "driver": [
+       true,
+       0.9598,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9593,
+       null,
+       0.875
+      ],
+      "suitcase": [
+       true,
+       0.955,
+       1.0329,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9667,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9585,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9593,
+       0.8796
+      ],
+      "suitcase": [
+       true,
+       0.955,
+       1.0329
+      ],
+      "baby_seat": [
+       true,
+       0.9667,
+       1.0
+      ]
+     }
+    },
+    "sample_00044": {
+     "new": {
+      "driver": [
+       true,
+       0.9559,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9654,
+       0.9835,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9665,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9543,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9654,
+       0.9835
+      ],
+      "baby_seat": [
+       true,
+       0.9665,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9556,
+       1.0581
+      ]
+     }
+    },
+    "sample_00045": {
+     "new": {
+      "driver": [
+       true,
+       0.9535,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9555,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9486,
+       1.0712
+      ],
+      "baby_seat": [
+       true,
+       0.9555,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9295,
+       0.8852
+      ]
+     }
+    },
+    "sample_00046": {
+     "new": {
+      "driver": [
+       true,
+       0.9507,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.949,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.952,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.949,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9642,
+       1.014
+      ]
+     }
+    },
+    "sample_00047": {
+     "new": {
+      "driver": [
+       true,
+       0.9497,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9538,
+       null,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9365,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.923,
+       1.1393,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9484,
+       1.0538
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9538,
+       0.8684
+      ],
+      "baby_seat": [
+       true,
+       0.9365,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.923,
+       1.1393
+      ],
+      "driver_phone": [
+       true,
+       0.9071,
+       0.8297
+      ]
+     }
+    },
+    "sample_00048": {
+     "new": {
+      "driver": [
+       true,
+       0.9458,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9522,
+       null,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9469,
+       1.0,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9519,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9481,
+       1.0698
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9522,
+       1.3056
+      ],
+      "suitcase": [
+       true,
+       0.9469,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9519,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9611,
+       0.9619
+      ]
+     }
+    },
+    "sample_00049": {
+     "new": {
+      "driver": [
+       true,
+       0.9549,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9571,
+       null,
+       0.7
+      ],
+      "suitcase": [
+       true,
+       0.9642,
+       0.9707,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9661,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9554,
+       0.9066
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9571,
+       0.9671
+      ],
+      "suitcase": [
+       true,
+       0.9642,
+       0.9707
+      ],
+      "baby_seat": [
+       true,
+       0.9661,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9651,
+       1.0257
+      ]
+     }
+    },
+    "sample_00050": {
+     "new": {
+      "driver": [
+       true,
+       0.9502,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9516,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9488,
+       1.0377
+      ],
+      "baby_seat": [
+       true,
+       0.9516,
+       1.0
+      ]
+     }
+    },
+    "sample_00051": {
+     "new": {
+      "driver": [
+       true,
+       0.9492,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9512,
+       1.0,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9545,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9545,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9512,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9545,
+       1.0
+      ]
+     }
+    },
+    "sample_00052": {
+     "new": {
+      "driver": [
+       true,
+       0.9527,
+       null,
+       null
+      ],
+      "suitcase": [
+       true,
+       0.9418,
+       1.0,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9555,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9532,
+       1.0
+      ],
+      "suitcase": [
+       true,
+       0.9418,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9555,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9636,
+       1.0225
+      ]
+     }
+    },
+    "sample_00053": {
+     "new": {
+      "driver": [
+       true,
+       0.9539,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9534,
+       null,
+       0.933
+      ],
+      "baby_seat": [
+       true,
+       0.9553,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.949,
+       0.968
+      ],
+      "driver_seatbelt": [
+       true,
+       0.9534,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9553,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.952,
+       0.9884
+      ]
+     }
+    },
+    "sample_00054": {
+     "new": {
+      "driver": [
+       true,
+       0.9525,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.956,
+       null,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9409,
+       1.0,
+       null
+      ],
+      "baby": [
+       true,
+       0.9224,
+       1.0877,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9485,
+       1.0512
+      ],
+      "driver_seatbelt": [
+       true,
+       0.956,
+       0.8619
+      ],
+      "baby_seat": [
+       true,
+       0.9409,
+       1.0
+      ],
+      "baby": [
+       true,
+       0.9224,
+       1.0877
+      ],
+      "driver_phone": [
+       true,
+       0.862,
+       0.925
+      ]
+     }
+    },
+    "sample_00055": {
+     "new": {
+      "driver": [
+       true,
+       0.9539,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9544,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9519,
+       0.9839
+      ],
+      "baby_seat": [
+       true,
+       0.9544,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.955,
+       1.0596
+      ]
+     }
+    },
+    "sample_00056": {
+     "new": {
+      "driver": [
+       true,
+       0.9502,
+       null,
+       null
+      ],
+      "driver_seatbelt": [
+       true,
+       0.948,
+       null,
+       0.714
+      ],
+      "baby_seat": [
+       true,
+       0.9507,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9497,
+       1.0
+      ],
+      "driver_seatbelt": [
+       true,
+       0.948,
+       0.9701
+      ],
+      "baby_seat": [
+       true,
+       0.9507,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9598,
+       1.0633
+      ]
+     }
+    },
+    "sample_00057": {
+     "new": {
+      "driver": [
+       true,
+       0.9521,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9634,
+       0.8176,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9518,
+       1.1891
+      ],
+      "baby_seat": [
+       true,
+       0.9634,
+       0.8176
+      ],
+      "driver_phone": [
+       true,
+       0.8543,
+       0.7244
+      ]
+     }
+    },
+    "sample_00058": {
+     "new": {
+      "driver": [
+       true,
+       0.9566,
+       null,
+       null
+      ],
+      "phone_codriver": [
+       true,
+       0.9586,
+       1.0167,
+       null
+      ],
+      "cola_can": [
+       true,
+       0.9441,
+       0.859,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9529,
+       1.1606
+      ],
+      "phone_codriver": [
+       true,
+       0.9586,
+       1.0167
+      ],
+      "cola_can": [
+       true,
+       0.9441,
+       0.859
+      ],
+      "driver_phone": [
+       true,
+       0.9539,
+       0.9735
+      ]
+     }
+    },
+    "sample_00059": {
+     "new": {
+      "driver": [
+       true,
+       0.9522,
+       null,
+       null
+      ],
+      "baby_seat": [
+       true,
+       0.9571,
+       1.0,
+       null
+      ]
+     },
+     "v1": {
+      "driver": [
+       true,
+       0.9508,
+       1.0
+      ],
+      "baby_seat": [
+       true,
+       0.9571,
+       1.0
+      ],
+      "driver_phone": [
+       true,
+       0.9612,
+       1.1067
+      ]
+     }
+    }
+   }
+  }
+ }
+}
