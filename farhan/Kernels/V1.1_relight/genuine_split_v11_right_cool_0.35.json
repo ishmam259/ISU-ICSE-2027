@@ -1,0 +1,625 @@
+{
+ "genuine": [
+  {
+   "stem": "sample_00001",
+   "genuine": [
+    "baby_seat_orientation"
+   ],
+   "anti": [
+    "suitcase_pose"
+   ],
+   "flipped": [
+    "baby_seat_orientation",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00002",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat",
+    "driver_safety_belt",
+    "suitcase_location"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "driver_safety_belt",
+    "suitcase_location"
+   ]
+  },
+  {
+   "stem": "sample_00004",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat",
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00005",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00011",
+   "genuine": [
+    "baby",
+    "suitcase_pose"
+   ],
+   "anti": [
+    "baby_seat",
+    "suitcase_location"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "suitcase_location",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00013",
+   "genuine": [
+    "baby_seat",
+    "driver_phone"
+   ],
+   "anti": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00016",
+   "genuine": [
+    "baby_seat"
+   ],
+   "anti": [
+    "baby",
+    "baby_seat_orientation",
+    "driver_safety_belt"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00019",
+   "genuine": [
+    "baby_seat"
+   ],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat",
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00020",
+   "genuine": [
+    "baby_seat",
+    "driver_phone",
+    "driver_safety_belt"
+   ],
+   "anti": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_phone",
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00023",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat",
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00024",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat"
+   ]
+  },
+  {
+   "stem": "sample_00025",
+   "genuine": [
+    "baby_seat",
+    "baby_seat_orientation"
+   ],
+   "anti": [
+    "baby"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00026",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat"
+   ]
+  },
+  {
+   "stem": "sample_00028",
+   "genuine": [
+    "baby_seat_orientation"
+   ],
+   "anti": [],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00029",
+   "genuine": [
+    "baby_seat_orientation"
+   ],
+   "anti": [
+    "baby"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00033",
+   "genuine": [
+    "suitcase_pose"
+   ],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00036",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat"
+   ]
+  },
+  {
+   "stem": "sample_00037",
+   "genuine": [
+    "baby_seat_orientation"
+   ],
+   "anti": [],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00039",
+   "genuine": [
+    "driver_safety_belt"
+   ],
+   "anti": [],
+   "flipped": [
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00041",
+   "genuine": [
+    "baby_seat_orientation"
+   ],
+   "anti": [
+    "baby",
+    "suitcase",
+    "suitcase_pose"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat_orientation",
+    "suitcase",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00044",
+   "genuine": [
+    "baby_seat",
+    "driver_phone"
+   ],
+   "anti": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00045",
+   "genuine": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "anti": [
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat_orientation",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00049",
+   "genuine": [
+    "baby_seat",
+    "driver_safety_belt"
+   ],
+   "anti": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00052",
+   "genuine": [
+    "suitcase_pose"
+   ],
+   "anti": [],
+   "flipped": [
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00053",
+   "genuine": [
+    "driver_safety_belt"
+   ],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation",
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00056",
+   "genuine": [
+    "baby"
+   ],
+   "anti": [
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_safety_belt"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation",
+    "driver_safety_belt"
+   ]
+  },
+  {
+   "stem": "sample_00057",
+   "genuine": [
+    "baby_seat"
+   ],
+   "anti": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00059",
+   "genuine": [
+    "baby",
+    "baby_seat_orientation"
+   ],
+   "anti": [
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat_orientation",
+    "driver_phone"
+   ]
+  }
+ ],
+ "anti": [
+  {
+   "stem": "sample_00003",
+   "genuine": [],
+   "anti": [
+    "baby",
+    "suitcase_pose"
+   ],
+   "flipped": [
+    "baby",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00007",
+   "genuine": [],
+   "anti": [
+    "baby",
+    "baby_seat",
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00008",
+   "genuine": [],
+   "anti": [
+    "baby"
+   ],
+   "flipped": [
+    "baby"
+   ]
+  },
+  {
+   "stem": "sample_00009",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00010",
+   "genuine": [],
+   "anti": [
+    "baby",
+    "baby_seat"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat"
+   ]
+  },
+  {
+   "stem": "sample_00012",
+   "genuine": [],
+   "anti": [
+    "baby"
+   ],
+   "flipped": [
+    "baby"
+   ]
+  },
+  {
+   "stem": "sample_00015",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00018",
+   "genuine": [],
+   "anti": [
+    "suitcase",
+    "suitcase_pose"
+   ],
+   "flipped": [
+    "suitcase",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00022",
+   "genuine": [],
+   "anti": [
+    "driver_phone"
+   ],
+   "flipped": [
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00032",
+   "genuine": [],
+   "anti": [
+    "baby"
+   ],
+   "flipped": [
+    "baby"
+   ]
+  },
+  {
+   "stem": "sample_00038",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00042",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00043",
+   "genuine": [],
+   "anti": [
+    "suitcase",
+    "suitcase_pose"
+   ],
+   "flipped": [
+    "suitcase",
+    "suitcase_pose"
+   ]
+  },
+  {
+   "stem": "sample_00046",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00047",
+   "genuine": [],
+   "anti": [
+    "driver_phone"
+   ],
+   "flipped": [
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00048",
+   "genuine": [],
+   "anti": [
+    "baby",
+    "baby_seat_orientation",
+    "driver_phone"
+   ],
+   "flipped": [
+    "baby",
+    "baby_seat_orientation",
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00050",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00051",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  },
+  {
+   "stem": "sample_00054",
+   "genuine": [],
+   "anti": [
+    "driver_phone"
+   ],
+   "flipped": [
+    "driver_phone"
+   ]
+  },
+  {
+   "stem": "sample_00055",
+   "genuine": [],
+   "anti": [
+    "baby_seat_orientation"
+   ],
+   "flipped": [
+    "baby_seat_orientation"
+   ]
+  }
+ ],
+ "other": []
+}

@@ -1,0 +1,81 @@
+{
+ "ref": "v3c",
+ "kid_ref": 0.11687508524225265,
+ "clip60_ref": null,
+ "cands": {
+  "v3c_relight_cool_0.35": {
+   "kid": 0.11532822237192653,
+   "fallbacks": [
+    [
+     "sample_00001",
+     "belt guard: contrast_keep 0.8366"
+    ],
+    [
+     "sample_00023",
+     "belt guard: contrast_keep 0.8033"
+    ],
+    [
+     "sample_00025",
+     "mask check: {'object': 'baby_seat', 'px': 21774, 'edge_corr': 0.9902, 'contrast_keep': 0.0229, 'pass': False}"
+    ],
+    [
+     "sample_00029",
+     "mask check: {'object': 'driver', 'px': 59729, 'edge_corr': 0.9926, 'contrast_keep': 0.1325, 'pass': False}"
+    ],
+    [
+     "sample_00030",
+     "belt guard: contrast_keep 0.7217"
+    ],
+    [
+     "sample_00036",
+     "mask check: {'object': 'baby_seat', 'px': 37509, 'edge_corr': 0.9911, 'contrast_keep': 0.15, 'pass': False}"
+    ],
+    [
+     "sample_00042",
+     "mask check: {'object': 'baby_seat', 'px': 37486, 'edge_corr': 0.9893, 'contrast_keep': 0.1184, 'pass': False}"
+    ],
+    [
+     "sample_00048",
+     "mask check: {'object': 'baby_seat', 'px': 37532, 'edge_corr': 0.9905, 'contrast_keep': 0.0451, 'pass': False}"
+    ],
+    [
+     "sample_00055",
+     "mask check: {'object': 'baby_seat', 'px': 37535, 'edge_corr': 0.9905, 'contrast_keep': 0.1579, 'pass': False}"
+    ]
+   ],
+   "fallback_pct": 0.15,
+   "s_per_img": 1.3560954512333334,
+   "clip60": null,
+   "A": {
+    "dkid": 0.0023823678764003375,
+    "ci90": [
+     -0.003956243657982283,
+     0.008934928399687033
+    ],
+    "kid_ref": 0.11760994088862864,
+    "non_inferior": false,
+    "better": false
+   },
+   "B": {
+    "dkid": -0.004624099575662122,
+    "ci90": [
+     -0.009522065609468578,
+     -3.0594528558447795e-05
+    ],
+    "kid_ref": 0.11174574019673011,
+    "non_inferior": true,
+    "better": true
+   },
+   "all": {
+    "dkid": -0.0015468628703261267,
+    "ci90": [
+     -0.005185644740400131,
+     0.002432541363052241
+    ],
+    "kid_ref": 0.11687508524225265,
+    "non_inferior": true,
+    "better": false
+   }
+  }
+ }
+}

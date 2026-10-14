@@ -1,0 +1,65 @@
+{
+ "ref": "camera_v2",
+ "kid_ref": 0.11414216274117583,
+ "clip60_ref": null,
+ "cands": {
+  "v10_shirt_0.5_belt0.6": {
+   "kid": 0.110982261060113,
+   "fallbacks": [
+    [
+     "sample_00003",
+     "belt guard: contrast_keep 0.4686"
+    ],
+    [
+     "sample_00020",
+     "belt guard: contrast_keep 0.4193"
+    ],
+    [
+     "sample_00023",
+     "mask check: {'object': 'driver', 'px': 56203, 'edge_corr': 0.9526, 'contrast_keep': 0.1058, 'pass': False}"
+    ],
+    [
+     "sample_00049",
+     "belt guard: contrast_keep 0.4599"
+    ],
+    [
+     "sample_00054",
+     "mask check: {'object': 'driver_phone', 'px': 592, 'edge_corr': 0.5536, 'contrast_keep': 1.8211, 'pass': False}"
+    ]
+   ],
+   "fallback_pct": 0.08333333333333333,
+   "s_per_img": 1.8101382826166665,
+   "clip60": null,
+   "A": {
+    "dkid": -0.003076969412485475,
+    "ci90": [
+     -0.0053018742225677375,
+     -0.0010412596324832048
+    ],
+    "kid_ref": 0.1162819837918243,
+    "non_inferior": true,
+    "better": true
+   },
+   "B": {
+    "dkid": -0.0032686604299394517,
+    "ci90": [
+     -0.005253148562565202,
+     -0.0011543292174977639
+    ],
+    "kid_ref": 0.10717453856548564,
+    "non_inferior": true,
+    "better": true
+   },
+   "all": {
+    "dkid": -0.0031599016810628378,
+    "ci90": [
+     -0.004891401957588059,
+     -0.001565874759558872
+    ],
+    "kid_ref": 0.11414216274117583,
+    "non_inferior": true,
+    "better": true
+   }
+  }
+ }
+}

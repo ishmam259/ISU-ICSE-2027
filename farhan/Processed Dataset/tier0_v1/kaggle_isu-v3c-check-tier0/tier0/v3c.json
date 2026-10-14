@@ -1,0 +1,150 @@
+{
+ "ref": "identity",
+ "kid_ref": 0.1369264932019547,
+ "clip60_ref": null,
+ "cands": {
+  "v3c": {
+   "kid": 0.11687508524225265,
+   "fallbacks": [],
+   "fallback_pct": 0.0,
+   "s_per_img": 0.0422588379499994,
+   "clip60": null,
+   "A": {
+    "dkid": -0.022529577072792684,
+    "ci90": [
+     -0.036404573052125785,
+     -0.010604345526562864
+    ],
+    "kid_ref": 0.14013951796142132,
+    "non_inferior": true,
+    "better": true
+   },
+   "B": {
+    "dkid": -0.017744672223461766,
+    "ci90": [
+     -0.031649167010637094,
+     -0.006897359644431785
+    ],
+    "kid_ref": 0.12949041242019188,
+    "non_inferior": true,
+    "better": true
+   },
+   "all": {
+    "dkid": -0.02005140795970206,
+    "ci90": [
+     -0.028310123046483903,
+     -0.011543864554147935
+    ],
+    "kid_ref": 0.1369264932019547,
+    "non_inferior": true,
+    "better": true
+   },
+   "validity_fail": [
+    [
+     "sample_00003",
+     "{'object': 'driver_phone', 'px': 603, 'edge_corr': 0.3749, 'contrast_keep': 3.7822, 'pass': False}"
+    ],
+    [
+     "sample_00005",
+     "{'object': 'driver_phone', 'px': 323, 'edge_corr': 0.4323, 'contrast_keep': 1.0, 'pass': False}"
+    ],
+    [
+     "sample_00007",
+     "{'object': 'driver_phone', 'px': 614, 'edge_corr': 0.4015, 'contrast_keep': 2.5519, 'pass': False}"
+    ],
+    [
+     "sample_00008",
+     "{'object': 'driver_phone', 'px': 613, 'edge_corr': 0.2896, 'contrast_keep': 2.5352, 'pass': False}"
+    ],
+    [
+     "sample_00010",
+     "{'object': 'suitcase', 'px': 8233, 'edge_corr': 0.7699, 'contrast_keep': 0.0987, 'pass': False}"
+    ],
+    [
+     "sample_00014",
+     "{'object': 'driver_phone', 'px': 614, 'edge_corr': 0.4046, 'contrast_keep': 3.6692, 'pass': False}"
+    ],
+    [
+     "sample_00016",
+     "{'object': 'driver_phone', 'px': 613, 'edge_corr': 0.3232, 'contrast_keep': 3.1813, 'pass': False}"
+    ],
+    [
+     "sample_00019",
+     "{'object': 'suitcase', 'px': 5652, 'edge_corr': 0.6452, 'contrast_keep': 0.0702, 'pass': False}"
+    ],
+    [
+     "sample_00021",
+     "{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.6758, 'contrast_keep': 0.0252, 'pass': False}"
+    ],
+    [
+     "sample_00022",
+     "{'object': 'driver_phone', 'px': 614, 'edge_corr': 0.27, 'contrast_keep': 2.7525, 'pass': False}"
+    ],
+    [
+     "sample_00023",
+     "{'object': 'cola_can', 'px': 575, 'edge_corr': 0.7761, 'contrast_keep': 0.0845, 'pass': False}"
+    ],
+    [
+     "sample_00027",
+     "{'object': 'driver', 'px': 55916, 'edge_corr': 0.7978, 'contrast_keep': 0.0623, 'pass': False}"
+    ],
+    [
+     "sample_00028",
+     "{'object': 'suitcase', 'px': 5651, 'edge_corr': 0.3995, 'contrast_keep': 0.4914, 'pass': False}"
+    ],
+    [
+     "sample_00030",
+     "{'object': 'driver_seatbelt', 'px': 3590, 'edge_corr': 0.5327, 'contrast_keep': 0.2447, 'pass': False}"
+    ],
+    [
+     "sample_00035",
+     "{'object': 'suitcase', 'px': 7718, 'edge_corr': 0.731, 'contrast_keep': 0.0263, 'pass': False}"
+    ],
+    [
+     "sample_00037",
+     "{'object': 'driver_seatbelt', 'px': 4285, 'edge_corr': 0.7822, 'contrast_keep': 0.1669, 'pass': False}"
+    ],
+    [
+     "sample_00043",
+     "{'object': 'suitcase', 'px': 6166, 'edge_corr': 0.6743, 'contrast_keep': 0.1666, 'pass': False}"
+    ],
+    [
+     "sample_00045",
+     "{'object': 'driver_phone', 'px': 614, 'edge_corr': 0.3702, 'contrast_keep': 3.2205, 'pass': False}"
+    ],
+    [
+     "sample_00047",
+     "{'object': 'driver_phone', 'px': 592, 'edge_corr': 0.3689, 'contrast_keep': 3.0183, 'pass': False}"
+    ],
+    [
+     "sample_00048",
+     "{'object': 'driver_seatbelt', 'px': 4932, 'edge_corr': 0.7901, 'contrast_keep': 0.1691, 'pass': False}"
+    ],
+    [
+     "sample_00049",
+     "{'object': 'suitcase', 'px': 6166, 'edge_corr': 0.7711, 'contrast_keep': 0.1551, 'pass': False}"
+    ],
+    [
+     "sample_00053",
+     "{'object': 'driver', 'px': 56214, 'edge_corr': 0.5702, 'contrast_keep': 0.245, 'pass': False}"
+    ],
+    [
+     "sample_00054",
+     "{'object': 'driver_phone', 'px': 592, 'edge_corr': 0.1792, 'contrast_keep': 2.2479, 'pass': False}"
+    ],
+    [
+     "sample_00055",
+     "{'object': 'driver', 'px': 59780, 'edge_corr': 0.5804, 'contrast_keep': 0.2678, 'pass': False}"
+    ],
+    [
+     "sample_00057",
+     "{'object': 'driver_phone', 'px': 614, 'edge_corr': 0.399, 'contrast_keep': 3.6723, 'pass': False}"
+    ],
+    [
+     "sample_00058",
+     "{'object': 'driver', 'px': 59738, 'edge_corr': 0.5875, 'contrast_keep': 0.1655, 'pass': False}"
+    ]
+   ]
+  }
+ }
+}

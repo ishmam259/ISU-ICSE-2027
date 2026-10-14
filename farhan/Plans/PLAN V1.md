@@ -49,11 +49,19 @@ own (each 2× T4). Each person should be able to work from this file + `CLAUDE.m
 ## 1. Non-negotiables (both people, every run)
 
 1. **Validity is a hard gate** (CLAUDE.md §0.8). Never add, remove, move or reshape a person or object; never make a belt,
-   phone, bottle, can, suitcase, baby seat or baby invisible; never change a colour class (black/white shirt, yellow/grey
-   suitcase, black/white phone); never edit faces or clothing (there is no face or shirt sub-mask to protect them).
+   phone, bottle, can, suitcase, baby seat or baby invisible. **Updated 2026-10-13 (Lev's ruling of 2026-10-03, via
+   Ishmam's TEAM_UPDATE):** these 20 features must keep their ground-truth value: `driver_phone`, `driver_safety_belt`,
+   `codriver_safety_belt`, `passenger_codriver`, `passenger_codriver_head_angle`, `passenger_rear_seat_left/right`,
+   `passenger_rear_left/right_head_angle`, `passenger_rear_left/right_safety_belt`,
+   `phone/colabottle/colacan_codriver_seat`, `suitcase`, `suitcase_location`, `suitcase_pose`, `baby_seat`,
+   `baby_seat_orientation`, `baby` (= the kit's `public_features()`). **Everything else may change, including clothing
+   type and t-shirt colour**, emotion, gender, environment and lighting. Clothing-colour edits are therefore allowed
+   (the old "never change a colour class / never edit clothing" rule is withdrawn); the belt must keep its place and
+   shape and stay visible.
 2. **Never use a scene's own real photo at generation time.** Real photos may be used only pooled and fitted on half A.
-3. **Belt-contrast edits stay out** until the organisers answer the email (Farhan's decision). Enforced as a test: the
-   `driver_seatbelt` contrast vs camera_v2 must stay ≥ 0.9 in every image of every family (§3.3).
+3. **Belt guard stays** (belt presence is fixed by Lev's ruling; its look is not covered yet, question in the combined
+   email). The `driver_seatbelt` contrast_keep vs the reference must stay ≥ 0.9 (§3.3). A darker shirt *under* the
+   belt is a clothing edit, not a belt edit, and is allowed as long as the guard holds.
 4. **Same measurement for everyone**: the shared evaluation template (§3.2). No one-off scoring scripts.
 5. **Halves for anything fitted to the real photos**: fit on half A, decide on half B
    (`Processed Dataset/splits_v1/paired_halves.json`). Failure is decided on all 60 with flip confirmation (§4.3), not
@@ -138,7 +146,7 @@ Reference generator for every comparison: **camera_v2** ("ref"). P0 must run, P1
 |---|---|---|---|---|---|---|---|---|
 | **V1.0_targeted-appearance** | F | Mask-based, label-aware edits, each family scored separately: **(a)** rear-cabin and baby-seat zone shading from depth-based occluders (bounded by §3.3.3); **(b)** light on small objects: specular glare/reflection on phone, can/bottle and suitcase from a plausible light direction, incl. phone screen on/off glow; **(c)** baby-seat fabric shading/texture (colour class kept). Levels of (a) and (b) calibrated on region statistics pooled from half-A photos (rear-zone luminance ratio, frequency of highlights), so edits move *toward* the photos. Strengths (1–2 per family) chosen at T0 on validity + realism only, **never on Qwen**. Belt contrast only behind `--belt` (off); seat-fabric swaps wait for the organisers ("interior look and feel", README:63) | Occlusion-like shading and glare break the industrial VLM's weak spots (rear luggage, baby seat, small objects) | 3.0 | **Confirmed D+ − D− ≥ 3, D− ≤ 2, and ≥ 2 confirmed D+ are genuine** on features of objects the family edited (§4.3); validity 100% with ≤ 5% fallback; realism non-inferior (§4.3.3) | A family with no confirmed net gain after one T1 round (2 strengths), or > 2% check failures after one fix → drop it | entry conditions | **P0** |
 | **V1.1_relight-depth** | F | Depth-based relighting at **constant mean exposure** (the real camera auto-exposes to 88–98): window light direction, hardness, colour temperature; cast shadows from depth only. One capped low-light variant with camera_v2 gain noise | Light redistribution adds visual diversity and some VLM difficulty without costing realism | 2.0 | CLIP (fixed 60) ↑ ≥ 0.02 **or** confirmed net failure gain ≥ 3 (§4.3); realism non-inferior; validity 100% | Every setting that moves failure or diversity fails non-inferiority → keep only a mild variation for V1.2 | entry conditions | P1 |
-| **V1.2_diversity-sweep** | F | Seeded per-scene variation strength λ ∈ {0, 0.25, 0.5, 1} over the kept V1.0 + V1.1 parameters, sampled within the spread of the half-A photos; all at T0 (CPU), then one T1 for the chosen λ; the assembled **C1** then gets T2 | Variation within the real photos' own spread raises CLIP diversity at little realism cost | 1.0 (+ 2 for C1's T2) | Some λ with CLIP (fixed 60) ↑ ≥ 0.03 and realism non-inferior | No such λ → λ = 0 | V1.0, V1.1 | P1 |
+| ~~**V1.2_diversity-sweep**~~ **CLOSED 2026-10-13 (Farhan): superseded by TEAM_UPDATE task 4 (edits stacked on v3c); code kept (`DiversityTranslator`, Tier-0 `--clip`), smoke-tested only, no result counted** | F | Seeded per-scene variation strength λ ∈ {0, 0.25, 0.5, 1} over the kept V1.0 + V1.1 parameters, sampled within the spread of the half-A photos; all at T0 (CPU), then one T1 for the chosen λ; the assembled **C1** then gets T2 | Variation within the real photos' own spread raises CLIP diversity at little realism cost | 1.0 (+ 2 for C1's T2) | Some λ with CLIP (fixed 60) ↑ ≥ 0.03 and realism non-inferior | No such λ → λ = 0 | V1.0, V1.1 | P1 |
 | **V1.3_photoreal-st-pilot** | I | Structure-preserving photoreal style transfer (WCT2 first; AdaIN-type fallback), style references from **half-A** photos by global statistics (never the scene's own photo), outside protected masks or at low weight inside. Avoid double colour correction: run with camera_v2's LUT off, or use LUT-matched references. **One round**, T0 then T1 | A learned texture transfer adds realism the LUT cannot. Honest note: the paper's NST gain (FID −4.8%) is smaller than camera_v1's own (−6.8%), so this bar is expected to fail | 2.0 | ΔKID vs ref ≤ −10% (bootstrap CI excludes 0) on half B **or** R_win ≥ 10/16 vs ref; validity 100% with ≤ 5% fallback; ≤ 1 s/image T4; SAM rule §3.3.5 | Not met after one round → drop; go/no-go into PLAN V2 | entry conditions | P1 |
 | **V1.4_sd15-controlnet-pilot** | I | SD1.5 + ControlNet (canny + depth) img2img, strength {0.2, 0.35}, 15 steps, fp16, prompts per lighting setting (no scene identity), protected masks composited back from camera_v2 with feathering and a halo check; **10 scenes** (5 paired from half A, 5 synthetic with passengers) × 4 configs, then the best 2 configs at T1. Practical notes: pad 540 → 544 and crop back; the provided "canny" is anti-aliased Freestyle lines, so compare with OpenCV Canny on the render; check depth orientation (near = bright for ControlNet-depth); use the `stable-diffusion-v1-5/stable-diffusion-v1-5` mirror (the runwayml repo was taken down), pin commits, record licences (CreativeML OpenRAIL-M, ControlNet v1.1) | Strong structure conditioning, low strength and masks keep geometry (unlike the editors in the ISU-Test paper) and give the biggest realism gain | 3.0 | ≥ 1 config passes §3.3 on 10/10 scenes **and** wins a **blind test**: ≥ 10 pairs vs camera_v2, left/right randomised, Farhan prefers diffusion in ≥ 8. Then at T1: ΔKID ≤ −20% vs ref (CI excludes 0), validity 100% with ≤ 5% fallback; s/image incl. model load reported (est. 3–6 s on T4) | No config passes on the 10 → drop diffusion; budget moves in PLAN V2 | entry conditions | **P0** |
 | **V1.5_validity-review** | I | **(a)** For each V1 family, a graded ladder (strength 0 → "object unrecognisable") on ≈ 20 scenes; Ishmam marks where each object stops being recognisable → per-class τ and the relative luminance floor. **(b)** For every candidate: contact sheet of **all 60 scored scenes** + 40 random synthetic scenes with ≥ 1 passenger + the 20 lowest by our check, judged valid/invalid with reasons; Farhan reviews Ishmam's candidates and Ishmam reviews Farhan's. **(c)** Per changed scene: is the flip genuine or anti, and on which object | Automated checks miss what a person sees; cross-review catches each person's blind spots | 0 (CPU) | Every candidate has a signed-off review in its NOTES.md; any invalid image found by eye → a new automated check or a fix before the candidate counts | – | masks_v2, every candidate | **P0** |
@@ -220,7 +228,7 @@ contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU,
    `/kaggle/input`, downloads the pinned SD1.5 + ControlNet weights) to catch verification or internet problems early.
    V1.4 local prototypes and the V1.5(a) ladders can start before the template is ready.
 3. **In parallel**: F runs V1.0 (P0), then V1.1; I runs V1.4 pilot (P0) and V1.5 (P0), then V1.3 (P1).
-4. F: V1.2 once V1.0/V1.1 are decided → classical candidate C1 at T2.
+4. ~~F: V1.2 once V1.0/V1.1 are decided → classical candidate C1 at T2.~~ Closed 2026-10-13: the kept V1.0/V1.1 edits are stacked on v3c instead (TEAM_UPDATE task 4).
 5. Close V1: `## Conclusion` (every experiment, every objective, verdict) → PLAN V2 (learned translation and full
    diffusion only if their pilots passed; finalist selection).
 
@@ -247,12 +255,12 @@ contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU,
 
 ## 8. Open items (Farhan decides)
 
-- **Organiser email**, drafted, not sent. Add three questions to it: (i) seat and interior **texture** changes vs
-  "interior look and feel" (README:63); (ii) whether **clothing colour** may change (README:160 cites it as a diversity
-  example; the schema marks it must-preserve); (iii) whether efficiency divides by 60 or by 1,060. **Mark the SAM
-  threshold question most urgent**: V0.4b shows even colour-only matching scores 0.20, so a 0.1 threshold would remove
-  the camera layer that every V1 family sits on.
-- **Registration** (team: Farhan + Ishmam, Track A): not done.
+- **Organiser email** (updated 2026-10-13): one combined email with Ishmam's, drafted in
+  `Competition Info & Starter Files/Organiser email draft - allowed transforms.md`; **Ishmam reviews it before it goes
+  out**. Clothing colour is answered (allowed, Lev 2026-10-03) and dropped. Kept: SAM threshold and how validity is
+  used (most urgent), belt appearance, interior textures, efficiency ÷60 vs ÷1,060, use of the 60 real photos, labels
+  as generator input.
+- **Registration**: done. Team **IUT_event_horizon** (Farhan + Ishmam), Track A (Lev's welcome email).
 - **Base Kaggle dataset**: now public (CLAUDE.md §8 still says private). Keep public, or make it private and share it
   with Ishmam's accounts.
 - **Ishmam's Kaggle usernames**: add to CLAUDE.md §8 when known.
@@ -285,3 +293,79 @@ contingency ≈ 23 GPU-h, well inside the weekly quotas. People's time, not GPU,
 | R14/edit 12 | SD1.5 practical notes; defined blind test |
 | edit 15 | V1.1 at constant mean exposure; low light one capped variant |
 | §5 cuts | Shirt prints dropped; phone glow merged into (b); T2 diversity runs dropped; dusk not the main V1.1 setting |
+
+---
+
+## Conclusion (written 2026-10-14 by Farhan's line; Ishmam writes the next plan)
+
+V1 ran from 2026-10-13 to 2026-10-14. Mid-plan two things changed its course: Lev's ruling (2026-10-03, learned
+2026-10-13: 20 fixed features, clothing colour allowed) and Ishmam taking over planning with TEAM_UPDATE tasks 1-5
+(v3c cross-checks and stacking our edits on v3c). Every number below is on the 60 scored scenes with our eval template
+(Qwen2.5-VL-3B **fp32**, all 1,060 labels, flip confirmation by 2 jittered copies, §4.3), unless marked otherwise.
+Row ids refer to `EXPERIMENTS.md`; details and per-scene flips are in each kernel's `NOTES.md`.
+
+### Results
+
+**Reference and entry runs**
+
+| Id | Run | Qwen | Confirmed vs ref (D+ / D− / net, genuine) | FID / KID | Other | Verdict |
+|---|---|---|---|---|---|---|
+| E1.0-ref | camera_v2 vs camera_safe | 50 vs 47 | 3 / 0 / +3, 2 | 124.2 / 0.113 | SAM 0.248; mask check 60/60 | camera_v2 = V1 reference |
+
+**Our edit families on camera_v2 (ref = camera_v2, 50/60)**
+
+| Id | Setting | Qwen | D+ / D− / net, genuine | FID / KID | Tier-0 fallback | Verdict |
+|---|---|---|---|---|---|---|
+| E1.0 | shade 0.2 | 49 | 1 / 2 / −1, 0 | 119.9 / 0.108 | 2% | drop |
+| E1.0 | shade 0.4 | 47 | 1 / 4 / −3, 1 | **118.4 / 0.105** | 3% | drop (best KID) |
+| E1.0 | glare 0.2 | 47 | 0 / 0 / 0, 0 | 123.8 / 0.113 | 2% | drop |
+| E1.0 | fabric 0.2 | 48 | 0 / 1 / −1, 0 | 123.6 / 0.113 | 0% | drop |
+| E1.0 | **fabric 0.4** | **52** | **3 / 1 / +2, 3** | 124.1 / 0.113 | 0% | drop (closest: all 3 gains genuine, on the baby seat it edits) |
+| E1.0-T0 | glare 0.4 | – | – | – | 30% | dropped at Tier-0 |
+| E1.0-shirt-T0 | dark shirt 0.5/0.8 × belt floor 0.9/0.6 | – | – | (meaningless) | 8–17% | **invalid**: colour-guessed shirt mask darkened skin/face; parked |
+| E1.1 | relight right_cool 0.5 | 43 | 2 / 5 / −3, 0 | 119.0 / 0.112 | 3% | drop |
+| E1.1 | relight right_cool 0.35 | 48 | 1 / 3 / −2, 0 | **116.9** / 0.107 | 2% | drop (best FID) |
+| E1.1-T0 | left_soft, left_hard, lowlight, right_soft | – | – | ΔKID +0.003 to +0.021 | 2–10% | dropped at Tier-0 |
+| E1.2 | diversity sweep λ | – | – | – | – | closed, superseded by task 4 (smoke only) |
+| E1.6 | Qwen-7B 4-bit proxy | identity 37, camera_v2 36 (7B) | – | – | 0/60 unparseable | pilot passes, **cost 2.2 GPU-h / 120 answers > 1** → not routine |
+
+**Ishmam's v3c (seed 0, rebuild, 60 images in `shared/v3c_seed0_60/`) — TEAM_UPDATE tasks 3-4**
+
+| Id | Check | Result |
+|---|---|---|
+| E-v3c-3a | Our mask check vs the render | **34/60 pass** (camera_v2 60/60). Fails: driver_phone 11 (edges smeared), suitcase 7 (contrast 3–49%), belt 3 + driver 4 (white shirts painted black), can 1 |
+| E-v3c-3b | fp32 Qwen-3B, all 1,060 labels | **54/60** (Ishmam fp16: 56/60). vs camera_v2: D+ 8 / D− 1 / net +7, 7 genuine → passes §4.3. FID 120.0, KID 0.117, SAM 0.386, CLIP fixed-60 0.094 |
+| E-v3c-3b × 3a | Where v3c's gains come from | **6 of 8 confirmed D+ sit on an object our mask check flagged** (suitcase 21, 35, 49; phone 47; belt on blackened shirt 27, 30). Clean gains: 00000, 00034 |
+| E-v3c-3c | Qwen-7B proxy | **v3c 27/60 vs camera_v2 36/60**: v3c's failures do not transfer to the stronger VLM |
+| E-v3c-3d | Genuine/anti split of v3c's 54 failures | 40 genuine, 14 anti (camera_v2: 29 / 21 of 50) |
+| E-v3c-4-T0 | Our edits stacked on v3c (ref v3c), Tier-0 | pass: fabric 0.2, 0.4 (0 fallbacks). drop: shade 0.4 (ΔKID +0.006), glare 0.2 (25% fallback), fabric 0.6 (27%), relight 0.35 (15%) |
+| E-v3c-4 | Stacked T1 vs v3c (54/60) | fabric 0.2: **52/60, D+ 0 / D− 3, net −3** → drop. fabric 0.4: **53/60, D+ 1 / D− 2, net −1, 0 genuine** → drop. Realism unchanged (FID 120.5 / 122.7). **No V1 edit adds failures on top of v3c: task 4 closed** |
+
+### Observations
+
+1. **Realism and Qwen-3B failure pull in opposite directions for every appearance edit we made.** Shading (E1.0),
+   relighting (E1.1) and fabric on v3c (E-v3c-4) all raised realism or left it equal and **lost** confirmed failures
+   (D− 3–5). The more photo-like the image, the more Qwen answers correctly, because the failure "truth" is Qwen's
+   answer on the real photo. Our realism layers are therefore realism wins, not attacks.
+2. **The only clean attack we found is object-specific texture**: fabric 0.4 on camera_v2 gained 3 confirmed genuine
+   flips, all on the baby seat it edits (baby / baby_seat / orientation, scenes 21, 34, 40), at no realism cost — but
+   net +2, one short of the bar, and it did not carry over onto v3c (0.2: net −3, 0.4: net −1, E-v3c-4).
+3. **v3c's lead on Qwen-3B is largely validity-sensitive.** Most of its extra confirmed failures coincide with a fixed-
+   feature object becoming hard to see (suitcase blending into the seat, smeared phone) or a belt on a newly black
+   shirt. On Qwen-7B it fails *less* than camera_v2 (27 vs 36). Whether those images are valid under Lev's ruling is
+   the key open question for the next plan; our mask check (AUC 0.986 on V0.3's ladder) flags them, SAM does not.
+4. **Shirt colour is allowed but needs a real clothing mask.** A colour guess near the belt hits skin and face
+   (E1.0-shirt-T0). v3c already recolours shirts (white → black) as a side effect.
+5. **Evaluation facts confirmed in V1:** fp32 vs fp16 Qwen differs by ~2 scenes on v3c (54 vs 56) and on identity
+   (50 vs 52, Ishmam); Moondream is not repeatable even within a run across candidates (23 → 59, E1.0), never rank on
+   it; the 7B proxy costs ~28–37 s/answer on 2× T4.
+6. **Process:** Tier-0 on Kaggle CPU (no quota) caught every unusable setting before GPU time; Kaggle allows at most
+   **2 GPU batch sessions per account** (a third push errors with no log); always lint (pyflakes) before a push.
+
+### Open questions for the next plan (Ishmam decides)
+
+- Is v3c valid where our mask check fails (suitcase/phone/belt)? If not, fix v3c (protect suitcase/phone like the
+  belt) and re-run E-v3c-3a/3b with the same kernels (one run).
+- Is Qwen-7B (or a larger VLM) a better proxy for the unseen industrial VLM than Qwen-3B? It reverses the v3c ranking.
+- Email sent by Ishmam 2026-10-14; Lev's answers on SAM validity, efficiency and auxiliary inputs gate the submission.
+- Fabric 0.4: worth one more strength/object variant (e.g. suitcase texture) on the final generator, or stop?

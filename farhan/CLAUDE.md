@@ -47,11 +47,11 @@ with something written here, his latest instruction wins.
 | Output format | `submissions/<team>/{simulated,generated,reference,labels}/` + `generation_times.json`; one generated RGB image per simulated image, same size (960×540), framing, viewpoint; `generated/<stem>.png` pairs with `simulated/<stem>_sim.png` |
 | Deadline | **27 Nov 2026** participant submission (time/timezone not stated — ask organisers; we plan in Asia/Dhaka, UTC+6, assuming the earliest reading); 4 Dec 2026 solution paper |
 | Submissions | Single final submission through a platform announced later; automated integrity/reproducibility checks + manual review |
-| Team | Solo: Farhan Tahsin Khan (team name: <fill in when registering>) |
+| Team | **IUT_event_horizon**: Ishmam Tahmid (team leader, writes the plans/tasks in `../TEAM_UPDATE.md` from 2026-10-13) + Farhan Tahsin Khan |
 | External data | Allowed if documented and license-compliant |
 | Pretrained models | Allowed (incl. LLMs, VLMs, diffusion, img2img) if declared, reproducible, within token/compute limits |
 | Ranking | Pareto non-dominance sorting across contestants; final failure evaluation adds an **industrial VLM** (unseen) |
-| Registration | Email lev.sorokin@tum.de, subject "ISU-Challenge Registration Track A/B" — not yet done (Farhan sends it) |
+| Registration | Done (Lev's welcome email). Organiser contact: lev.sorokin@tum.de; questions go in one combined team email, reviewed by Ishmam before sending |
 | Compute | **Kaggle 2× T4 (16 GB each)** per account: ~30 GPU-h/week, 12 h per session. Local: RTX 3050 Laptop 4 GB (smoke tests only). Final efficiency is re-measured on AWS `g6e.2xlarge` (1× L40S 48 GB) |
 
 ### 1a. Rules that shape how we build
@@ -63,6 +63,12 @@ with something written here, his latest instruction wins.
 - "If a transformation changes the semantic or geometric structure of the scene such that the provided segmentation or
   other required ground-truth labels are no longer valid, the generated scene does not satisfy the Track A validity
   requirements." (README FAQ) → website: "won't score".
+- **Lev's ruling (email 2026-10-03, via Ishmam):** these 20 features must keep their value: `driver_phone`,
+  `driver_safety_belt`, `codriver_safety_belt`, `passenger_codriver`, `passenger_codriver_head_angle`,
+  `passenger_rear_seat_left/right`, `passenger_rear_left/right_head_angle`, `passenger_rear_left/right_safety_belt`,
+  `phone/colabottle/colacan_codriver_seat`, `suitcase`, `suitcase_location`, `suitcase_pose`, `baby_seat`,
+  `baby_seat_orientation`, `baby` (= `public_features()`). **Everything else may change, incl. clothing type and t-shirt
+  colour**, emotion, gender, environment, lighting. Shirt colour is a strong lever (dark shirt under a belt).
 - Allowed: "textures and materials; illumination and environmental conditions; passenger appearance and clothing"
   (README). LLMs/VLMs/diffusion allowed "provided that the resulting scenes are realistic, reproducible, and
   semantically valid. Any required model or API dependencies must be declared" (README FAQ).
@@ -310,7 +316,9 @@ worked and why, citing experiment ids and numbers). The Conclusion is the main i
 
 Team: **Farhan Tahsin Khan** (Kaggle `farhantahsinkhan`; this folder, PLAN V1 F-experiments) and **Ishmam Tahmid**
 (team leader, owns the repo github.com/ishmam259/ISU-ICSE-2027; his Track A work is `../track_a/sim2real/`, see
-`../TEAM_UPDATE.md`: ControlNet Pipeline 1 + attacks, Qwen failure 0.794, FID 120, SAM IoU ~0.52). PLAN V1 splits work by
+`../TEAM_UPDATE.md`; main candidate since 2026-10-13: Pipeline 2 student **v3c**, full 1,060 folder with the 1,060-label
+prompt: Qwen failure 0.917, KID 0.113, FID 118.0, SAM IoU 0.650, 0.21 s/image). **From 2026-10-13 Ishmam writes the plans:
+Farhan's tasks are "Tasks for Farhan" in `../TEAM_UPDATE.md`.** PLAN V1 splits work by
 method family (F: classical stack, evaluation, submissions; I: style transfer / diffusion pilots, validity review).
 
 - Git: team repo github.com/ishmam259/ISU-ICSE-2027 (this folder is `farhan/`; migrated 2026-10-13 with full history from the old private repo Farhan41229/isu-challenge). Work on branch `farhan/migration` until it is merged. Run all commands from `farhan/`. Commit after each finished run with its `EXPERIMENTS.md` row.

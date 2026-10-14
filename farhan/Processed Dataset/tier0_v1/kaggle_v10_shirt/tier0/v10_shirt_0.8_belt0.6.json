@@ -1,0 +1,77 @@
+{
+ "ref": "camera_v2",
+ "kid_ref": 0.11414216274117583,
+ "clip60_ref": null,
+ "cands": {
+  "v10_shirt_0.8_belt0.6": {
+   "kid": 0.11120121093209212,
+   "fallbacks": [
+    [
+     "sample_00003",
+     "mask check: {'object': 'driver_phone', 'px': 603, 'edge_corr': 0.5522, 'contrast_keep': 3.0856, 'pass': False}"
+    ],
+    [
+     "sample_00023",
+     "mask check: {'object': 'driver_seatbelt', 'px': 4882, 'edge_corr': 0.8974, 'contrast_keep': 0.0905, 'pass': False}"
+    ],
+    [
+     "sample_00030",
+     "mask check: {'object': 'driver', 'px': 56998, 'edge_corr': 0.806, 'contrast_keep': 0.0405, 'pass': False}"
+    ],
+    [
+     "sample_00039",
+     "belt guard: contrast_keep 0.3904"
+    ],
+    [
+     "sample_00047",
+     "mask check: {'object': 'driver_phone', 'px': 592, 'edge_corr': 0.4569, 'contrast_keep': 2.2371, 'pass': False}"
+    ],
+    [
+     "sample_00049",
+     "mask check: {'object': 'driver_seatbelt', 'px': 4720, 'edge_corr': 0.9156, 'contrast_keep': 0.1411, 'pass': False}"
+    ],
+    [
+     "sample_00054",
+     "mask check: {'object': 'driver_phone', 'px': 592, 'edge_corr': 0.3478, 'contrast_keep': 2.0499, 'pass': False}"
+    ],
+    [
+     "sample_00056",
+     "belt guard: contrast_keep 0.4973"
+    ]
+   ],
+   "fallback_pct": 0.13333333333333333,
+   "s_per_img": 1.7444197302666662,
+   "clip60": null,
+   "A": {
+    "dkid": -0.0027313769032355495,
+    "ci90": [
+     -0.005633598627893343,
+     0.0005816460559194363
+    ],
+    "kid_ref": 0.1162819837918243,
+    "non_inferior": true,
+    "better": false
+   },
+   "B": {
+    "dkid": -0.0031981028906806763,
+    "ci90": [
+     -0.005419549441052473,
+     -0.0007566037629597622
+    ],
+    "kid_ref": 0.10717453856548564,
+    "non_inferior": true,
+    "better": true
+   },
+   "all": {
+    "dkid": -0.002940951809083714,
+    "ci90": [
+     -0.00502917871141817,
+     -0.0012029195317041978
+    ],
+    "kid_ref": 0.11414216274117583,
+    "non_inferior": true,
+    "better": true
+   }
+  }
+ }
+}

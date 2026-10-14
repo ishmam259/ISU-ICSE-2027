@@ -214,7 +214,8 @@ def st_gen(data):
              "cli_seconds_per_scene": total / 60, "hardware": "kaggle cpu (1 process)"}, indent=1))
         log(f"gen DONE {role}={name}: {len(todo)} images, {total / len(todo):.3f} s/image")
         import repro_check
-        r = repro_check.make(name, data)
+        r = repro_check.make(name, data, stems=[s for s in repro_check.STEMS if s in set(todo)] or todo[:20])
+        # only scenes this run generated: v3c exists for the 60 paired scenes only (isu-v3c-t1 v1 crashed on 00060)
         REP.mkdir(parents=True, exist_ok=True)
         (REP / f"repro_{name}.json").write_text(json.dumps(r, indent=1))
         log(f"repro hashes {name}: {len(r['hashes'])} scenes, versions {r['versions']}")

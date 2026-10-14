@@ -1,0 +1,61 @@
+{
+ "ref": "camera_v2",
+ "kid_ref": 0.11414216274117583,
+ "clip60_ref": 0.10234394669532776,
+ "cands": {
+  "v12_lam_0.5": {
+   "kid": 0.10920193829820057,
+   "fallbacks": [
+    [
+     "sample_00000",
+     "belt guard: contrast_keep 0.8043"
+    ],
+    [
+     "sample_00015",
+     "mask check: {'object': 'driver', 'px': 59612, 'edge_corr': 0.9762, 'contrast_keep': 0.0025, 'pass': False}"
+    ],
+    [
+     "sample_00023",
+     "belt guard: contrast_keep 0.3956"
+    ],
+    [
+     "sample_00049",
+     "mask check: {'object': 'driver', 'px': 55254, 'edge_corr': 0.9636, 'contrast_keep': 0.1757, 'pass': False}"
+    ]
+   ],
+   "fallback_pct": 0.06666666666666667,
+   "s_per_img": 1.837003512233334,
+   "clip60": 0.11272929608821869,
+   "A": {
+    "dkid": -0.0049941704905824835,
+    "ci90": [
+     -0.011761202326087083,
+     0.0023832480711223
+    ],
+    "kid_ref": 0.1162819837918243,
+    "non_inferior": true,
+    "better": false
+   },
+   "B": {
+    "dkid": -0.004436395836999729,
+    "ci90": [
+     -0.011320829829914758,
+     0.0014142419489701265
+    ],
+    "kid_ref": 0.10717453856548564,
+    "non_inferior": true,
+    "better": false
+   },
+   "all": {
+    "dkid": -0.004940224442975261,
+    "ci90": [
+     -0.009488666662887035,
+     0.0001171308780477442
+    ],
+    "kid_ref": 0.11414216274117583,
+    "non_inferior": true,
+    "better": false
+   }
+  }
+ }
+}
