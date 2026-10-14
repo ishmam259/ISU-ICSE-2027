@@ -143,7 +143,8 @@ def _v3c_dir():
     import os
     if os.environ.get("ISU_V3C"):
         return Path(os.environ["ISU_V3C"])
-    hit = next(Path("/kaggle/input").rglob("sample_00000.png"), None) if Path("/kaggle/input").exists() else None
+    hits = [h for h in Path("/kaggle/input").rglob("sample_00000.png") if "v3c" in str(h).lower()]         if Path("/kaggle/input").exists() else []                    # other attached outputs hold sample_00000.png too
+    hit = hits[0] if hits else None
     if hit is None:
         raise FileNotFoundError("v3c images not attached (set ISU_V3C or attach Ishmam's dataset)")
     return hit.parent
@@ -185,6 +186,7 @@ class StackTranslator(Translator):
 
 
 V3C_STACK = {"v3c_shade_0.4": {"shade": 0.4}, "v3c_glare_0.2": {"glare": 0.2}, "v3c_fabric_0.2": {"fabric": 0.2},
+             "v3c_fabric_0.4": {"fabric": 0.4}, "v3c_fabric_0.6": {"fabric": 0.6},
              "v3c_relight_cool_0.35": {"relight": {"side": 1, "s": 0.35, "hard": 8, "temp": -1.0}}}
 
 

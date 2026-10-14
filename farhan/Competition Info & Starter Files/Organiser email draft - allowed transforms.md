@@ -1,4 +1,4 @@
-# DRAFT — combined team email (Farhan + Ishmam). NOT SENT. Ishmam reviews it before it goes out.
+# Combined team email (Farhan + Ishmam). **APPROVED by Ishmam 2026-10-14** (question 7 added at his request). NOT SENT YET: Farhan sends it.
 
 Merged 2026-10-13 from Farhan's draft and Ishmam's SAM-validity question (TEAM_UPDATE.md). Dropped: the clothing-colour
 question (answered by Lev on 2026-10-03: clothing type and colour may change). Question order = urgency.
@@ -35,6 +35,9 @@ remaining questions, most urgent first.
 6. **The 60 real photos.** May they be used as target-domain training data (colour statistics, style transfer,
    fine-tuning an image model)? May a generator use a scene's *own* real photo when translating that scene? We assume
    the final evaluation re-runs our generator on scenes without real photos, so we currently do not.
+7. **Auxiliary inputs at final evaluation.** When our generator is re-run on scenes without real photos, will the depth
+   maps, canny edge maps and instance segmentation masks be provided for those scenes, as they are in the base dataset?
+   Our generator conditions on them.
 
 Thank you very much for organising the challenge.
 

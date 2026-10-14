@@ -3,7 +3,8 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- Farhan: V1.1 relight T1 (right_cool 0.5 + 0.35 vs camera_v2; T0 passed after belt fix), Kaggle kernel nasreenakhter229/isu-v1-1-relight, pushed 2026-10-13
+- Farhan: v3c cross-check (task 3): isu-v3c-check-tier0 (CPU, mask check), isu-v3c-t1 (fp32 Qwen + 1,060 labels, main), nasreenakhter229/isu-v3c-proxy-7b (Qwen-7B); pushed 2026-10-14
+- Farhan: edits stacked on v3c (task 4) Tier-0: isu-v3c-stack-tier0 (CPU, shade/glare/fabric 0.2-0.6/relight vs v3c); pushed 2026-10-14
 
 ## Best scores (Track A objectives)
 
