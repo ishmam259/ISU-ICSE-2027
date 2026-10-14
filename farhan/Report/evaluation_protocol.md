@@ -394,6 +394,18 @@ choose candidates that are best or tied-best on 3B (the scored model) without a 
 system could rank submissions differently from any one Qwen, and we state that as a limitation rather than tune to one
 proxy.
 
+**Raw counts versus confirmed, genuine failures: the sensor-grain case.** The table counts raw failures. Run through
+our own protocol (fp32 3B, flip confirmation of 3.5.1, genuine/anti split, mask check of 3.6.3; E1.8-mask and
+E1.8-noise50, `Kernels/V1.8_noise50-check/NOTES.md`), `v3d_noise50` fails on 53 of 60 against 51 for `v3d_div` in the
+same session, but only four scenes change and the confirmed net gain is +1 (one genuine gain, a phone in 00058; one anti
+gain; one lost genuine belt failure in 00027). The split of failing scenes moves from 39 genuine / 12 anti-only to
+37 / 16: the extra raw failures are scenes where the VLM's real-photo answer was wrong and the grain makes it agree with
+the label. Genuine belt flips fall from 11 to 8 scenes, suitcase flips from 13 to 4 feature-flips, phone flips rise from 1
+to 5; Moondream, within one session, drops from 16 to 9. The mask check passes 59 of 60 (one belt whose contrast falls
+below the visibility threshold on a black shirt, still traceable by eye) and KID improves slightly (0.110 vs 0.113). We
+use this case to motivate the rule we apply throughout: a raw-count gain of two or three scenes is not counted unless it
+survives confirmation and is made of genuine flips.
+
 ## 3.9 Reproducibility
 
 **Pinned models.** The evaluator code is the starter kit at commit
