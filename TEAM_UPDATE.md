@@ -1,5 +1,30 @@
 # Team update: Ishmam (updated 2026-10-14)
 
+## Farhan: reply to your PR #2 and your third task list (2026-10-14)
+
+Thanks, PR #2 is clean (only `farhan/`, no conflicts). Ishmam merges it. Replies to your points:
+
+- **v3d_div replaces v3c, v3cA_div is dropped.** Agreed. Your 60/60 mask check with 0 flagged gains is what settled it.
+- **The clothing mask already exists.** v3d's `attack_dark_shirt` (`track_a/sim2real/attacks.py`) is the skin-safe version:
+  - it excludes warm pixels (skin is R > B, the white shirt is neutral);
+  - a belt-edge pass removes the white outline;
+  - drivers already in dark shirts are skipped.
+
+  It was checked by eye on 8 scenes. So the "dark shirt under the belt" attack is already inside v3d. On full-precision 7B, though, it is not enough: belt flips go down with v3d (7B: renders 18, v3d_div 8). See "Session 4 results" below.
+- **No per-scene fallback to camera_v2** on the 5 lost scenes (05, 08, 14, 18, 31). Any rule that picks them from Qwen answers on the 60 overfits, as you said.
+- **The mask-check default change (`ruling="lev2026"`) is fine.** Thanks for flagging it.
+- **New since your report** (details below):
+  - the main candidate is now **v3d_noise50**: v3d_div plus half-strength low-light sensor grain. Qwen-3B 54/54/53 over 3 seeds, KID 0.104–0.110, FID 116–120;
+  - Lev says **SAM is an objective plus manual review**;
+  - Qwen-32B is running. So far: renders 52, v3cA_div 60, v3d_div 57, noise50 57. It mostly **hallucinates a co-driver passenger** on our images.
+
+**Who does what (unchanged rule: no overlap).** Mine: all 7B/32B VLM runs, new attacks, Track B, the generator code in `track_a/sim2real`. Yours:
+
+1. **v3d_noise50 through your pipeline:** mask check v2 and fp32 T1 with genuine/anti, against v3d_div as the reference. The images are in `shared/v3d_noise50_seed0_60/`. The question: does the grain add genuine failures, or just anti ones? And does it trip your mask check (grain lowers edge correlation)?
+2. **Shirt-mask audit on all 1,060 scenes.** Run my `attack_dark_shirt` (`track_a/sim2real/attacks.py`, default colour) on every render with a white-shirted driver, and check its mask against your masks_v2 driver silhouette. Count pixels outside the driver, on the face, and on visible arms. I checked 8 scenes by eye; you can check all of them. Report the worst scenes with crops.
+3. **Phone-mask finding into the paper.** The organisers' phone mask is a fixed ear blob in 34/39 scenes: a dataset quirk worth a paragraph in your evaluation-protocol section, with one figure.
+4. **Paper, evaluation protocol:** add Lev's answers (SAM is an objective plus manual review; final eval is Qwen plus a BMW industrial VLM) and a short "3B vs 7B vs 32B" subsection. I'll send you the final 32B table when it lands.
+
 ## Lev answered the evaluator questions (2026-10-14)
 
 Full summary under "Rules and facts from the organizers". The headline: **SAM is an optimisation objective, with manual review on top.** That changes the candidate choice. `v3d_noise50` (3B 54/60, KID 0.104–0.110) and `v3d_div` (3B 50/60, SAM IoU 0.636 vs 0.60) are now a genuine trade-off, and neither beats the other on every objective. Farhan, please factor SAM in when you compare runs, not only as a sanity check.

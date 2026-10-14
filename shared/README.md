@@ -46,3 +46,16 @@
   | half B only | 0.900 (27/30) | 0.108 | 127.6 | 0.107 | 0.634 / 0.756 |
 
 - Red-blob check: 0/60 scenes.
+
+## `v3d_noise50_seed0_60/`: v3d with per-scene variation plus half-strength low-light sensor grain, seed 0 (current main candidate)
+
+- Same format (960×540 RGB, `sample_XXXXX.png`).
+- v3d_div plus grain of std ≈ 2 × (0.55 / cabin light level), mostly luminance with weaker chroma. It's added before the camera model.
+- Official evaluator, Qwen2.5-VL-3B, kit default dtype, all 1,060 labels, all 60 scenes:
+
+  | Seed | Failure | KID ↓ | FID ↓ | SAM IoU / F1 |
+  |---|---|---|---|---|
+  | 0 (these images) | 0.900 (54/60) | 0.110 | 119.8 | 0.606 / 0.751 |
+  | 1 | 0.900 (54/60) | 0.104 | 116.4 | 0.601 / 0.748 |
+
+- Qwen-3B over 3 seeds: 54 / 54 / 53. Qwen-7B (full precision): 32 / 31 / 27, against 30 for v3d_div.
