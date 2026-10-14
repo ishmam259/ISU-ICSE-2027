@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- Farhan: TEAM_UPDATE task 4 T1, fabric 0.2 / 0.4 stacked on v3c vs v3c (`farhantahsinkhan/isu-v3c-stack-t1`, main, 2x T4), pushed 2026-10-14
+- Farhan: nothing in flight (TEAM_UPDATE tasks 1-5 done 2026-10-14)
 
 ## Best scores (Track A objectives)
 

@@ -339,7 +339,7 @@ Row ids refer to `EXPERIMENTS.md`; details and per-scene flips are in each kerne
 | E-v3c-3c | Qwen-7B proxy | **v3c 27/60 vs camera_v2 36/60**: v3c's failures do not transfer to the stronger VLM |
 | E-v3c-3d | Genuine/anti split of v3c's 54 failures | 40 genuine, 14 anti (camera_v2: 29 / 21 of 50) |
 | E-v3c-4-T0 | Our edits stacked on v3c (ref v3c), Tier-0 | pass: fabric 0.2, 0.4 (0 fallbacks). drop: shade 0.4 (ΔKID +0.006), glare 0.2 (25% fallback), fabric 0.6 (27%), relight 0.35 (15%) |
-| E-v3c-4 | Stacked T1 vs v3c (54/60) | fabric 0.2: **52/60, D+ 0 / D− 3, net −3** → drop. fabric 0.4: *in flight* |
+| E-v3c-4 | Stacked T1 vs v3c (54/60) | fabric 0.2: **52/60, D+ 0 / D− 3, net −3** → drop. fabric 0.4: **53/60, D+ 1 / D− 2, net −1, 0 genuine** → drop. Realism unchanged (FID 120.5 / 122.7). **No V1 edit adds failures on top of v3c: task 4 closed** |
 
 ### Observations
 
@@ -349,7 +349,7 @@ Row ids refer to `EXPERIMENTS.md`; details and per-scene flips are in each kerne
    answer on the real photo. Our realism layers are therefore realism wins, not attacks.
 2. **The only clean attack we found is object-specific texture**: fabric 0.4 on camera_v2 gained 3 confirmed genuine
    flips, all on the baby seat it edits (baby / baby_seat / orientation, scenes 21, 34, 40), at no realism cost — but
-   net +2, one short of the bar, and it did not carry over onto v3c at 0.2.
+   net +2, one short of the bar, and it did not carry over onto v3c (0.2: net −3, 0.4: net −1, E-v3c-4).
 3. **v3c's lead on Qwen-3B is largely validity-sensitive.** Most of its extra confirmed failures coincide with a fixed-
    feature object becoming hard to see (suitcase blending into the seat, smeared phone) or a belt on a newly black
    shirt. On Qwen-7B it fails *less* than camera_v2 (27 vs 36). Whether those images are valid under Lev's ruling is
