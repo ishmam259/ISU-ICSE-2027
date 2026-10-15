@@ -26,10 +26,11 @@ Same kit prompt, same failure logic (generated vs real photo, Lev's 20 features)
 | LLaVA-OneVision-7B | 21 | 23 | 26 |
 | Pixtral-12B | 39 | 36 | 39 |
 | Gemma 3 12B | 48 | 48 | 43 |
-| Llama 3.2 11B Vision | not valid: it answers in prose, and 29 of the 60 real photos can't be parsed. A retry with a "JSON only" line is running. | | |
+| Llama 3.2 11B Vision (prompt + "JSON object only" line) | 36 | 34 | 35 |
 
 - **No family separates v3d_div from v3e_div,** and most don't separate them from the untouched renders. The judges flip on these scenes whatever we do. Our gain is on Qwen, and it may not transfer to the BMW model.
-- The belt is the most-flipped feature across families.
+- The belt is the most-flipped feature across families. On Llama, belt flips go from 8 on the renders to 14 (v3d_div) and 16 (v3e_div): the dark-shirt attack transfers to the belt, even though the totals don't move.
+- Llama's first run answered in prose (29 of 60 real photos unparseable). The retry adds one line, the same for every image, and all answers parse.
 - Raw files: `shared/judges_2026-10-15/`.
 
 ### Track B: driver_phone and driver_gender
