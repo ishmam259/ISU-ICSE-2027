@@ -217,6 +217,24 @@ def varied_light(img, classes, var):
     return np.clip(img.astype(np.float32) * gain * wb, 0, 255).astype(np.uint8)
 
 
+def sensor_grain(img, exposure, strength=0.5, seed=0, shadow=None):
+    """Low-light sensor grain (session 4b/4c "noise"): luminance noise of std 4 * (0.55 / exposure) plus 0.4x that
+    in chroma, blended in at `strength` (1.0 = v3d_noise, 0.5 = v3d_noise50). With shadow=(lo, hi) the grain only
+    goes where the blurred luminance is below `hi` (full below `lo`): lit regions and their edges stay clean,
+    which is what SAM sees."""
+    rng = np.random.default_rng(seed + 7)
+    f = img.astype(np.float32)
+    s = 4.0 * (0.55 / exposure)
+    noisy = np.clip(f + rng.normal(0, s, img.shape[:2]).astype(np.float32)[..., None]
+                    + rng.normal(0, s * 0.4, img.shape).astype(np.float32), 0, 255).astype(np.uint8).astype(np.float32)
+    w = np.float32(strength)
+    if shadow is not None:
+        lo, hi = shadow
+        lum = cv2.GaussianBlur(f @ np.array([0.299, 0.587, 0.114], np.float32), (0, 0), 7)
+        w = strength * np.clip((hi - lum) / (hi - lo), 0, 1)[..., None]
+    return np.clip(f + w * (noisy - f), 0, 255).astype(np.uint8)
+
+
 # suitcase_camo makes a fixed feature (suitcase) hard to see and adds no failures: v3d no longer uses it.
 # suitcase_blend is suitcase_camo plus unprotecting the suitcase, so diffusion re-renders it
 # as seat-like fabric instead of only changing its flat colour.

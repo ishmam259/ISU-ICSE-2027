@@ -27,7 +27,7 @@ import torchvision
 from PIL import Image
 
 from .attacks import (INPUT_ATTACKS, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light, scene_variation,
-                      varied_light)
+                      sensor_grain, varied_light)
 from .camera_model import apply_camera
 from .data import load_real, load_sim
 from .segmentation import class_map, load_canny, load_depth
@@ -294,7 +294,7 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
 
 @torch.inference_mode()
-def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d"):
+def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None):
     """The v3d generator: per-scene shirt colour -> student -> restore protected regions
     -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
 
@@ -302,6 +302,8 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d"):
     is deterministic. Use it with the v3d student and camera/LED models fitted on data.HALF_A.
     shirt="v3e" swaps in the whole-shirt mask (attacks.attack_dark_shirt_v3e); use it with
     segmentation.use_masks_v2(), which decodes all 1,060 scenes correctly. Everything else is v3d.
+    grain > 0 adds low-light sensor grain before the camera model (attacks.sensor_grain; 0.5 = v3d_noise50),
+    optionally only in the shadows (grain_shadow=(lo, hi)).
     """
     from .camera_model import add_led_dots
     from .segmentation import protect_mask
@@ -324,7 +326,10 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d"):
     gen = y[0, :, :h, :w].float().clamp(0, 1).permute(1, 2, 0).cpu().numpy() * 255
     m = protect_mask(data_dir, stem)[..., None]
     gen = np.clip(m * inp.astype(np.float32) + (1 - m) * gen, 0, 255).astype(np.uint8)
-    gen = apply_camera(varied_light(gen, classes, var), camera, seed)
+    gen = varied_light(gen, classes, var)
+    if grain > 0:
+        gen = sensor_grain(gen, var["exposure"], grain, seed, grain_shadow)
+    gen = apply_camera(gen, camera, seed)
     return add_led_dots(gen, led, seed)
 
 
