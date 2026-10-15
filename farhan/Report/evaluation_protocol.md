@@ -64,6 +64,15 @@ region covering. The code applies no threshold; the organisers' example validato
 image. The rules additionally state that a transformation that changes the semantic or geometric structure makes the scene
 invalid. We return to the adequacy of the SAM check in 3.6.
 
+**3.1.1 Organiser clarifications (Lev Sorokin, email of 2026-10-14).** (i) SAM structural validity is one of the
+optimisation objectives, with no pass/fail threshold, and the generated images are also reviewed manually. In practice
+SAM is a fifth objective next to failure, realism, diversity and efficiency, and a structurally wrong image can still be
+removed by eye. (ii) The final failure evaluation uses Qwen and an industrial VLM from BMW that is not shared with
+participants; the organisers recommend benchmarking against stronger models, which is why we report Qwen2.5-VL at 3B, 7B
+and 32B (3.8.1). (iii) `generation_times.json` goes where the evaluator code expects it (the submission root). (iv)
+Earlier (2026-10-03) the organisers fixed which 20 features must keep their value (`public_features()`); everything else,
+including clothing type and colour, may change. The validity check of 3.6 follows that ruling from version 2 on.
+
 ## 3.2 Numerical precision of the VLM: fp16 produces fake failures
 
 The evaluator's default failure VLM is Moondream2; the organisers advised Qwen2.5-VL-3B-Instruct (discussion with the
@@ -253,16 +262,42 @@ renders) passed **34 of 60** images (E-v3c-3a). The 26 flags and our reading of 
 | Flagged object (number of images) | What we saw | Verdict |
 |---|---|---|
 | suitcase (7) | contrast 3 to 49%; the suitcase blended into the seat | a real violation (the suitcase is a fixed feature); the cause, a deliberate camouflage, was removed in `v3d` |
-| driver phone (11) | edges smeared in our crops | mostly a false alarm by eye in the three frames checked (00008, 00047, 00054); our crops showed the neck, so the crop placement is a `TODO` to check |
+| driver phone (11) | edges smeared in our crops | mostly a false alarm by eye in the three frames checked (00008, 00047, 00054); explained: the organiser phone mask marks the neck in lap/hand scenes (3.6.4) |
 | belt on a newly black shirt (3), driver (4) | white shirts painted black; the belt stays visible | allowed by the ruling (clothing colour may change); the check, not the image, is wrong |
 | cola can (1) | not examined | `TODO` |
 
 Two properties of the check therefore conflict with the ruling: it treats a recoloured shirt as a change to the
 `driver` object, and it judges the belt's contrast *relative to the render* rather than whether it is visible against its
-new surroundings. A second version of the check is being built (TEAM_UPDATE task 2): a shirt recolour must not fail
-`driver`; the belt is judged on visibility in the generated image itself; the phone crop is corrected. `TODO` fill in
-the v2 definition, its thresholds, its ladder AUC and how many of the 26 flags remain on `v3c` when it is done. Until
-then every claim about validity of a recoloured or camouflaged image is stated together with the version of the check.
+new surroundings. **Version 2 of the check** (`ruling="lev2026"`, now the default; E1.7-mask) follows the ruling: the `driver` is judged
+on its silhouette only (edge correlation on a band around the outline, no colour or contrast term), the driver belt on
+its visibility in the generated image itself (per 24-row band, at least 25% of the pixels around the belt differ from it
+by at least 20 RGB levels; at least half of the bands visible), and the phone is skipped (3.6.4). The fixed objects
+`suitcase` and `cola_can` keep the version-1 rule. The calibrated thresholds and the ladder AUC of 3.6.2 are those of
+version 1; version 2 changes only which objects are tested and how.
+
+| Generator (60 seed-0 images vs renders) | version 1 | version 2 | remaining flags (version 2) |
+|---|---|---|---|
+| `camera_v2` | 60 | 60 | none |
+| `v3c` | 34 | 50 | suitcase 7, driver 2 (05, 58), cola can 2 |
+| `v3cA_div` | 37 | 49 | suitcase 9, driver 2 (05, 58) |
+| `v3d_div` | 46 | **60** | none |
+
+All remaining flags are the suitcase camouflage that `v3d` removed, plus two driver silhouettes to be checked by eye. One
+weakness is new: once the belt is no longer compared with the render, a flat paint-over of the belt in the shirt colour
+is caught in only 1 of 7 ladder scenes, so belts are also reviewed by eye. Every validity claim in this paper names the
+version of the check it used.
+
+**3.6.4 A dataset quirk: the phone mask is a fixed ear blob.** The organisers' instance segmentation labels
+`driver_phone` with a blob at the driver's ear in **34 of the 39** paired scenes where the phone is present (bounding box
+x 626-667, y 211-287 in all 34), wherever the phone actually is. When the rendered phone is held at the ear (00006, 00009)
+the label is correct; when it lies in the lap or the hand (00008, 00047, 00054 and others) the label marks the neck and
+chin, and the real phone pixels are labelled `driver` (Figure 3.x). The class id is not the cause: the decoded raw colour
+matches id 15 in the legend. Two consequences: any mask-based check of the phone tests skin, which is why version 1
+flagged the phone in 11 `v3c` images that were fine by eye; and a generator that protects the phone region using this
+mask protects the neck instead and leaves the phone unprotected. We therefore skip the phone in the mask check and review
+it by eye; a phone mask from a detector is future work.
+
+![Figure 3.x: organiser phone mask (green) against the render; lap/hand scenes mark the neck](figures/phone_mask_vs_render.jpg)
 
 ## 3.7 Realism testing
 
@@ -333,6 +368,43 @@ real-photo answers makes a new candidate cost 60 answers (about 30 min). (ii) We
 "no loss beyond noise" has no numeric definition yet. `TODO` run the E0.3 invisible perturbations on the 7B model and
 state the threshold; 7B on `camera_v2 + fabric 0.4` (30/60) and `v11_right_cool_0.35` (36/60) vs `camera_v2` 36/60 is done (E1.7-7b, neither transfers); 7B on `v3d_div` is Ishmam's full-precision run
 (TEAM_UPDATE tasks 3 and 4).
+
+### 3.8.1 3B vs 7B vs 32B
+
+Qwen2.5-VL-32B (full precision, run by Ishmam Tahmid with the official failure logic and all 1,060 labels; raw per-scene
+answers in `shared/vlm_32b_failures_2026-10-14.json`) completes the picture. Failures of 60; the 3B and 7B columns
+of this table are Ishmam's full-precision runs of the same session, so they differ by one or two scenes from our
+fp32/4-bit numbers above.
+
+| Image set | 3B | 7B | 32B | most frequent 32B flips (scenes) |
+|---|---|---|---|---|
+| untouched renders | 52 | 36 | 52 | belt 27, co-driver passenger 25, suitcase 23, phone on co-driver seat 22 |
+| `v3cA_div` | 52 | 28 | **60** | suitcase 38, co-driver passenger 37, belt 29 |
+| `v3d_div` | 50 | 30 | 57 | suitcase 37, co-driver passenger 32, belt 25 |
+| `v3d_noise50` | **54** | 32 | 57 | suitcase 38, co-driver passenger 33, belt 31 |
+| `v3d_noise70` | 53 | **37** | 53 | suitcase 33, co-driver passenger 33, belt 33 |
+
+Three observations. (i) **Failure is not monotone in model size.** The 7B model fails least; the 32B model already
+fails on 52 of 60 untouched renders, so it leaves a headroom of only 8 scenes. (ii) **Each size fails for a different
+reason.** On 3B our new failures come from the belt and the phone, on 7B almost only from the belt read as absent (the
+only flip that transfers from 3B to 7B, E1.7-transfer), and on 32B from hallucinated passengers and objects: a co-driver
+(25 on renders, 32 to 37 on our images) and a suitcase (23 to 33-38). (iii) **The rankings disagree.** `v3cA_div` is last
+on 7B and first on 32B; added sensor grain changes nothing on 32B and helps on 3B. We therefore report all three sizes and
+choose candidates that are best or tied-best on 3B (the scored model) without a clear loss on 7B and 32B. The unseen BMW
+system could rank submissions differently from any one Qwen, and we state that as a limitation rather than tune to one
+proxy.
+
+**Raw counts versus confirmed, genuine failures: the sensor-grain case.** The table counts raw failures. Run through
+our own protocol (fp32 3B, flip confirmation of 3.5.1, genuine/anti split, mask check of 3.6.3; E1.8-mask and
+E1.8-noise50, `Kernels/V1.8_noise50-check/NOTES.md`), `v3d_noise50` fails on 53 of 60 against 51 for `v3d_div` in the
+same session, but only four scenes change and the confirmed net gain is +1 (one genuine gain, a phone in 00058; one anti
+gain; one lost genuine belt failure in 00027). The split of failing scenes moves from 39 genuine / 12 anti-only to
+37 / 16: the extra raw failures are scenes where the VLM's real-photo answer was wrong and the grain makes it agree with
+the label. Genuine belt flips fall from 11 to 8 scenes, suitcase flips from 13 to 4 feature-flips, phone flips rise from 1
+to 5; Moondream, within one session, drops from 16 to 9. The mask check passes 59 of 60 (one belt whose contrast falls
+below the visibility threshold on a black shirt, still traceable by eye) and KID improves slightly (0.110 vs 0.113). We
+use this case to motivate the rule we apply throughout: a raw-count gain of two or three scenes is not counted unless it
+survives confirmation and is made of genuine flips.
 
 ## 3.9 Reproducibility
 

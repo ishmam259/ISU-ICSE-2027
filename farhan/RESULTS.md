@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- (none from Farhan; second task list finished 2026-10-14)
+- (none from Farhan; third task list finished 2026-10-14: E1.8-mask, E1.8-noise50, E1.8-shirt)
 - **Shared default changed 2026-10-14:** `Scripts/validity_check.py` now defaults to `ruling="lev2026"` (driver: silhouette only; belt: absolute visibility vs its new surroundings; phone skipped because the organisers' phone mask is a fixed ear blob). This also changes the guards in `targeted.py` (V1.0/V1.1 edits) for future runs. `ruling="v1"` reproduces all earlier results
 
 ## Best scores (Track A objectives)
@@ -14,11 +14,11 @@ All on the 60 scored scenes, our eval template (Qwen2.5-VL-3B **fp32**, all 1,06
 | Objective | Kernel / experiment | Value | Notes |
 |---|---|---|---|
 | Failure rate (qwen), any | v3c (Ishmam) / E-v3c-3b | **54/60 = 0.900** | Ishmam's fp16 run: 56/60. **6 of its 8 confirmed gains over camera_v2 sit on objects our mask check flags** (suitcase, phone, belt): validity question open |
-| Failure rate (qwen), clean | **v3d_div (Ishmam) / E1.7-v3d** | **51/60 = 0.850** | 60/60 pass mask check v2; vs camera_v2 50/60: D+ 8 (all on clean scenes) / D- 5 / net +3, fails the D- <= 2 rule. v3cA_div also 51/60 but 3 gains on flagged scenes |
+| Failure rate (qwen), clean | **v3d_div (Ishmam) / E1.7-v3d** | **51/60 = 0.850** | 60/60 pass mask check v2; v3d_noise50 53/60 (E1.8-noise50) but only net +1 confirmed, gain is anti failures (37 genuine / 16 anti vs 39 / 12), Moondream 9 vs 16, mask 59/60 -> not counted as better; vs camera_v2 50/60: D+ 8 (all on clean scenes) / D- 5 / net +3, fails the D- <= 2 rule. v3cA_div also 51/60 but 3 gains on flagged scenes |
 | Failure rate (Qwen-7B proxy) | camera_v2 / E1.6 | 36/60 | relight 0.35 36/60 (net 0), fabric 0.4 30/60 (E1.7-7b); v3c only 27/60 (E-v3c-3c): v3c's failures do not transfer to the stronger VLM |
 | Failure rate (moondream) | – | – | Not repeatable across sessions (E0.4); only compared within one run, never ranked |
 | Realism (FID) | v11_right_cool_0.35 / E1.1 | **116.9** | KID 0.107. v3c 120.0, camera_v2 124.2, renders 133.2 |
-| Realism (KID) | v10_shade_0.4 / E1.0 | **0.105** | FID 118.4, R_win 15/16. Costs Qwen failures (net −3) |
+| Realism (KID) | v10_shade_0.4 / E1.0 | **0.105** | v3d_noise50 0.110 vs v3d_div 0.113 (E1.8-noise50). FID 118.4, R_win 15/16. Costs Qwen failures (net −3) |
 | Diversity (CLIP, fixed 60) | v11_right_cool / E1.1 | 0.110 | v3cA_div 0.106, camera_v2 0.102, v3d_div 0.101, v3c 0.094. Hamming fixed at 0.2806 if all 60 fail (V0.1) |
 | Efficiency (s/image) | v3c (Ishmam) | 0.15 | camera_v2 0.37, V1.0/V1.1 edits 1.3–1.8 (CPU, incl. guards). The evaluator divides by 60: ×17.7 |
 
