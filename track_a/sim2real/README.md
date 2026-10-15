@@ -157,6 +157,7 @@ Results on the 60 scored scenes, same machine, with v3d_div rebuilt alongside as
 | v3e_div | 0.867 (52) | 31 | 0.114 | 119.7 | 0.632 / 0.754 | 9 / 6 |
 | v3d_div | 0.933 (56) | 30 | 0.113 | 119.4 | 0.635 / 0.756 | 14 / 8 |
 
+- **Full 1,060 folder (`FINAL_v3e_div`):** official failure 0.867, KID 0.113, FID 119.7, SAM IoU / F1 0.649 / 0.782, 189 s for 1,060 images on one GPU (0.18 s/image).
 - **The two are equal within VLM noise.** v3d_div scored 50/60 on 3B on an earlier machine and 56/60 here.
 - **v3e is visually cleaner where manual review will look:** no half-painted sleeves.
 - Which one is the candidate is decided by Farhan's genuine/anti check (the T1 in `farhan/`).
@@ -181,4 +182,7 @@ This matches the ISU-Test paper's finding for NanoBanana, GPT-Image-1 and Cosmos
   - v3d/v3e are conditioned on that canny and depth.
 - **Depth maps.** `depth/png` is distance (near = dark) with salt noise, so it is median-filtered and inverted for ControlNet.
 - **Timing file location.** The evaluator reads `generation_times.json` from the **submission root**, but the README says `generated/`. We write both.
+- **Seconds per scene counts only the scored scenes.** `track_a_metrics.efficiency` divides `total_seconds` by the number of *executed* scenes: the 60 with a real photo, not the 1,060 generated.
+  - A full folder therefore reports 17.7× its real per-image time. FINAL_v3e_div: 189 s for 1,060 images, which is 0.18 s/image, but the report says 3.15 s/scene.
+  - We keep `generation_times.json` honest (all 1,060). This is a question for the organisers.
 - **Evaluator environment.** The evaluator needs `transformers>=4.57,<5` and `huggingface_hub<1.0`. Newer `diffusers` needs a newer hub, so keep the evaluator in its own environment. If TensorFlow is installed, set `USE_TF=0`.
