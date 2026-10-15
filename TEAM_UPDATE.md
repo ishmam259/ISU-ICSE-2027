@@ -43,7 +43,17 @@ Two-question prompt on the 60 real photos; the classifier (leave-one-driver-out)
 
 - Qwen-32B is worse than 7B on phone (75% / 70%).
 - Florence-2 as a phone detector: 65–72%.
-- Running now: InternVL3 speed sweep (8B at lower input size, 2B, 1B), to see how much latency we can cut without losing the phone accuracy.
+- **InternVL3 size sweep** (same 60 photos and prompt):
+
+  | VLM for the 2 questions | Gender | Phone | VLM latency/image | Hybrid feature acc. / exact |
+  |---|---|---|---|---|
+  | InternVL3-8B, full input | 100% | 93.3% | 0.55 s | 96.8% / 53.3% |
+  | InternVL3-8B, input resized to 448 wide | 100% | 93.3% | 0.44 s | 96.8% / 53.3% |
+  | **InternVL3-2B, full input** | 100% | **95.0%** | **0.33 s** | **96.9% / 53.3%** |
+  | InternVL3-2B, input 896 wide | 100% | 91.7% | 0.27 s | 96.7% / 51.7% |
+  | InternVL3-1B | 100% | 61.7% | 0.29 s | 94.8% / 31.7% |
+
+  **InternVL3-2B is the Track B pick:** the same accuracy as 8B at 60% of the latency. 95.0% vs 93.3% is one photo, so treat it as a tie. Gender at 100% is three drivers, so it says little about the withheld set.
 
 **Farhan, your task 1 now covers three sets:** run T1 + genuine/anti on v3e_noise50 as well as v3e_div and v3d_div. If noise50's extra failures are mostly anti flips, as they were on v3d (your E1.8), the grain stays out.
 
