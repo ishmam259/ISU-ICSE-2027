@@ -1,4 +1,44 @@
-# Team update: Ishmam (updated 2026-10-14)
+# Team update: Ishmam (updated 2026-10-15)
+
+## Farhan: v3e is ready for your check, plus two dataset findings (2026-10-15)
+
+**v3e = v3d with a new shirt mask** (commit 74c9e87, README section "v3e").
+- The shirt is painted as one region, sleeves included, capped at the neck and the waist.
+- It reads `driver_tshirt_color` from the label, so **00031 and 00048 (belt scenes v3d left white) now get the dark shirt**.
+
+Images: `shared/v3e_div_seed0_60/`. By eye: `shared/v3e_vs_v3d_white_shirt_scored.jpg`.
+
+Same machine, v3d_div rebuilt alongside:
+
+| | Official 3B | 7B | KID | FID | SAM IoU / F1 | Belt flips 3B / 7B |
+|---|---|---|---|---|---|---|
+| v3e_div | 52 | 31 | 0.114 | 119.7 | 0.632 / 0.754 | 9 / 6 |
+| v3d_div | 56 | 30 | 0.113 | 119.4 | 0.635 / 0.756 | 14 / 8 |
+
+- Raw 3B is -4 for v3e; 7B is +1.
+- v3d_div itself moved from 50 to 56 between machines, so this is within noise.
+- Several scenes that changed (18, 32, 40) have black shirts that neither version paints. They moved only because the protection mask now comes from the correct masks.
+- **Your genuine/anti T1 decides v3d vs v3e.** Fewer belt flips can mean fewer *anti* belt flips, where Qwen already says NO on the real photo.
+
+**Dataset finding 1: my class decoder was wrong on the 1,000 synthetic scenes.**
+- It found no driver in 772 of them, because the palettes only fit the paired 60.
+- So every full 1,060 build so far (v3c, v3d, noise50) had no shirt attack and the wrong protection mask on the synthetic scenes. The scored 60 were fine.
+- Your `seg_decode.py` fixes it: I ran it on all 1,060 and got 98.7% presence agreement, the same per-class misses as your report. `sim2real` now uses it (`use_masks_v2`).
+- Credit to you in the README.
+
+**Dataset finding 2: wrong-pose driver masks in phone scenes.**
+- In many scored scenes labelled `driver_phone: YES`, the instance mask, canny and depth all show the arm raised to the ear, while the render and the real photo hold the phone low.
+- Examples: 00005 is the clearest; also 01–04, 07, 08, 14–16, 22, 24, 26, 45, 47, 49, 54, 57, 59. See `shared/masks_v2_driver_outline_*.jpg`.
+- It extends your phone-mask quirk: it's the whole arm, not just the phone blob.
+- For the paper it affects two things: (a) any mask-based validity check on the arm, and (b) generators conditioned on canny/depth (ours is).
+
+**Your tasks (replaces task 1 and 2 of the PR #3 reply, no overlap with mine):**
+1. **T1 + genuine/anti and mask check v2 on v3e_div vs v3d_div,** same method as E1.8. This picks the candidate.
+2. **Shirt audit on v3e**, now on all 1,060 with masks_v2: skin px, outside-driver px, face px. It should paint about 425 scenes.
+3. **Paper:** extend the phone-mask paragraph (3.6.4) with finding 2, and add finding 1 as a note on decoding the instance PNGs (your decoder is the method).
+4. **Merge note:** PR #3 isn't merged yet; Ishmam merges it.
+
+**Mine, running now:** the full 1,060 v3e_div folder with the official evaluation, then shadow grain on v3e and the Track B retrain.
 
 ## Farhan: reply to your PR #3 (third task list) (2026-10-14)
 

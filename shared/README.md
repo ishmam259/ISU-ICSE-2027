@@ -71,3 +71,15 @@
   - v3d_noise70;
   - v3d_dark.
 - Totals: 52 / 60 / 57 / 57 / 53 / 56. The summary is in TEAM_UPDATE.md.
+
+## `v3e_div_seed0_60/`: v3e, the whole-shirt mask on masks_v2, seed 0 (candidate under test)
+
+- Same format as the other sets.
+- This is v3d_div with the v3e shirt mask (`track_a/sim2real/attacks.py`, `attack_dark_shirt_v3e`). Classes come from Farhan's masks_v2 decoder.
+- Official evaluator, Qwen-3B, all 1,060 labels: 0.867 (52/60), KID 0.114, FID 119.7, SAM 0.632 / 0.754. v3d_div rebuilt on the same machine scored 0.933 (56/60), KID 0.113, FID 119.4, SAM 0.635 / 0.756.
+
+Other files from the same session:
+
+- `v3e_vs_v3d_white_shirt_scored.jpg`: render, v3d_div and v3e_div driver crops for the 27 scored white-shirt scenes.
+- `masks_v2_driver_outline_00-29.jpg` and `_30-59.jpg`: green is the masks_v2 driver outline, red is the v3e shirt mask. Note the phone-at-ear arm outlines in phone scenes whose render holds the phone low.
+- `vlm_3b_v3e_v3d_2026-10-15.json` and `vlm_7b_v3e_v3d_2026-10-15.json`: raw per-scene answers (Qwen-3B / 7B full precision, no flip confirmation).
