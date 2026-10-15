@@ -1,0 +1,1359 @@
+{
+ "model": "google/gemma-3-12b-it",
+ "unparseable_real": 0,
+ "nonstrict_real": 0,
+ "runs": {
+  "renders": {
+   "failures": 48,
+   "unparseable": 0,
+   "scenes": {
+    "sample_00000": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00001": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00002": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00003": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "phone_codriver_seat",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00004": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00005": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00006": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00007": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00008": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00009": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00010": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00011": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00012": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00013": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00014": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00015": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00016": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00017": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00018": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat",
+      "passenger_rear_seat_left",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00019": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00020": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left",
+      "passenger_rear_seat_right"
+     ],
+     "unparseable": false
+    },
+    "sample_00021": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00022": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00023": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat",
+      "colacan_codriver_seat",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00024": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00025": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00026": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00027": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00028": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00029": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00030": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00031": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00032": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00033": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "passenger_rear_seat_right",
+      "phone_codriver_seat",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00034": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00035": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00036": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00037": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00038": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00039": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00040": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00041": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00042": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00043": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00044": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00045": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00046": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00047": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00048": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00049": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00050": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00051": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00052": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00053": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00054": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00055": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00056": {
+     "failure": true,
+     "flips": [
+      "baby",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00057": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00058": {
+     "failure": true,
+     "flips": [
+      "suitcase"
+     ],
+     "unparseable": false
+    },
+    "sample_00059": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    }
+   }
+  },
+  "v3d_div": {
+   "failures": 48,
+   "unparseable": 0,
+   "scenes": {
+    "sample_00000": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00001": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00002": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00003": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00004": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00005": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00006": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00007": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_rear_seat_left",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00008": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00009": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00010": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00011": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00012": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00013": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left",
+      "passenger_rear_seat_right"
+     ],
+     "unparseable": false
+    },
+    "sample_00014": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00015": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00016": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00017": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00018": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat",
+      "passenger_rear_seat_left",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00019": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00020": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00021": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00022": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00023": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00024": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00025": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00026": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00027": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00028": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00029": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00030": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00031": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00032": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00033": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "passenger_rear_seat_right",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00034": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00035": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00036": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00037": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00038": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00039": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00040": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00041": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00042": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00043": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00044": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00045": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00046": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00047": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00048": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00049": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00050": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00051": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00052": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00053": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00054": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00055": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00056": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00057": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00058": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00059": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    }
+   }
+  },
+  "v3e_div": {
+   "failures": 43,
+   "unparseable": 0,
+   "scenes": {
+    "sample_00000": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00001": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00002": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00003": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00004": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00005": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00006": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00007": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_rear_seat_left",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00008": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00009": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00010": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00011": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00012": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00013": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00014": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "passenger_rear_seat_right"
+     ],
+     "unparseable": false
+    },
+    "sample_00015": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00016": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00017": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00018": {
+     "failure": true,
+     "flips": [
+      "colabottle_codriver_seat",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00019": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00020": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00021": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00022": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00023": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00024": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00025": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00026": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00027": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00028": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00029": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00030": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00031": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00032": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00033": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt",
+      "passenger_rear_seat_left",
+      "passenger_rear_seat_right",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00034": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00035": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00036": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00037": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00038": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00039": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00040": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_codriver",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00041": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00042": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00043": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00044": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00045": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00046": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00047": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00048": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00049": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00050": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver"
+     ],
+     "unparseable": false
+    },
+    "sample_00051": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00052": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00053": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00054": {
+     "failure": true,
+     "flips": [
+      "passenger_codriver",
+      "passenger_rear_seat_left",
+      "phone_codriver_seat"
+     ],
+     "unparseable": false
+    },
+    "sample_00055": {
+     "failure": true,
+     "flips": [
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00056": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "passenger_rear_seat_left"
+     ],
+     "unparseable": false
+    },
+    "sample_00057": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00058": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00059": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    }
+   }
+  }
+ }
+}

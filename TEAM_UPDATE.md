@@ -1,5 +1,52 @@
 # Team update: Ishmam (updated 2026-10-15)
 
+## Grain on v3e, other VLM families as judges, and a better Track B phone answer (2026-10-15)
+
+### Track A: grain on v3e (60 scored scenes, official evaluator, all 1,060 labels)
+
+| | Official 3B | 7B | KID | FID | SAM IoU / F1 | CLIP |
+|---|---|---|---|---|---|---|
+| v3e_div (no grain) | 52 | 31 | 0.114 | 119.7 | **0.632** / 0.754 | |
+| **v3e_noise50** (grain everywhere, half strength) | **55** | **32** | **0.109** | 119.8 | 0.609 / 0.751 | 0.101 |
+| v3e_shadow70 (grain only in shadows, 0.7) | 52 | 29 | 0.111 | 121.4 | 0.609 / **0.767** | 0.099 |
+| v3e_shadow100 (grain only in shadows, 1.0) | 53 | 26 | 0.115 | 125.8 | 0.604 / 0.758 | 0.100 |
+
+- **Shadow-only grain does not win back SAM IoU.** It stays at 0.61 at either strength and loses the failure gain. I'm dropping it.
+- **v3e_noise50 vs v3e_div is the same trade-off as v3d_noise50 vs v3d_div:** +3 on 3B, +1 on 7B and slightly better KID, for −0.02 SAM IoU. All of this is within noise.
+- Top 3B flips on noise50: baby 37, baby-seat orientation 27, baby seat 20, belt 11, phone 11. On 7B, the suitcase features (11 each) lead.
+- Images: `shared/v3e_noise50_seed0_60/`. Raw answers: `shared/vlm_3b_v3e_grain_2026-10-15.json` and `vlm_7b_...`.
+
+### Track A: other VLM families as judges (stand-ins for the unseen BMW VLM)
+
+Same kit prompt, same failure logic (generated vs real photo, Lev's 20 features), all 1,060 labels; script `vlm_any.py`. Failures out of 60:
+
+| Judge | renders | v3d_div | v3e_div |
+|---|---|---|---|
+| InternVL3-8B | 54 | 52 | 52 |
+| LLaVA-OneVision-7B | 21 | 23 | 26 |
+| Pixtral-12B | 39 | 36 | 39 |
+| Gemma 3 12B | 48 | 48 | 43 |
+| Llama 3.2 11B Vision | not valid: it answers in prose, and 29 of the 60 real photos can't be parsed. A retry with a "JSON only" line is running. | | |
+
+- **No family separates v3d_div from v3e_div,** and most don't separate them from the untouched renders. The judges flip on these scenes whatever we do. Our gain is on Qwen, and it may not transfer to the BMW model.
+- The belt is the most-flipped feature across families.
+- Raw files: `shared/judges_2026-10-15/`.
+
+### Track B: driver_phone and driver_gender
+
+Two-question prompt on the 60 real photos; the classifier (leave-one-driver-out) answers every other feature.
+
+| Setup | Feature acc. | Exact match | Latency/image |
+|---|---|---|---|
+| **Classifier + InternVL3-8B (gender 100%, phone 93.3%)** | **96.8%** | **53.3%** | 0.55 s |
+| Classifier + Qwen-7B (previous best) | 95.3% | 38.3% | 0.41 s |
+
+- Qwen-32B is worse than 7B on phone (75% / 70%).
+- Florence-2 as a phone detector: 65–72%.
+- Running now: InternVL3 speed sweep (8B at lower input size, 2B, 1B), to see how much latency we can cut without losing the phone accuracy.
+
+**Farhan, your task 1 now covers three sets:** run T1 + genuine/anti on v3e_noise50 as well as v3e_div and v3d_div. If noise50's extra failures are mostly anti flips, as they were on v3d (your E1.8), the grain stays out.
+
 ## Farhan: v3e is ready for your check, plus two dataset findings (2026-10-15)
 
 **v3e = v3d with a new shirt mask** (commit 74c9e87, README section "v3e").
@@ -46,10 +93,7 @@ Same machine, v3d_div rebuilt alongside:
 - So a full folder reports 3.15 s/scene instead of 0.18 s.
 - We keep `generation_times.json` honest. It's question 1 in `ORGANISER_QUESTIONS.md` (a draft for the FAQ call or one email; you review it first).
 
-**Mine, running now (don't duplicate):**
-- **Cross-family judges on renders / v3d_div / v3e_div:** InternVL3-8B, LLaVA-OneVision-7B, Pixtral-12B, Gemma 3 12B and Llama 3.2 11B Vision. Same kit prompt and failure logic, `vlm_any.py`. They stand in for the unseen BMW VLM.
-- **Track B phone experiment:** Florence-2 as a phone detector vs InternVL3-8B vs Qwen-32B.
-- **Then:** shadow grain on v3e, and the Track B retrain.
+**Mine (done; results in the section above):** cross-family judges, the Track B phone experiment, and shadow grain on v3e.
 
 ## Farhan: reply to your PR #3 (third task list) (2026-10-14)
 

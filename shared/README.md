@@ -83,3 +83,15 @@ Other files from the same session:
 - `v3e_vs_v3d_white_shirt_scored.jpg`: render, v3d_div and v3e_div driver crops for the 27 scored white-shirt scenes.
 - `masks_v2_driver_outline_00-29.jpg` and `_30-59.jpg`: green is the masks_v2 driver outline, red is the v3e shirt mask. Note the phone-at-ear arm outlines in phone scenes whose render holds the phone low.
 - `vlm_3b_v3e_v3d_2026-10-15.json` and `vlm_7b_v3e_v3d_2026-10-15.json`: raw per-scene answers (Qwen-3B / 7B full precision, no flip confirmation).
+
+## `v3e_noise50_seed0_60/`: v3e_div plus half-strength sensor grain, seed 0
+
+- Same format as the other sets. Built with `make_submission.py --method v3e --masks-v2 ... --grain 0.5`.
+- Official evaluator, Qwen-3B, all 1,060 labels: 0.917 (55/60), KID 0.109, FID 119.8, SAM 0.609 / 0.751. Qwen-7B: 32/60.
+- `vlm_3b_v3e_grain_2026-10-15.json` and `vlm_7b_v3e_grain_2026-10-15.json`: per-scene flips for v3e_noise50, v3e_shadow70 and v3e_shadow100 (shadow-only grain; dropped).
+
+## `judges_2026-10-15/`: other VLM families on renders / v3d_div / v3e_div
+
+- One JSON per judge: InternVL3-8B, LLaVA-OneVision-7B, Pixtral-12B, Gemma 3 12B. Same kit prompt and failure logic as the official Qwen scorer, all 1,060 labels.
+- Each file has `unparseable_real`, and per run the failure count and per-scene `flips`. The table is in TEAM_UPDATE.md.
+- Llama 3.2 11B Vision is left out: as run, it answered in prose and half of the real photos couldn't be parsed.
