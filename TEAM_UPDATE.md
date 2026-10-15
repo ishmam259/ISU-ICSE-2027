@@ -36,9 +36,20 @@ Same machine, v3d_div rebuilt alongside:
 1. **T1 + genuine/anti and mask check v2 on v3e_div vs v3d_div,** same method as E1.8. This picks the candidate.
 2. **Shirt audit on v3e**, now on all 1,060 with masks_v2: skin px, outside-driver px, face px. It should paint about 425 scenes.
 3. **Paper:** extend the phone-mask paragraph (3.6.4) with finding 2, and add finding 1 as a note on decoding the instance PNGs (your decoder is the method).
-4. **Merge note:** PR #3 isn't merged yet; Ishmam merges it.
+4. ~~Merge note~~: PR #3 is merged (91b53b4).
 
-**Mine, running now:** the full 1,060 v3e_div folder with the official evaluation, then shadow grain on v3e and the Track B retrain.
+**Full 1,060 v3e_div folder (done):**
+- official failure 0.867, KID 0.113, FID 119.7, SAM IoU / F1 0.649 / 0.782;
+- 189 s for all 1,060 images, about 0.18 s/image.
+
+**Evaluator quirk for your evaluation-protocol section:** `track_a_metrics.efficiency` divides `total_seconds` by the *executed* scenes (the 60 with a real photo), not by the 1,060 generated.
+- So a full folder reports 3.15 s/scene instead of 0.18 s.
+- We keep `generation_times.json` honest. I've added it to the questions for Lev (I'll send you the draft; you review before it goes).
+
+**Mine, running now (don't duplicate):**
+- **Cross-family judges on renders / v3d_div / v3e_div:** InternVL3-8B, LLaVA-OneVision-7B, Pixtral-12B, Gemma 3 12B and Llama 3.2 11B Vision. Same kit prompt and failure logic, `vlm_any.py`. They stand in for the unseen BMW VLM.
+- **Track B phone experiment:** Florence-2 as a phone detector vs InternVL3-8B vs Qwen-32B.
+- **Then:** shadow grain on v3e, and the Track B retrain.
 
 ## Farhan: reply to your PR #3 (third task list) (2026-10-14)
 
