@@ -1,6 +1,7 @@
 """Class masks from the instance_seg PNGs, ControlNet control maps and protection masks."""
 
 import functools
+import json
 from pathlib import Path
 
 import cv2
@@ -30,6 +31,36 @@ SEG_PALETTES = {
     },
 }
 SEG_CLASSES = list(SEG_PALETTES["A"])
+PALETTE_CLASSES = list(SEG_CLASSES)  # the classes the palettes cover
+# The palettes above only fit the 60 paired scenes: the 1,000 synthetic scenes are tone-mapped at other exposures
+# and decode wrongly (no driver in most of them). Farhan's decoder (farhan/Scripts/seg_decode.py, AgX model, its
+# "masks_v2") gets all 1,060 right; use_masks_v2() switches class_map to its <stem>_mask.png files. Its extra
+# classes are appended here so the first 11 indices stay as they were.
+SEG_CLASSES += ["driver_phone", "passenger_codriver", "codriver_belt", "passenger_rear_left", "rear_left_belt",
+                "passenger_rear_right", "rear_right_belt"]
+_V2_NAMES = {"car_interior": "interior", "driver_seatbelt": "driver_belt", "codriver_seatbelt": "codriver_belt",
+             "rear_left_seatbelt": "rear_left_belt", "rear_right_seatbelt": "rear_right_belt"}
+MASKS_V2_DIR = None
+
+
+def use_masks_v2(masks_dir):
+    """Decode classes from Farhan's masks_v2 (<stem>_mask.png, ids in instance_seg_class_map.json order).
+    Pass None to go back to the palette decoder (v3d's behaviour)."""
+    global MASKS_V2_DIR
+    MASKS_V2_DIR = None if masks_dir is None else Path(masks_dir)
+    _class_map_cached.cache_clear()
+    _protect_mask_cached.cache_clear()
+
+
+@functools.lru_cache(maxsize=4)
+def _v2_lookup(data_dir):
+    names = [c["name"] for c in json.loads((Path(data_dir) / "instance_seg" / "instance_seg_class_map.json").read_text())]
+    lut = np.full(256, -1, np.int64)
+    for i, n in enumerate(names):
+        n = _V2_NAMES.get(n, n)
+        if n in SEG_CLASSES:
+            lut[i] = SEG_CLASSES.index(n)
+    return lut
 # Label-critical regions that diffusion must not repaint. The suitcase was added for v3d: it is a fixed
 # feature, and repainting it (v3c) made it blend into the seat
 PROTECTED_CLASSES = ("driver_belt", "baby_seat", "baby", "phone_codriver", "cola_bottle", "cola_can", "suitcase")
@@ -57,6 +88,11 @@ def load_depth(data_dir, stem):
 
 @functools.lru_cache(maxsize=2048)
 def _class_map_cached(data_dir, stem):
+    if MASKS_V2_DIR is not None:
+        ids = np.asarray(Image.open(MASKS_V2_DIR / f"{stem}_mask.png"))
+        out = _v2_lookup(data_dir)[ids]
+        out.setflags(write=False)
+        return out
     seg = _seg_image(data_dir, stem)
     # Classify each unique colour once (a few thousand) instead of every pixel
     packed = (seg[..., 0].astype(np.int32) << 16) | (seg[..., 1].astype(np.int32) << 8) | seg[..., 2]
@@ -66,11 +102,11 @@ def _class_map_cached(data_dir, stem):
     sample_idx = inv[::97]
     scores = {}
     for name, pal in SEG_PALETTES.items():
-        cols = np.array([c for cl in SEG_CLASSES for c in pal[cl]], np.float32)
+        cols = np.array([c for cl in PALETTE_CLASSES for c in pal[cl]], np.float32)
         scores[name] = np.linalg.norm(ucol[:, None] - cols[None], axis=-1).min(1)[sample_idx].mean()
     pal = SEG_PALETTES[min(scores, key=scores.get)]
-    cols = np.array([c for cl in SEG_CLASSES for c in pal[cl]], np.float32)
-    owner = np.array([i for i, cl in enumerate(SEG_CLASSES) for _ in pal[cl]])
+    cols = np.array([c for cl in PALETTE_CLASSES for c in pal[cl]], np.float32)
+    owner = np.array([i for i, cl in enumerate(PALETTE_CLASSES) for _ in pal[cl]])
     dist = np.linalg.norm(ucol[:, None] - cols[None], axis=-1)
     ucls = owner[dist.argmin(-1)]
     ucls[dist.min(-1) > 40] = -1

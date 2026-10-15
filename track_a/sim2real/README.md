@@ -135,6 +135,32 @@ Findings from the ablation:
 - **`dark_shirt` is within noise.**
 - **Single seeds are noisy on 60 images.** FID moves by 5–8 points, KID by about 0.01 and failure rate by up to 0.05 between diffusion seeds. Any input change shifts the diffusion output everywhere. Compare methods on 3 or more seeds, and trust KID, VGG distance and SAM IoU over a single FID number.
 
+## v3e: whole-shirt mask on Farhan's masks (2026-10-15)
+
+v3e is v3d with two changes. The student, camera, LED model, lighting and seeds are unchanged.
+
+- **Class masks from `farhan/Scripts/seg_decode.py` (masks_v2), via `segmentation.use_masks_v2()`.** The palette decoder above only fits the 60 paired scenes. On the 1,000 synthetic scenes it finds no driver in 772. So in every earlier full 1,060 build, those scenes got no shirt attack and a protection mask built from the wrong classes.
+- **`attacks.attack_dark_shirt_v3e`: the shirt as one region.**
+  - It seeds on the bright neutral torso, then grows by chroma (Lab a*, b*) towards the seed's colour and away from the face's skin colour.
+  - It keeps whole sleeves, caps at the neck and the waist, and never touches the belt.
+  - It reads `driver_tshirt_color` from the label: BLACK is never painted, and for WHITE a smaller seed is enough. That fixes 00031 and 00048, two belt scenes that v3d left white.
+  - With masks_v2 it paints 425 of the 1,060 scenes; v3d painted 157.
+
+```bash
+python -m sim2real.make_submission --data-dir ../data --method v3e --student student_v3d.pt --masks-v2 "../farhan/Processed Dataset/masks_v2" --name v3e_div
+```
+
+Results on the 60 scored scenes, same machine, with v3d_div rebuilt alongside as the reference:
+
+| | Official Qwen-3B | Qwen-7B (full precision) | KID | FID | SAM IoU / F1 | Belt flips 3B / 7B |
+|---|---|---|---|---|---|---|
+| v3e_div | 0.867 (52) | 31 | 0.114 | 119.7 | 0.632 / 0.754 | 9 / 6 |
+| v3d_div | 0.933 (56) | 30 | 0.113 | 119.4 | 0.635 / 0.756 | 14 / 8 |
+
+- **The two are equal within VLM noise.** v3d_div scored 50/60 on 3B on an earlier machine and 56/60 here.
+- **v3e is visually cleaner where manual review will look:** no half-painted sleeves.
+- Which one is the candidate is decided by Farhan's genuine/anti check (the T1 in `farhan/`).
+
 ## Tried and rejected: instruction-based image editing
 
 We tested **Qwen-Image-Edit-2509** (open weights, Apache 2.0) on 10 held-out scenes with a "same scene, real camera photo" prompt. It gave the best realism we measured (KID about 0.08–0.09) and very real-looking faces, but:
@@ -147,7 +173,12 @@ This matches the ISU-Test paper's finding for NanoBanana, GPT-Image-1 and Cosmos
 ## Dataset and evaluator quirks we found
 
 - **Real image names.** They are `real/sample_XXXXX_real.jpg`, and only `sample_00000`–`00059` have them.
-- **Segmentation palettes.** The `instance_seg` PNGs use **two palettes**, and neither matches `readme_assets/instance_seg_legend.json`. `segmentation.SEG_PALETTES` was matched against the labels.
+- **Segmentation palettes.** The `instance_seg` PNGs are legend colours tone-mapped (AgX) at each scene's exposure, so `readme_assets/instance_seg_legend.json` never matches them verbatim.
+  - `segmentation.SEG_PALETTES` covers only the two exposures of the 60 paired scenes.
+  - Use Farhan's AgX decoder for all 1,060 (`use_masks_v2`, see v3e).
+- **Driver masks in phone scenes show the phone-at-ear pose.** In many paired scenes labelled `driver_phone: YES`, the instance mask, canny and depth show the arm raised to the ear, while the render and the real photo hold the phone low (00005 and others, see `shared/`).
+  - The masks are wrong for that arm.
+  - v3d/v3e are conditioned on that canny and depth.
 - **Depth maps.** `depth/png` is distance (near = dark) with salt noise, so it is median-filtered and inverted for ControlNet.
 - **Timing file location.** The evaluator reads `generation_times.json` from the **submission root**, but the README says `generated/`. We write both.
 - **Evaluator environment.** The evaluator needs `transformers>=4.57,<5` and `huggingface_hub<1.0`. Newer `diffusers` needs a newer hub, so keep the evaluator in its own environment. If TensorFlow is installed, set `USE_TF=0`.

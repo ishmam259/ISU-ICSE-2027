@@ -7,6 +7,7 @@ Examples (run from the track_a directory):
     python -m sim2real.make_submission --data-dir ../data --method pipeline1 --attacks v1 --name p1_v1
     python -m sim2real.make_submission --data-dir ../data --method pipeline2 --student student_v1.pt --name p2_v1
     python -m sim2real.make_submission --data-dir ../data --method v3d --student student_v3d.pt --name v3d_div
+    python -m sim2real.make_submission --data-dir ../data --method v3e --student student_v3d.pt --masks-v2 "../farhan/Processed Dataset/masks_v2" --scenes all --name v3e_div
 
 Then score it with the starter-kit evaluator:
 
@@ -59,7 +60,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", default="../data")
     parser.add_argument("--download", action="store_true", help="download the dataset first")
-    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1", "pipeline2", "v3d"),
+    parser.add_argument("--method", choices=("identity", "stage0", "pipeline1", "pipeline2", "v3d", "v3e"),
                         default="v3d")
     parser.add_argument("--student", default="student_v3d.pt", help="Pipeline 2 / v3d checkpoint (see train_student)")
     parser.add_argument("--v3c", action="store_true",
@@ -76,6 +77,8 @@ def main():
     parser.add_argument("--camera-model", default=None,
                         help="fitted camera model, saved here if missing; default camera_model_halfA.npz for v3d "
                              "(fitted on data.HALF_A), camera_model.npz otherwise (fitted on all 60 pairs)")
+    parser.add_argument("--masks-v2", default=None,
+                        help="folder of Farhan's masks_v2 <stem>_mask.png (farhan/Scripts/seg_decode.py); required for v3e")
     parser.add_argument("--hardware", default="gpu", help="label written to generation_times.json")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
@@ -88,13 +91,20 @@ def main():
 
     camera = None
     if args.method != "identity":
-        half_a = args.method == "v3d"
+        half_a = args.method in ("v3d", "v3e")
         cam_path = Path(args.camera_model or ("camera_model_halfA.npz" if half_a else "camera_model.npz"))
         if cam_path.exists():
             camera = load_camera_model(cam_path)
         else:
             camera = fit_camera_model(data_dir, HALF_A if half_a else paired_stems(data_dir))
             save_camera_model(camera, cam_path)
+
+    if args.method == "v3e" and not args.masks_v2:
+        parser.error("--method v3e needs --masks-v2")
+    if args.masks_v2:
+        from .segmentation import use_masks_v2
+
+        use_masks_v2(args.masks_v2)
 
     if args.method == "identity":
         translate = lambda stem: load_sim(data_dir, stem)  # noqa: E731
@@ -112,13 +122,15 @@ def main():
         translate = lambda stem: pipeline2(  # noqa: E731
             net, camera, data_dir, stem, seed=args.seed, led=led, protect=args.v3c
         )
-    elif args.method == "v3d":
+    elif args.method in ("v3d", "v3e"):
         from .camera_model import fit_led_model
         from .pipeline2 import load_student, pipeline2_v3d
 
         net = load_student(args.student)
         led = fit_led_model(data_dir, HALF_A)
-        translate = lambda stem: pipeline2_v3d(net, camera, led, data_dir, stem, seed=args.seed)  # noqa: E731
+        translate = lambda stem: pipeline2_v3d(  # noqa: E731
+            net, camera, led, data_dir, stem, seed=args.seed, shirt=args.method
+        )
     else:
         from .pipeline1 import load_sd_pipeline, pipeline1
 

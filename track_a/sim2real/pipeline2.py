@@ -16,6 +16,7 @@ the unpaired scenes only, so the 60 paired scenes that the failure rate uses sta
 reproducibility. In our runs it made realism worse (see README).
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -25,7 +26,8 @@ import torch.nn.functional as F
 import torchvision
 from PIL import Image
 
-from .attacks import INPUT_ATTACKS, attack_dark_shirt, attack_low_light, scene_variation, varied_light
+from .attacks import (INPUT_ATTACKS, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light, scene_variation,
+                      varied_light)
 from .camera_model import apply_camera
 from .data import load_real, load_sim
 from .segmentation import class_map, load_canny, load_depth
@@ -292,12 +294,14 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
 
 @torch.inference_mode()
-def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0):
+def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d"):
     """The v3d generator: per-scene shirt colour -> student -> restore protected regions
     -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
 
     Every per-scene parameter is seeded by the scene name (attacks.scene_variation), so the output
     is deterministic. Use it with the v3d student and camera/LED models fitted on data.HALF_A.
+    shirt="v3e" swaps in the whole-shirt mask (attacks.attack_dark_shirt_v3e); use it with
+    segmentation.use_masks_v2(), which decodes all 1,060 scenes correctly. Everything else is v3d.
     """
     from .camera_model import add_led_dots
     from .segmentation import protect_mask
@@ -305,7 +309,12 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0):
     device = next(net.parameters()).device
     var = scene_variation(stem)
     classes = class_map(data_dir, stem)
-    inp = attack_dark_shirt(load_sim(data_dir, stem), classes, colour=var["shirt"])
+    if shirt == "v3e":
+        label = json.loads((Path(data_dir) / "labels" / f"{stem}.json").read_text())
+        inp = attack_dark_shirt_v3e(load_sim(data_dir, stem), classes, colour=var["shirt"],
+                                    tshirt=label.get("driver_tshirt_color"))
+    else:
+        inp = attack_dark_shirt(load_sim(data_dir, stem), classes, colour=var["shirt"])
     five = np.concatenate([inp, load_canny(data_dir, stem)[..., None], load_depth(data_dir, stem)[..., None]], -1)
     x = torch.from_numpy(five).permute(2, 0, 1)[None].to(device).float() / 255
     h, w = x.shape[-2:]

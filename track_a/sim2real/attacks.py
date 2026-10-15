@@ -67,6 +67,101 @@ def attack_dark_shirt(img, classes, colour=(28, 28, 32), max_warmth=0.07, min_sh
     return _recolour(img, shirt | outline | belt_edge, colour)
 
 
+def _chroma(img):
+    """Lab a*, b* (lighting-robust colour) and L* of an RGB uint8 image, as float32."""
+    lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+    return lab[..., 0] * (100 / 255), lab[..., 1] - 128, lab[..., 2] - 128
+
+
+def shirt_mask_v3e(img, classes, min_shirt_px=3000):
+    """The driver's light t-shirt as one region, sleeves included (v3e).
+
+    v3d tested pixels one by one, so the shaded seat-side sleeve stayed white and the raised arm came
+    out patchy. v3e:
+      1. seeds on the bright neutral torso (same test as v3d);
+      2. grows to every driver pixel whose chroma (Lab a*, b*, shading-free) is close to the seed's and
+         far from this driver's skin chroma, sampled on the face;
+      3. keeps only regions touching the seed, caps at the neck (the face's lowest skin row) and above
+         the waist (where blue jeans start), never takes belt pixels, and fills small holes.
+    Returns a bool mask, or None when the driver has no light shirt.
+    """
+    hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)
+    f = img.astype(np.float32)
+    warmth = (f[..., 0] - f[..., 2]) / (f.mean(-1) + 1)
+    driver = class_mask(classes, ["driver"])
+    belt = class_mask(classes, ["driver_belt"])
+    if driver.sum() < min_shirt_px:
+        return None
+    L, a, b = _chroma(img)
+    seed = driver & (hsv[..., 1] < 35) & (hsv[..., 2] > 120) & (warmth < 0.07)
+    seed = cv2.morphologyEx(seed.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, comp, stats, _ = cv2.connectedComponentsWithStats(seed)
+    areas = stats[1:, cv2.CC_STAT_AREA]
+    if n <= 1 or areas.max() < min_shirt_px:
+        return None
+    seed = np.isin(comp, 1 + np.where(areas >= max(0.1 * areas.max(), min_shirt_px / 4))[0])
+    ys = np.where(driver.any(1))[0]
+    top, bottom = ys[0], ys[-1]
+    # skin: warm, moderately saturated driver pixels in the head (top 30% of the driver's height)
+    head_rows = np.zeros_like(driver)
+    head_rows[top:top + int(0.3 * (bottom - top))] = True
+    skin_px = driver & head_rows & (warmth > 0.12) & (hsv[..., 1] > 40) & (hsv[..., 2] > 60)
+    seed_top = int(np.where(seed.any(1))[0][0])
+    if skin_px.sum() > 200:
+        skin_ab = np.array([np.median(a[skin_px]), np.median(b[skin_px])])
+        neck = min(int(np.percentile(np.where(skin_px)[0], 97)), seed_top + 10)
+    else:  # face hidden (hand/phone): typical CGI skin chroma, neck from the seed top
+        skin_ab = np.array([14.0, 16.0])
+        neck = seed_top - 4
+    shirt_ab = np.array([np.median(a[seed]), np.median(b[seed])])
+    d_shirt = np.hypot(a - shirt_ab[0], b - shirt_ab[1])
+    d_skin = np.hypot(a - skin_ab[0], b - skin_ab[1])
+    # The renders' jeans are often neutral grey, so chroma cannot find the waist. Seated drivers in this
+    # fixed camera have the hem 1.3-2 head heights below the neck: below 1.3 only the bright shirt counts
+    # (grey jeans are darker), and nothing below 2; blue jeans stop it earlier.
+    head_h = max(neck - top, 20)
+    waist = neck + int(2.0 * head_h)
+    low = neck + int(1.3 * head_h)
+    mid = int(np.median(np.where(seed)[0]))
+    blue_rows = np.where((driver & (b < -6) & (L > 15))[mid:].sum(1) > 25)[0]
+    if len(blue_rows):
+        waist = min(waist, mid + int(blue_rows[0]))
+    # sleeves and shaded folds lie next to the lit torso: at most 45 px from the seed
+    near_seed = cv2.dilate(seed.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (91, 91))).astype(bool)
+    cand = driver & ~belt & near_seed & (d_shirt < 11) & (d_shirt < 0.7 * d_skin) & (L > 12)
+    cand[:neck + 1] = False
+    cand[waist:] = False
+    cand[low:waist] &= L[low:waist] > 0.8 * np.median(L[seed])
+    cand = cv2.morphologyEx(cand.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)).astype(bool)
+    cand &= driver & ~belt
+    n, comp = cv2.connectedComponents(cand.astype(np.uint8))
+    touching = np.unique(comp[seed & cand])
+    shirt = np.isin(comp, touching[touching > 0])
+    # fill holes smaller than 400 px (specks of highlight or shadow inside the shirt), never on the belt
+    holes = (~shirt).astype(np.uint8)
+    n, comp, stats, _ = cv2.connectedComponentsWithStats(holes)
+    small = 1 + np.where(stats[1:, cv2.CC_STAT_AREA] < 400)[0]
+    shirt |= np.isin(comp, small) & driver & ~belt & (d_skin > 8)
+    # anti-aliased rim along the belt: light, neutral pixels within 3 px of both shirt and belt
+    rim = (cv2.dilate(shirt.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+           & cv2.dilate(belt.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+           & (hsv[..., 1] < 48) & (hsv[..., 2] > 110) & (d_skin > d_shirt))
+    return shirt | rim
+
+
+def attack_dark_shirt_v3e(img, classes, colour=(28, 28, 32), min_shirt_px=3000, tshirt=None):
+    """v3e dark shirt: the whole t-shirt (sleeves included) recoloured as one region; skin and belt untouched.
+
+    `tshirt` is the label's driver_tshirt_color when known: BLACK is never painted, and for WHITE a smaller lit
+    seed is enough (in 00031 and 00048 the belt and the raised arm split the shirt into pieces under 3,000 px)."""
+    if tshirt == "BLACK":
+        return img
+    if tshirt == "WHITE":
+        min_shirt_px = 800
+    shirt = shirt_mask_v3e(img, classes, min_shirt_px)
+    return img if shirt is None else _recolour(img, shirt, colour)
+
+
 def attack_suitcase_camo(img, classes):
     """Suitcase takes the median seat colour, so it blends into the back seat."""
     suitcase = class_mask(classes, ["suitcase"])
