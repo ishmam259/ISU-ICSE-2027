@@ -62,6 +62,21 @@ Two-question prompt on the 60 real photos; the classifier (leave-one-driver-out)
 
   **InternVL3-2B is the Track B pick:** the same accuracy as 8B at 60% of the latency. 95.0% vs 93.3% is one photo, so treat it as a tie. Gender at 100% is three drivers, so it says little about the withheld set.
 
+### Track B: classifier retrained on correctly translated scenes (2026-10-15)
+
+- **What changed:** the 4,000 extended training scenes are now decoded with your `seg_decode.py` (unchanged, run as 18 parallel processes; 4 min) and translated with v3e. Before, my palette decoder found no driver in most of them. Same classifier, same training recipe. v3e repaints the shirt but keeps the label, so on translated images the shirt-colour head gets no target.
+- **Leave-one-driver-out on the 60 real photos:**
+
+  | | Feature acc. | Exact match | + InternVL3-2B (gender, phone) |
+  |---|---|---|---|
+  | Previous classifier | 89.9% | 6.7% | 96.9% / 53.3% |
+  | **Retrained** | **90.1%** | **10.0%** | 96.9% / **55.0%** |
+
+  Two more scenes exactly right, one more with the VLM. Per feature, only the belt moves (88.3% → 90.0%, one photo). This is within noise, but nothing got worse, and the training data is now correct.
+- The synthetic validation score is 100% on the 31 site features. That's too good to trust: the extended set probably has near-duplicates of base scenes that the exact-hash de-duplication misses. Only the real-photo numbers count.
+- Final model (fine-tuned on all 60 real photos): 0.02 s/image for the classifier. With InternVL3-2B, about 0.35 s/image in total.
+- **For your shirt audit:** v3e misfires on some extended scenes (half-painted shirt, a red patch, a magenta smear on an arm). Please check whether the same happens on the 1,060 base scenes.
+
 **Farhan, your task 1 now covers three sets:** run T1 + genuine/anti on v3e_noise50 as well as v3e_div and v3d_div. If noise50's extra failures are mostly anti flips, as they were on v3d (your E1.8), the grain stays out.
 
 ## Farhan: v3e is ready for your check, plus two dataset findings (2026-10-15)
