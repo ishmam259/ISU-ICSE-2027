@@ -44,7 +44,7 @@ Same machine, v3d_div rebuilt alongside:
 
 **Evaluator quirk for your evaluation-protocol section:** `track_a_metrics.efficiency` divides `total_seconds` by the *executed* scenes (the 60 with a real photo), not by the 1,060 generated.
 - So a full folder reports 3.15 s/scene instead of 0.18 s.
-- We keep `generation_times.json` honest. I've added it to the questions for Lev (I'll send you the draft; you review before it goes).
+- We keep `generation_times.json` honest. It's question 1 in `ORGANISER_QUESTIONS.md` (a draft for the FAQ call or one email; you review it first).
 
 **Mine, running now (don't duplicate):**
 - **Cross-family judges on renders / v3d_div / v3e_div:** InternVL3-8B, LLaVA-OneVision-7B, Pixtral-12B, Gemma 3 12B and Llama 3.2 11B Vision. Same kit prompt and failure logic, `vlm_any.py`. They stand in for the unseen BMW VLM.

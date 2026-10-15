@@ -1,0 +1,30 @@
+# Open questions for the organisers (draft, not sent)
+
+For the FAQ call planned for the week of 2026-10-19, or one combined team email to Lev. Ishmam and Farhan review first; nothing goes out without that.
+
+## Track A
+
+1. **Efficiency denominator.**
+   - `track_a_metrics.efficiency` divides `total_seconds` by the number of *executed* scenes: the 60 with a real photo.
+   - A full 1,060-image submission therefore reports about 17.7× its real time per image. Ours: 189 s for 1,060 images is 0.18 s/image, but the report says 3.15 s/scene.
+   - **Question:** is the final efficiency objective per generated image (÷1,060) or per scored scene (÷60)? Should `total_seconds` cover all 1,060 (what we do) or only the 60?
+2. **Auxiliary channels that don't match the render.**
+   - In many paired scenes labelled `driver_phone: YES`, the instance mask, canny and depth show the driver's arm raised to the ear. The RGB render and the real photo hold the phone low. Clearest example: `sample_00005`; others are 01–04, 07, 08, 14–16, 22, 24, 26, 45, 47, 49, 54, 57, 59.
+   - **Question:** is this known? Do the official validity checks (SAM or manual review) use these masks? A generator conditioned on canny/depth inherits the wrong arm.
+3. **Instance-seg colours.**
+   - The PNG colours are the legend tone-mapped (AgX) at each scene's exposure, so `instance_seg_legend.json` never matches them verbatim.
+   - **Question:** could an untoned class-id mask be released, or is decoding them part of the task?
+
+## Track B
+
+4. **Scored features.**
+   - The site lists 31 features. The starter-kit code also scores height, weight and head angles, 36 in all.
+   - **Question:** which set counts, and how are numeric features (height in m, weight in kg) scored: exact match or tolerance?
+5. **Ranking.**
+   - **Question:** how are accuracy and latency combined (Pareto, weights, or a latency cap), and is latency measured per image including model load?
+
+## Already answered (2026-10-14, Lev)
+
+- SAM is an optimisation objective plus manual review, with no fixed threshold.
+- The final failure evaluation uses Qwen plus an unseen BMW industrial VLM.
+- Use the file names and palette as the evaluation code expects.
