@@ -94,4 +94,5 @@ Other files from the same session:
 
 - One JSON per judge: InternVL3-8B, LLaVA-OneVision-7B, Pixtral-12B, Gemma 3 12B. Same kit prompt and failure logic as the official Qwen scorer, all 1,060 labels.
 - Each file has `unparseable_real`, and per run the failure count and per-scene `flips`. The table is in TEAM_UPDATE.md.
+- `internvl3_14b.json`, `internvl3_38b.json`: the larger InternVL3 models, same prompt.
 - `llama32_11b_json.json`: Llama 3.2 11B Vision with one extra line ("Respond with the JSON object only, no other text.") for every image; without it, half the real photos couldn't be parsed.

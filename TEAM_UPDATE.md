@@ -27,8 +27,11 @@ Same kit prompt, same failure logic (generated vs real photo, Lev's 20 features)
 | Pixtral-12B | 39 | 36 | 39 |
 | Gemma 3 12B | 48 | 48 | 43 |
 | Llama 3.2 11B Vision (prompt + "JSON object only" line) | 36 | 34 | 35 |
+| InternVL3-14B | 33 | **38** | **38** |
+| InternVL3-38B | 40 | 39 | 36 |
 
 - **No family separates v3d_div from v3e_div,** and most don't separate them from the untouched renders. The judges flip on these scenes whatever we do. Our gain is on Qwen, and it may not transfer to the BMW model.
+- **InternVL3-14B is the only non-Qwen judge where our images clearly beat the renders** (+5: 8 new, 3 lost). Its main flip is a ghost rear-left passenger (12 on the renders, about 20 on ours). 38B doesn't repeat it, so treat this as one model's result, not a trend with size.
 - The belt is the most-flipped feature across families. On Llama, belt flips go from 8 on the renders to 14 (v3d_div) and 16 (v3e_div): the dark-shirt attack transfers to the belt, even though the totals don't move.
 - Llama's first run answered in prose (29 of 60 real photos unparseable). The retry adds one line, the same for every image, and all answers parse.
 - Raw files: `shared/judges_2026-10-15/`.
@@ -53,6 +56,9 @@ Two-question prompt on the 60 real photos; the classifier (leave-one-driver-out)
   | **InternVL3-2B, full input** | 100% | **95.0%** | **0.33 s** | **96.9% / 53.3%** |
   | InternVL3-2B, input 896 wide | 100% | 91.7% | 0.27 s | 96.7% / 51.7% |
   | InternVL3-1B | 100% | 61.7% | 0.29 s | 94.8% / 31.7% |
+
+  | InternVL3-14B | 100% | 93.3% | 0.99 s | 96.8% / 53.3% |
+  | InternVL3-38B | 98.3% | **98.3%** | 2.33 s | 97.0% / 55.0% |
 
   **InternVL3-2B is the Track B pick:** the same accuracy as 8B at 60% of the latency. 95.0% vs 93.3% is one photo, so treat it as a tie. Gender at 100% is three drivers, so it says little about the withheld set.
 
