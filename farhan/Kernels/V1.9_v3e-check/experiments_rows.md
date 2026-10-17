@@ -1,0 +1,1 @@
+| E1.9-v3e v3e_div | 2026-10-17 | Farhan | V1.9_v3e-check (farhantahsinkhan/isu-v3e-div-t1) | v3e_div vs v3d_div, T1 on the 60 | fallback 0%; SAM ≤0.10 0%, 0 imgs > ref+0.10 | 32 (32) | 53/60 (ref 51); conf D+ 2 D− 1 net +1, genuine 1 | 119.8 | 0.1136 | – | 0.0991 official / 0.1004 fixed60 | 0.05 s/img | drop | <fill in> |

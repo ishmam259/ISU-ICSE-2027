@@ -235,6 +235,15 @@ to the baby seat when the label has one. It passes our sanity checks in all 1,06
 overlays were checked by eye. Known limitation: the outer edge of the baby-seat shell is partly unlabelled in some scenes
 (for example 00009, 00013, 00045).
 
+*Note on decoding the instance PNGs.* A fixed colour palette does not decode them. Ishmam Tahmid's first decoder (two
+palettes, nearest colour within 40 RGB levels) was matched on the 60 paired scenes, where it agrees with the labels; on
+the 1,000 synthetic scenes, whose lighting and exposure vary continuously, it found no driver in **772 of 1,000** scenes.
+Every full 1,060-image build made with it before `v3e` therefore applied no shirt attack and the wrong protection mask on
+the unscored scenes (the scored 60 were unaffected). Re-decoding all 1,060 scenes with `seg_decode.py` (label-aware
+plateau matching, above) gave 98.7% agreement on object presence with the labels, the same per-class misses as on the 60;
+the generator now reads masks_v2 (`segmentation.use_masks_v2`, TEAM_UPDATE 2026-10-15). The method we report for
+obtaining class masks is therefore the label-aware decoder, not a palette.
+
 **3.6.2 The mask check.** For every protected object with at least 150 pixels (15 classes: driver, three passengers, four
 belts, the phones, bottle, can, suitcase, baby seat, baby), we compare the generated image to a reference image in the
 object's neighbourhood (the mask dilated by 6 pixels):
@@ -296,6 +305,18 @@ matches id 15 in the legend. Two consequences: any mask-based check of the phone
 flagged the phone in 11 `v3c` images that were fine by eye; and a generator that protects the phone region using this
 mask protects the neck instead and leaves the phone unprotected. We therefore skip the phone in the mask check and review
 it by eye; a phone mask from a detector is future work.
+
+The quirk extends beyond the phone blob (found by Ishmam Tahmid, TEAM_UPDATE 2026-10-15; we confirmed it by eye on the
+masks_v2 driver outlines of the 60 scored scenes, `shared/masks_v2_driver_outline_00-29.jpg` and `_30-59.jpg`). In many
+scored scenes labelled `driver_phone: YES`, the **whole arm** in the auxiliary channels is in the phone-at-ear pose: the
+instance mask, the canny map and the depth map all show the forearm raised to the ear, while the render and the real
+photo show the phone held low in the hand or lap. Sample 00005 is the clearest; 00001-00004, 00007, 00008, 00014-00016,
+00022, 00024, 00026, 00045, 00047, 00049, 00054, 00057 and 00059 are also affected. The auxiliary channels were evidently
+exported from a different arm pose than the rendered frame. Two consequences: (a) any mask-based validity test on the
+driver's arm compares the generated image with the wrong silhouette, so version 2 of our check judges the driver on its
+outline and must be read with this in mind for phone scenes (a silhouette flag there is first checked by eye); (b) a
+generator conditioned on canny or depth, as ours is, receives a raised arm the render does not have and may draw a ghost
+arm or smear the real one. The question is on our list for the organisers (`ORGANISER_QUESTIONS.md`), and we review the phone arm by eye in every candidate.
 
 ![Figure 3.x: organiser phone mask (green) against the render; lap/hand scenes mark the neck](figures/phone_mask_vs_render.jpg)
 
@@ -405,6 +426,33 @@ to 5; Moondream, within one session, drops from 16 to 9. The mask check passes 5
 below the visibility threshold on a black shirt, still traceable by eye) and KID improves slightly (0.110 vs 0.113). We
 use this case to motivate the rule we apply throughout: a raw-count gain of two or three scenes is not counted unless it
 survives confirmation and is made of genuine flips.
+
+### 3.8.2 Candidate selection
+
+We choose the submission candidate by four criteria, in this order: (1) validity: 60 of 60 under version 2 of the
+mask check plus an eye review of belts, phones and shirts; (2) **confirmed genuine failures** on Qwen2.5-VL-3B in fp32,
+i.e. scenes whose new failure survives the jitter re-check (3.5.1) and flips at least one feature away from the
+real-photo answer; (3) the official SAM agreement, which the organisers confirmed is an optimised objective with manual
+review on top (3.1.1); (4) realism (KID, FID) and, as a tie-break only, the larger proxies (7B, 32B) and Moondream. Raw
+3B counts are not used on their own, because a difference of two or three scenes is within the run-to-run noise
+(3.5) and can be made of anti flips.
+
+The choice between `v3d_div` and `v3d_noise50` illustrates it (E1.8-mask, E1.8-noise50). On raw counts noise50 wins
+(53 vs 51 in our session; 54/54/53 over three seeds in Ishmam's runs). On the criteria above `v3d_div` wins: it passes the
+mask check on 60/60 against 59/60; noise50's confirmed net gain is +1 with a single genuine gain, and its extra failures
+are anti flips (genuine / anti-only 37/16 against 39/12), losing genuine belt flips, the one attack that transfers to the
+7B proxy; its SAM IoU is lower (0.606 against 0.636); and Moondream drops from 16 to 9 failures in the same session. Its
+only gain, KID 0.110 against 0.113, sits behind SAM in the order. On the larger models the two tie (7B 32 vs 30 within the
+seed spread, 32B 57 = 57). We therefore kept `v3d_div` and left the grain out.
+
+The same procedure applied to `v3d_div` and its successor `v3e_div`, which repaints the whole shirt as one region
+(E1.9-mask, E1.9-v3e, E1.9-v3e-noise50), ends in a tie on every number: both pass 60/60, `v3e_div` fails on 53 against
+51 but with a confirmed net gain of +1 (one genuine, one anti gain, one lost genuine belt failure), its split is 35 genuine /
+18 anti-only against 39 / 12, and SAM, KID and CLIP are equal. Criterion (1) then decides through its eye-review part:
+`v3d_div` leaves a white seat-side sleeve, white notches along the belt and a dark rim at the neck in many of its 25 painted
+scored scenes, which a manual reviewer sees, while `v3e_div` paints all 27 cleanly (E1.9-shirt). `v3e_div` is therefore our recommended
+candidate. Grain on `v3e` confirmed the earlier result more strongly: confirmed net −1, with three of the reference's four
+genuine belt gains lost.
 
 ## 3.9 Reproducibility
 
