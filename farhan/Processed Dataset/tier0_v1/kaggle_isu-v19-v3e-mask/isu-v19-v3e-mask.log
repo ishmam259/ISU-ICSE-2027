@@ -1,0 +1,58 @@
+[{"stream_name":"stdout","time":0.796794789,"data":"data /kaggle/input/datasets/farhantahsinkhan/isu-challenge-base-v0 masks /kaggle/input/datasets/farhantahsinkhan/isu-masks-v2/masks\n"}
+,{"stream_name":"stdout","time":4.350004684,"data":"     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.0/44.0 kB 1.1 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":5.582890835,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 85.6/85.6 kB 3.3 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":5.756496789,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 89.3 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":5.800536935,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 566.4/566.4 kB 22.4 MB/s eta 0:00:00\n"}
+,{"stream_name":"stdout","time":5.859392908,"data":"   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 81.3 MB/s eta 0:00:00\n"}
+,{"stream_name":"stderr","time":23.251742872,"data":"ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.\n"}
+,{"stream_name":"stderr","time":23.2517716,"data":"gradio 6.26.0 requires huggingface-hub\u003c2.0,\u003e=1.16.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stderr","time":23.251776189,"data":"diffusers 0.40.0 requires huggingface-hub\u003c2.0,\u003e=1.23.0, but you have huggingface-hub 0.36.2 which is incompatible.\n"}
+,{"stream_name":"stdout","time":23.464364285,"data":"[      0s] candidate 1/3 v3e_div\n"}
+,{"stream_name":"stderr","time":40.847121571,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":40.847164291,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":41.117170614,"data":"Downloading: \"https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth\" to /root/.cache/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth\n"}
+,{"stream_name":"stderr","time":41.605646815,"data":"\r  0%|          | 0.00/91.2M [00:00\u003c?, ?B/s]\r 21%|██        | 18.8M/91.2M [00:00\u003c00:00, 196MB/s]\r 91%|█████████ | 82.6M/91.2M [00:00\u003c00:00, 474MB/s]\r100%|██████████| 91.2M/91.2M [00:00\u003c00:00, 448MB/s]\n"}
+,{"stream_name":"stderr","time":61.102069665,"data":"WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work\n"}
+,{"stream_name":"stderr","time":65.67514133,"data":"Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.\n"}
+,{"stream_name":"stderr","time":68.745549645,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":68.745608014,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":99.152256697,"data":"identity: generated 60, 0 fallbacks, 0.03 s/img\n"}
+,{"stream_name":"stdout","time":123.893869621,"data":"v3e_div: generated 60, 0 fallbacks, 0.05 s/img\n"}
+,{"stream_name":"stdout","time":272.353842498,"data":"  v3e_div: mask check vs identity: lev2026 60/60 pass (v1 rule 40/60); fails []\n"}
+,{"stream_name":"stdout","time":272.35390011,"data":"  v3e_div: fallback 0%  dKID all -0.0234 CI90 [-0.0340,-0.0114]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":272.353907523,"data":"  v3e_div: CLIP fixed60 0.1004 vs ref 0.0826 (delta +0.0178, V1.2 bar +0.03)\n"}
+,{"stream_name":"stdout","time":274.86482245,"data":"[    251s] candidate 2/3 v3e_noise50\n"}
+,{"stream_name":"stderr","time":280.948442872,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":280.948483495,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":285.272303771,"data":"WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work\n"}
+,{"stream_name":"stderr","time":286.645601059,"data":"Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.\n"}
+,{"stream_name":"stderr","time":287.409469282,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":287.409517433,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":316.022374386,"data":"identity: generated 60, 0 fallbacks, 0.02 s/img\n"}
+,{"stream_name":"stdout","time":337.253750408,"data":"v3e_noise50: generated 60, 0 fallbacks, 0.05 s/img\n"}
+,{"stream_name":"stdout","time":485.714968325,"data":"  v3e_noise50: mask check vs identity: lev2026 59/60 pass (v1 rule 40/60); fails [['sample_00020', \"{'object': 'driver_seatbelt', 'px': 4722, 'edge_corr': 0.9268, 'belt_vis': 0.4, 'belt_bands': 10, 'contrast_keep': None, 'pass': False}\"]]\n"}
+,{"stream_name":"stdout","time":485.715054073,"data":"  v3e_noise50: fallback 0%  dKID all -0.0280 CI90 [-0.0373,-0.0170]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":485.715060981,"data":"  v3e_noise50: CLIP fixed60 0.1006 vs ref 0.0826 (delta +0.0180, V1.2 bar +0.03)\n"}
+,{"stream_name":"stdout","time":487.944545964,"data":"[    464s] candidate 3/3 v3d_div\n"}
+,{"stream_name":"stderr","time":494.067182829,"data":"/usr/local/lib/python3.13/dist-packages/torchmetrics/utilities/prints.py:43: UserWarning: Metric `Kernel Inception Distance` will save all extracted features in buffer. For large datasets this may lead to large memory footprint.\n"}
+,{"stream_name":"stderr","time":494.06722387,"data":"  warnings.warn(*args, **kwargs)\n"}
+,{"stream_name":"stderr","time":498.296980915,"data":"WARNING:torchao.kernel.intmm:Warning: Detected no triton, on systems without Triton certain kernels will not work\n"}
+,{"stream_name":"stderr","time":499.671258279,"data":"Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.\n"}
+,{"stream_name":"stderr","time":500.444716626,"data":"/tmp/isu/Scripts/tier0_v1.py:35: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)\n"}
+,{"stream_name":"stderr","time":500.444776563,"data":"  t = torch.from_numpy(np.asarray(im.convert(\"RGB\").resize((299, 299), Image.BILINEAR))).permute(2, 0, 1)[None]\n"}
+,{"stream_name":"stdout","time":528.53302416,"data":"identity: generated 60, 0 fallbacks, 0.02 s/img\n"}
+,{"stream_name":"stdout","time":550.277235781,"data":"v3d_div: generated 60, 0 fallbacks, 0.05 s/img\n"}
+,{"stream_name":"stdout","time":698.849731977,"data":"  v3d_div: mask check vs identity: lev2026 60/60 pass (v1 rule 46/60); fails []\n"}
+,{"stream_name":"stdout","time":698.849801013,"data":"  v3d_div: fallback 0%  dKID all -0.0241 CI90 [-0.0334,-0.0127]  non-inf A/B True/True  better A/B True/True\n"}
+,{"stream_name":"stdout","time":698.849806654,"data":"  v3d_div: CLIP fixed60 0.1009 vs ref 0.0826 (delta +0.0183, V1.2 bar +0.03)\n"}
+,{"stream_name":"stdout","time":700.963178652,"data":"FALLBACKS v3d_div []\n"}
+,{"stream_name":"stdout","time":700.963819443,"data":"FALLBACKS v3e_div []\n"}
+,{"stream_name":"stdout","time":700.964350933,"data":"FALLBACKS v3e_noise50 []\n"}
+,{"stream_name":"stdout","time":700.964380843,"data":"ALL DONE 678s\n"}
+,{"stream_name":"stderr","time":703.177050007,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":703.177101847,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":703.443025508,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":703.443064838,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":704.322608894,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":704.922666408,"data":"[NbConvertApp] Writing 397120 bytes to __results__.html\n"}
+]
