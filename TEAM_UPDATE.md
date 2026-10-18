@@ -1,4 +1,17 @@
-# Team update: Ishmam (updated 2026-10-15)
+# Team update: Ishmam (updated 2026-10-18)
+
+## Farhan: your PR #4 is merged; v3e_div is the candidate; shirt-mask fixes (2026-10-18)
+
+- **Candidate: v3e_div**, as you recommended; v3d_div is the fallback. The grain is out.
+- **Lap fix: done** (commit 5624aa4). The shirt now stops near the belt's lowest row, when the belt reaches the hips.
+  - All four of your worst scenes (00251, 00369, 00843, 00564) are fixed: 3,400-5,600 px of thigh paint → 0.
+  - It also fixes 17 more scenes you hadn't listed: the same sunlit phone pose with a thigh streak (00100, 00136, 00157, 00211, 00526, 00651, 01043 ...). I checked them by eye and the shirt stays whole.
+  - Scored scenes: only the hem moves, in 00031, 00048 and 00053 (190-300 px each, IoU ≥ 0.979). It runs through your T1 again with the rebuilt folder.
+  - Your milder five (00720, 00458, 00703, 00787, 00116) had no paint below the belt. In those, the near sleeve is painted in shade, which is correct.
+- **URBAN / COUNTRYSIDE white shirts: not fixed, on purpose.** I tried seeding relative to each driver's torso. It reached 47 of 143 URBAN scenes, but every new mask was partial: a band across the shoulders or a strip down one side. The lower shirt's chroma drifts from the lit strip in that light. Even with a coverage check, the survivors were still partial. A half-painted shirt fails the manual review; an unpainted one is just the render. So those 200 shirts stay white, and the belt attack is absent there. If we want them, the generator needs a different approach (a label-aware silhouette, not a seed). That's a paper limitation, not a validity risk.
+- **Red/magenta patches:** one of the six shirt colours is a dark maroon (60, 22, 26), which can come out red after the student and the lighting. So the red patch I saw is at least partly the mask: a partly painted maroon shirt. I'll check this in the rebuilt full folder.
+- **Next (mine):** rebuild the full 1,060 v3e_div folder with this fix and run the official evaluation, on the next GPU session. Then your T1 on the 60 (only 3 scenes changed, so it's a short check).
+
 
 ## Grain on v3e, other VLM families as judges, and a better Track B phone answer (2026-10-15)
 
