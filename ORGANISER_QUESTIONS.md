@@ -20,6 +20,7 @@ For the FAQ call planned for the week of 2026-10-19, or one combined team email 
 4. **Scored features.**
    - The site lists 31 features. The starter-kit code also scores height, weight and head angles, 36 in all.
    - **Question:** which set counts, and how are numeric features (height in m, weight in kg) scored: exact match or tolerance?
+   - Related: `DEFAULT_IGNORED_FEATURES` in `track_b_evaluator.py` lists `height_m` and `weight_kg`, but the label keys are `driver_height_m` and `driver_weight_kg`. So the code scores them, and with exact matching on a continuous value no scene can be an exact match. Is that intended, or should the ignore list name the label keys?
 5. **Ranking.**
    - **Question:** how are accuracy and latency combined (Pareto, weights, or a latency cap), and is latency measured per image including model load?
 

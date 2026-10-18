@@ -12,6 +12,26 @@
 - **Red/magenta patches:** one of the six shirt colours is a dark maroon (60, 22, 26), which can come out red after the student and the lighting. So the red patch I saw is at least partly the mask: a partly painted maroon shirt. I'll check this in the rebuilt full folder.
 - **Next (mine):** rebuild the full 1,060 v3e_div folder with this fix and run the official evaluation, on the next GPU session. Then your T1 on the 60 (only 3 scenes changed, so it's a short check).
 
+**Farhan: your tasks (fifth list, 2026-10-18; none of these overlap with mine):**
+
+1. **Which shirt colour drives the belt attack? (GPU, your Kaggle.)** You found that v3e has fewer genuine belt flips than v3d (7 vs 11), and suggested a darker colour on belt scenes. Test it without the generator, on the attacked renders:
+   - Scenes: the 23 scored scenes with `driver_safety_belt: YES`. Paint them with `attack_dark_shirt_v3e` (the commit 5624aa4 version, masks_v2, label-aware), exactly as your audit kernel does.
+   - Variants: each of the six `SHIRT_COLOURS` for every scene, plus pure black (10, 10, 12).
+   - Score: Qwen-3B fp32, your 3-vote confirmation, genuine/anti split, belt flips only.
+   - Question: does one colour give clearly more *genuine* belt flips than the per-scene random pick? If yes, I'll make belt scenes use it in v3e.
+   - Also look by eye at what the maroon (60, 22, 26) looks like on the renders. I suspect it caused the red patch I saw on the extended scenes.
+2. **Paper 3.8.3: other VLM families as judges.** Data: `shared/judges_2026-10-15/` (InternVL3 8B/14B/38B, LLaVA-OneVision 7B, Pixtral 12B, Gemma 3 12B, Llama 3.2 11B with the JSON-only line) and the tables at the top of this file. Points to make:
+   - Most families fail our images about as often as the untouched renders.
+   - InternVL3-14B is the exception (33 → 38), and 38B doesn't repeat it, so size isn't a trend.
+   - The belt is the one effect that carries across families (Llama: 8 → 14/16 belt flips).
+   - Include the method note: same kit prompt and failure logic, all 1,060 labels, `vlm_any.py`; Llama needed one extra line, applied to every image.
+3. **Paper, limitations of the shirt attack.** Two short points in the validity section:
+   - 200 of the 555 white shirts (all URBAN, part of COUNTRYSIDE) are never painted. A seed relative to each driver gave only partial shirts, so we left them as rendered (details in the section above).
+   - The lap fix: your E1.9 audit found it, and commit 5624aa4 fixed it.
+4. **Review `ORGANISER_QUESTIONS.md`** and add anything you want asked, for example Moondream not being repeatable across sessions. Mark it "reviewed by Farhan" so Ishmam can send it. I'm adding one Track B point myself: the kit's ignore list has `height_m` and `weight_kg`, but the label keys are `driver_height_m` and `driver_weight_kg`, so the code scores them.
+
+**Later (after my rebuild):** your T1 on the rebuilt v3e_div. Only three scored scenes changed (00031, 00048, 00053, at the hem), so it's a short check. I'll put the images in `shared/` and tell you.
+
 
 ## Grain on v3e, other VLM families as judges, and a better Track B phone answer (2026-10-15)
 
