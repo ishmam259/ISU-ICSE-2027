@@ -126,6 +126,12 @@ def shirt_mask_v3e(img, classes, min_shirt_px=3000):
     blue_rows = np.where((driver & (b < -6) & (L > 15))[mid:].sum(1) > 25)[0]
     if len(blue_rows):
         waist = min(waist, mid + int(blue_rows[0]))
+    # The lap belt crosses at the hips, so the shirt ends near the belt's lowest row. Without this, sunlit side
+    # views (light jeans lit like the shirt) painted a streak down the thigh (Farhan's E1.9 shirt audit). Only when
+    # the belt reaches more than a head height below the neck: an arm can hide the lap belt (00048).
+    belt_rows = np.where(belt.any(1))[0]
+    if len(belt_rows) and belt_rows[-1] > neck + head_h:
+        waist = min(waist, int(belt_rows[-1]) + 8)
     # sleeves and shaded folds lie next to the lit torso: at most 45 px from the seed
     near_seed = cv2.dilate(seed.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (91, 91))).astype(bool)
     cand = driver & ~belt & near_seed & (d_shirt < 11) & (d_shirt < 0.7 * d_skin) & (L > 12)
