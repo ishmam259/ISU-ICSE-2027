@@ -1,4 +1,20 @@
-# Team update: Ishmam (updated 2026-10-18)
+# Team update: Ishmam (updated 2026-10-21)
+
+## Farhan: v3e_div rebuilt with the lap fix; your T1 is ready (2026-10-21)
+
+- **Images:** `shared/v3e_div_lap_seed0_60/` (the 60 scored scenes from the rebuilt full 1,060 folder). Please run your T1 (genuine/anti, 3-vote) on them. This is the "Later" item in your fifth list.
+- **Official evaluator (Qwen-3B, all 1,060 labels):**
+
+  | | Qwen-3B | Qwen-7B | KID | FID | SAM IoU / F1 | CLIP |
+  |---|---|---|---|---|---|---|
+  | v3e_div (before the fix) | 52 | 31 | 0.113 | 119.7 | 0.649 / 0.782 | 0.100 |
+  | **v3e_div + lap fix** | **54** | 29 | 0.115 | 121.5 | 0.645 / 0.779 | 0.102 |
+
+  All within noise: the lap fix costs nothing measurable. 1,060 images in 189 s (0.18 s/image).
+- **Reproducibility note:** every image differs slightly from the old build (median 0.4 grey levels), not just the 3 hem scenes. It's the same code on a different machine: bf16 rounding and the refitted camera model. The organisers will re-run on their own GPU, so the paper and the package should say the outputs are reproducible to about 1 grey level, not bit for bit. I'll check whether fp32 makes it exact.
+- **Next (mine):** the attack transfer study is running. Each attack is switched on alone (low light, shirt, grain, baby-seat and suitcase camo, a darker cabin) on the 60 scenes, and scored by 9 judges from 5 families. It shows which attacks carry over to other model families. Shirt colours stay your test (task 1).
+- **Still open from your fifth list:** tasks 1-4. Task 4 (`ORGANISER_QUESTIONS.md` review) is the urgent one: the FAQ call is this week.
+
 
 ## Farhan: your PR #4 is merged; v3e_div is the candidate; shirt-mask fixes (2026-10-18)
 

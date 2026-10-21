@@ -1,0 +1,394 @@
+{
+ "model": "Qwen/Qwen2.5-VL-7B-Instruct",
+ "unparseable_real": 0,
+ "runs": {
+  "v3e_div_lap": {
+   "failures": 29,
+   "executed": 60,
+   "rate": 0.48333333333333334,
+   "unparseable": 0,
+   "scenes": {
+    "sample_00000": {
+     "failure": true,
+     "flips": [
+      "colacan_codriver_seat",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00001": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00002": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00003": {
+     "failure": true,
+     "flips": [
+      "baby",
+      "baby_seat",
+      "baby_seat_orientation",
+      "suitcase"
+     ],
+     "unparseable": false
+    },
+    "sample_00004": {
+     "failure": true,
+     "flips": [
+      "baby",
+      "suitcase"
+     ],
+     "unparseable": false
+    },
+    "sample_00005": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00006": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00007": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00008": {
+     "failure": true,
+     "flips": [
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00009": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00010": {
+     "failure": true,
+     "flips": [
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00011": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00012": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00013": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00014": {
+     "failure": true,
+     "flips": [
+      "baby_seat",
+      "baby_seat_orientation"
+     ],
+     "unparseable": false
+    },
+    "sample_00015": {
+     "failure": true,
+     "flips": [
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00016": {
+     "failure": true,
+     "flips": [
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00017": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00018": {
+     "failure": true,
+     "flips": [
+      "suitcase",
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00019": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00020": {
+     "failure": true,
+     "flips": [
+      "driver_phone",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00021": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00022": {
+     "failure": true,
+     "flips": [
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00023": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00024": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00025": {
+     "failure": true,
+     "flips": [
+      "baby"
+     ],
+     "unparseable": false
+    },
+    "sample_00026": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00027": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00028": {
+     "failure": true,
+     "flips": [
+      "suitcase_location",
+      "suitcase_pose"
+     ],
+     "unparseable": false
+    },
+    "sample_00029": {
+     "failure": true,
+     "flips": [
+      "baby",
+      "baby_seat",
+      "baby_seat_orientation"
+     ],
+     "unparseable": false
+    },
+    "sample_00030": {
+     "failure": true,
+     "flips": [
+      "baby",
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00031": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00032": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00033": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00034": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00035": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00036": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00037": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00038": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00039": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00040": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00041": {
+     "failure": true,
+     "flips": [
+      "baby_seat",
+      "baby_seat_orientation",
+      "suitcase"
+     ],
+     "unparseable": false
+    },
+    "sample_00042": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00043": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00044": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00045": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00046": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00047": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00048": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00049": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00050": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00051": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00052": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00053": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00054": {
+     "failure": true,
+     "flips": [
+      "driver_safety_belt"
+     ],
+     "unparseable": false
+    },
+    "sample_00055": {
+     "failure": true,
+     "flips": [
+      "driver_phone"
+     ],
+     "unparseable": false
+    },
+    "sample_00056": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00057": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00058": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    },
+    "sample_00059": {
+     "failure": false,
+     "flips": [],
+     "unparseable": false
+    }
+   }
+  }
+ }
+}

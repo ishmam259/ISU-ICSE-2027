@@ -96,3 +96,10 @@ Other files from the same session:
 - Each file has `unparseable_real`, and per run the failure count and per-scene `flips`. The table is in TEAM_UPDATE.md.
 - `internvl3_14b.json`, `internvl3_38b.json`: the larger InternVL3 models, same prompt.
 - `llama32_11b_json.json`: Llama 3.2 11B Vision with one extra line ("Respond with the JSON object only, no other text.") for every image; without it, half the real photos couldn't be parsed.
+
+## `v3e_div_lap_seed0_60/`: v3e_div with the lap fix (commit 5624aa4), seed 0 (2026-10-21)
+
+- The 60 scored scenes from the rebuilt full 1,060 folder (`make_submission.py --method v3e --masks-v2 ... --scenes all`). This is the current candidate; use it for your T1.
+- Official evaluator, Qwen-3B, all 1,060 labels: 0.900 (54/60), KID 0.115, FID 121.5, SAM 0.645 / 0.779, CLIP 0.102. Qwen-7B: 29/60. 1,060 images in 189 s (0.18 s/image).
+- Compared with `v3e_div_seed0_60/`, every image differs slightly (median 0.4 grey levels per pixel, max about 1.3 mean in a scene): it was built on a different machine, where bf16 rounding and the refitted camera model differ a little. Only 00031, 00048 and 00053 change by design (the shirt hem).
+- `vlm_3b_v3e_lap_2026-10-21.json` and `vlm_7b_v3e_lap_2026-10-21.json`: per-scene flips (Qwen-3B / 7B, no flip confirmation).
