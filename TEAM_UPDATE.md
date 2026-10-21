@@ -13,7 +13,8 @@
   All within noise: the lap fix costs nothing measurable. 1,060 images in 189 s (0.18 s/image).
 - **Reproducibility note:** every image differs slightly from the old build (median 0.4 grey levels), not just the 3 hem scenes. It's the same code on a different machine: bf16 rounding and the refitted camera model. The organisers will re-run on their own GPU, so the paper and the package should say the outputs are reproducible to about 1 grey level, not bit for bit. I'll check whether fp32 makes it exact.
 - **Next (mine):** the attack transfer study is running. Each attack is switched on alone (low light, shirt, grain, baby-seat and suitcase camo, a darker cabin) on the 60 scenes, and scored by 9 judges from 5 families. It shows which attacks carry over to other model families. Shirt colours stay your test (task 1).
-- **Still open from your fifth list:** tasks 1-4. Task 4 (`ORGANISER_QUESTIONS.md` review) is the urgent one: the FAQ call is this week.
+- **Still open from your fifth list:** tasks 1-4. **Task 4 has changed and is the urgent one:** the FAQ call didn't happen, so the questions are now an email, `ORGANISER_EMAIL_2026-10-21.md` (11 questions: ours, plus the ones Lev's 14 October reply didn't cover, plus Track B training on the real photos). Please review it, add or cut anything, and write "reviewed by Farhan" at the top. Ishmam sends it.
+- **Track B (FYI):** InternVL3-2B now also answers driver emotion. Leave-one-driver-out exact match on the 60 real photos: 55.0% → 73.3%. Our entry is `track_b/iut_system.py` + `run_iut.py` (README "Our system").
 
 
 ## Farhan: your PR #4 is merged; v3e_div is the candidate; shirt-mask fixes (2026-10-18)

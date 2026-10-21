@@ -1,6 +1,6 @@
 # Open questions for the organisers (draft, not sent)
 
-For the FAQ call planned for the week of 2026-10-19, or one combined team email to Lev. Ishmam and Farhan review first; nothing goes out without that.
+The FAQ call didn't happen. These questions, plus the unanswered ones from the 2026-10-14 email, are now in the email draft `ORGANISER_EMAIL_2026-10-21.md`. Farhan reviews it, then Ishmam sends it.
 
 ## Track A
 
