@@ -1,7 +1,7 @@
-# Team email to Lev (draft 2026-10-21, NOT SENT)
+# Team email to Lev: **SENT by Ishmam (2026-10-21).** Lev's reply goes in the repo when it comes.
 
 Replaces the FAQ call, which didn't happen. Built from `ORGANISER_QUESTIONS.md` plus the questions from our 2026-10-14
-email that Lev's reply didn't cover. Farhan reviews (add, cut or reword anything), then Ishmam sends it.
+email that Lev's reply didn't cover. Sent as written below.
 
 ---
 

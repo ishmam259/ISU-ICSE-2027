@@ -1,6 +1,6 @@
 # Open questions for the organisers (draft, not sent)
 
-The FAQ call didn't happen. These questions, plus the unanswered ones from the 2026-10-14 email, are now in the email draft `ORGANISER_EMAIL_2026-10-21.md`. Farhan reviews it, then Ishmam sends it.
+The FAQ call didn't happen. These questions, plus the unanswered ones from the 2026-10-14 email, went out in the email `ORGANISER_EMAIL_2026-10-21.md` (sent by Ishmam on 2026-10-21).
 
 ## Track A
 
