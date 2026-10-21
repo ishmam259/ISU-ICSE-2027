@@ -1,0 +1,117 @@
+"""IUT_event_horizon Track B system: a multi-head ConvNeXt-T classifier plus InternVL3-2B for three driver questions.
+
+- Classifier (`TrackBNet`): ImageNet ConvNeXt-T backbone, one linear head per feature (the label space in
+  `b1_space.json`), input 512x288 RGB. Trained on the 4,000 extended synthetic scenes (renders and their v3e
+  sim2real translations) and fine-tuned with the 60 real photos.
+- VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt; the classifier
+  answers everything else. On the 60 real photos (leave-one-driver-out for the classifier) this gives 73.3% scene
+  exact match on the site's 31 features, against 55.0% with the VLM answering gender and phone only.
+- Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
+  doesn't ask about are not returned.
+
+Weights are not in git: `trackb_b13_ft60_fp16.pt` and `b1_space.json` (see README.md, "Our system").
+
+Usage:
+    python run_iut.py --data-dir ../data --weights trackb_b13_ft60_fp16.pt --space b1_space.json --image-kind real
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torchvision
+from PIL import Image
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
+from evaluator_cli import ISUSystem
+from track_b_evaluator import normalize
+
+INPUT_SIZE = (512, 288)
+IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
+IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
+VLM_NAME = "OpenGVLab/InternVL3-2B-hf"
+VLM_PROMPT = (
+    "Look at the driver of this car (the person behind the steering wheel). Answer as strict JSON only: {"
+    '"driver_gender": "MALE" or "FEMALE", '
+    '"driver_phone": "YES" if the driver is holding or using a phone, else "NO", '
+    '"driver_emotion": "HAPPY" if the driver is smiling, else "SERIOUS"}'
+)
+VLM_FEATURES = ("driver_gender", "driver_phone", "driver_emotion")
+
+
+class TrackBNet(nn.Module):
+    def __init__(self, space: dict[str, list[str]]):
+        super().__init__()
+        self.features = torchvision.models.convnext_tiny().features
+        self.norm = nn.LayerNorm(768)
+        self.heads = nn.ModuleList([nn.Linear(768, len(v)) for v in space.values()])
+
+    def forward(self, x):
+        f = self.norm(self.features(x).mean((2, 3)))  # backbone once, shared by every head
+        return [h(f) for h in self.heads]
+
+
+def _json_object(text: str) -> dict:
+    try:
+        out = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    except ValueError:
+        return {}
+    return out if isinstance(out, dict) else {}
+
+
+class IUTSystem(ISUSystem):
+    def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True):
+        self.device = device
+        self.space = json.loads(Path(space).read_text())
+        self.net = TrackBNet(self.space)
+        state = torch.load(weights, map_location="cpu")
+        self.net.load_state_dict({k: v.float() for k, v in state.items()})
+        self.net.to(device).eval()
+        self.vocabulary: dict[str, set] | None = None
+        self.vlm = self.processor = None
+        if use_vlm:
+            self.processor = AutoProcessor.from_pretrained(VLM_NAME)
+            self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, torch_dtype=torch.bfloat16,
+                                                                    device_map=device).eval()
+
+    def set_prompt(self, prompt: str) -> None:
+        """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
+        schema = prompt[prompt.index("Questions and answer_options:") + len("Questions and answer_options:"):]
+        self.vocabulary = {k: {normalize(v) for v in vals} for k, vals in json.loads(schema).items()}
+
+    @torch.inference_mode()
+    def _classify(self, image: Image.Image) -> dict[str, str]:
+        rgb = np.asarray(image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.BILINEAR))
+        x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
+        x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
+            outs = self.net(x)
+        return {k: self.space[k][int(o.argmax(1))] for k, o in zip(self.space, outs)}
+
+    @torch.inference_mode()
+    def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
+        messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": VLM_PROMPT}]}]
+        inputs = self.processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
+                                                    return_dict=True, return_tensors="pt").to(self.device)
+        if "pixel_values" in inputs:
+            inputs["pixel_values"] = inputs["pixel_values"].to(torch.bfloat16)
+        out = self.vlm.generate(**inputs, max_new_tokens=64, do_sample=False)
+        answer = _json_object(self.processor.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True))
+        return {k: str(answer[k]) for k in VLM_FEATURES if k in answer}
+
+    def predict(self, image: Image.Image) -> dict[str, Any]:
+        if self.vocabulary is None:
+            raise RuntimeError("Prompt not set. Call set_prompt() first.")
+        pred = self._classify(image)
+        if self.vlm is not None:
+            for k, v in self._ask_vlm(image).items():
+                if normalize(v) in self.vocabulary.get(k, ()):  # an answer outside the options keeps the classifier's
+                    pred[k] = v
+        return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
+
+    def name(self) -> str:
+        return "IUT_event_horizon: ConvNeXt-T multi-head + " + (VLM_NAME if self.vlm is not None else "no VLM")

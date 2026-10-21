@@ -103,3 +103,33 @@ achieved a high accuracy score.
 The first Qwen run may download `Qwen/Qwen2.5-VL-3B-Instruct` from Hugging
 Face. Install dependencies from `requirements.txt`. CPU execution is
 supported for a functional smoke test but is considerably slower.
+
+## Our system (IUT_event_horizon)
+
+`iut_system.py` (the `ISUSystem`) and `run_iut.py` (runs it through `EvaluatorTrackB`):
+
+- **Classifier:** ConvNeXt-T (ImageNet) with one linear head per feature, input 512x288. Trained on the 4,000 extended
+  synthetic scenes, half of them as v3e sim2real translations, then fine-tuned with the 60 real photos.
+- **VLM:** InternVL3-2B (`OpenGVLab/InternVL3-2B-hf`) answers `driver_gender`, `driver_phone` and `driver_emotion` from one
+  short prompt; the classifier answers the rest. Answers are restricted to the options in the evaluator's prompt.
+- **Weights (not in git):** `trackb_b13_ft60_fp16.pt` (classifier state dict) and `b1_space.json` (head label space).
+  Ask Ishmam.
+
+```
+python run_iut.py --data-dir ../data --weights trackb_b13_ft60_fp16.pt --space b1_space.json --image-kind real \
+    --ignore-feature driver_height_m --ignore-feature driver_weight_kg
+```
+
+The two `--ignore-feature` flags score the site's 31 features. The kit's default ignore list names `height_m` and
+`weight_kg`, but the labels use `driver_height_m` and `driver_weight_kg`, so without the flags the heights and weights
+are scored as exact strings and no scene can match (question to the organisers).
+
+Results on the 60 real photos (2026-10-21):
+
+| | Feature acc. | Exact match |
+|---|---|---|
+| Leave-one-driver-out classifier + VLM (gender, phone) | 96.9% | 55.0% |
+| **Leave-one-driver-out classifier + VLM (gender, phone, emotion)** | | **73.3%** |
+| Submitted system through `run_iut.py` (classifier fine-tuned on these 60 photos, so optimistic) | 99.3% | 88.3% |
+
+The leave-one-driver-out rows are the honest estimate. Latency is measured separately.
