@@ -53,7 +53,11 @@ def load_real(data_dir, stem):
 
 
 # Fixed halves of the 60 paired scenes (farhan/Processed Dataset/splits_v1/paired_halves.json, seed 20261012).
-# v3d fits the camera model, LED model and discriminator on half A only, so half B is an honest test set.
+# The only real photos we may fit or train on (Lev, 2026-10-22): sample_00000-00029. The other 30 and a hidden set are
+# the final evaluation.
+FIT_STEMS = [f"sample_{i:05d}" for i in range(30)]
+# v3d/v3e up to 2026-10-22 fitted the camera model, LED model and discriminator on half A, which holds 14 of those
+# held-back photos; kept to reproduce the old numbers only.
 HALF_A = ["sample_00001", "sample_00002", "sample_00005", "sample_00006", "sample_00007", "sample_00010",
           "sample_00013", "sample_00014", "sample_00015", "sample_00016", "sample_00017", "sample_00018",
           "sample_00022", "sample_00024", "sample_00027", "sample_00028", "sample_00030", "sample_00031",

@@ -23,7 +23,7 @@ from PIL import Image
 
 from .attacks import ATTACK_SETS, ATTACKS
 from .camera_model import apply_camera, fit_camera_model, load_camera_model, save_camera_model
-from .data import HALF_A, all_stems, download, load_sim, paired_stems
+from .data import FIT_STEMS, HALF_A, all_stems, download, load_sim, paired_stems
 
 
 def build_submission(root, data_dir, stems, translate, hardware="gpu", overwrite=False):
@@ -75,8 +75,14 @@ def main():
     parser.add_argument("--strength", type=float, default=0.35)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--camera-model", default=None,
-                        help="fitted camera model, saved here if missing; default camera_model_halfA.npz for v3d "
-                             "(fitted on data.HALF_A), camera_model.npz otherwise (fitted on all 60 pairs)")
+                        help="fitted camera model, saved here if missing; default camera_model_<fit-on>.npz for "
+                             "v3d/v3e, camera_model.npz otherwise (fitted on all 60 pairs)")
+    parser.add_argument("--led-model", default=None,
+                        help="v3d/v3e: fitted LED model, saved here if missing; default led_model_<fit-on>.npz. "
+                             "Ship it: the real photos may not be read at inference")
+    parser.add_argument("--fit-on", choices=("first30", "halfA"), default="first30",
+                        help="v3d/v3e: real photos the camera and LED models are fitted on (first30 = sample_00000-"
+                             "00029, the only ones the rules allow; halfA = the old v3d setup)")
     parser.add_argument("--masks-v2", default=None,
                         help="folder of Farhan's masks_v2 <stem>_mask.png (farhan/Scripts/seg_decode.py); required for v3e")
     parser.add_argument("--grain", type=float, default=0.0, help="v3d/v3e: low-light sensor grain strength (0.5 = noise50)")
@@ -94,12 +100,13 @@ def main():
 
     camera = None
     if args.method != "identity":
-        half_a = args.method in ("v3d", "v3e")
-        cam_path = Path(args.camera_model or ("camera_model_halfA.npz" if half_a else "camera_model.npz"))
+        v3 = args.method in ("v3d", "v3e")
+        fit_stems = HALF_A if args.fit_on == "halfA" else FIT_STEMS
+        cam_path = Path(args.camera_model or (f"camera_model_{args.fit_on}.npz" if v3 else "camera_model.npz"))
         if cam_path.exists():
             camera = load_camera_model(cam_path)
         else:
-            camera = fit_camera_model(data_dir, HALF_A if half_a else paired_stems(data_dir))
+            camera = fit_camera_model(data_dir, fit_stems if v3 else paired_stems(data_dir))
             save_camera_model(camera, cam_path)
 
     if args.method == "v3e" and not args.masks_v2:
@@ -126,11 +133,16 @@ def main():
             net, camera, data_dir, stem, seed=args.seed, led=led, protect=args.v3c
         )
     elif args.method in ("v3d", "v3e"):
-        from .camera_model import fit_led_model
+        from .camera_model import fit_led_model, load_led_model, save_led_model
         from .pipeline2 import load_student, pipeline2_v3d
 
         net = load_student(args.student)
-        led = fit_led_model(data_dir, HALF_A)
+        led_path = Path(args.led_model or f"led_model_{args.fit_on}.npz")
+        if led_path.exists():
+            led = load_led_model(led_path)
+        else:
+            led = fit_led_model(data_dir, fit_stems)
+            save_led_model(led, led_path)
         shadow = tuple(float(v) for v in args.grain_shadow.split(",")) if args.grain_shadow else None
         translate = lambda stem: pipeline2_v3d(  # noqa: E731
             net, camera, led, data_dir, stem, seed=args.seed, shirt=args.method, grain=args.grain, grain_shadow=shadow

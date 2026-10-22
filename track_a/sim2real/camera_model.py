@@ -148,6 +148,18 @@ def fit_led_model(data_dir, stems, min_frac=0.3):
             "colour": np.median(col, 0), "colour_std": col.std(0)}
 
 
+def save_led_model(led, path):
+    """Fitted once from the real photos and shipped: the photos may not be read at inference (Lev, 2026-10-22)."""
+    np.savez(path, fixed=np.asarray(led["fixed"], np.float64).reshape(-1, 3), random_rate=led["random_rate"],
+             colour=led["colour"], colour_std=led["colour_std"])
+
+
+def load_led_model(path):
+    z = np.load(path)
+    return {"fixed": [(int(x), int(y), float(p)) for x, y, p in z["fixed"]], "random_rate": float(z["random_rate"]),
+            "colour": z["colour"], "colour_std": z["colour_std"]}
+
+
 def add_led_dots(img, led, seed=0):
     """Paint the camera's red specks: fixed spots with their observed frequency plus random ones."""
     rng = np.random.default_rng(seed + 12345)
