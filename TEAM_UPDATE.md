@@ -1,5 +1,15 @@
 # Team update: Ishmam (updated 2026-10-22)
 
+## Farhan: the organisers changed the evaluation again, same day (2026-10-22)
+
+Starter-kit PR 9 (`release-fixes`, open) and its `EVALUATION_GUIDE.md`. Details: the new section at the end of `ORGANISER_REPLY_2026-10-22.md`.
+
+- **Track A is scored only on the 30 withheld scenes 30-59**, and failure is **generated vs real photo** again (not vs labels).
+- **Do not use scenes 30-59 in any way** (training, validation, tuning). Please check your scripts: anything that reads `real/sample_00030`-`00059`, or scores on all 60, must switch to 0-29.
+- **Realism is ranked relative to the other teams** (every metric min-max normalised). **Generation time includes container start and model loading, divided by 30 scenes.**
+- Copy check: SSIM >= 0.75 against any real photo rejects the submission. 3 evaluations per day per track.
+- **Mine:** the refit on 0-29 is running; I'm moving our local scoring to 0-29 and re-deriving the variant choice from 0-29 only. Track B's ft60 must be refitted on 0-29.
+
 ## Farhan: Lev answered all 11 questions; our real-photo fits must move (2026-10-22)
 
 Full answers and what each means: `ORGANISER_REPLY_2026-10-22.md`. **From now on, organiser contact is on Discord, not email.**

@@ -35,3 +35,32 @@ Below: his answers in short, then what each means for us. His wording is kept wh
 - **Ranking is by feature accuracy (answer 8)**, so per-feature accuracy is what we optimise, not exact match. Latency is reported, not ranked (for now).
 - **Docker, offline, 24 GB, at most 2 GB of weights in the submission (answer 10).** InternVL3-2B (~4.5 GB) has to be downloaded at build time, not shipped.
 - Fine-tuning on all 60 real photos is fine (answer 9), so `trackb_b13_ft60` is allowed.
+
+## Same-day update: starter-kit PR 9 "Evaluation release" (2026-10-22, open, not merged yet)
+
+Branch `release-fixes` of github.com/isu-challenge/Starterkit-ICSE-2027 adds `EVALUATION_GUIDE.md` and changes the
+READMEs and `track_a_metrics.py`. The website already has the new leaderboard (empty for launch). Where it differs from
+Lev's email, **the PR is the newer word**:
+
+| | Before (Lev's email, commit 8252da4) | Now (PR 9) |
+|---|---|---|
+| Track A evaluation scenes | references 30-59 for realism, synthetic scenes for failure | **only the 30 withheld paired scenes 30-59**, for every metric |
+| Track A failure | generated vs label, synthetic scenes | **generated vs real photo** (as in October), per scene; per-feature rate reported only |
+| Scenes 30-59 | not for fitting | **not to be used in any way: training, validation, tuning, lookup.** Checked in the manual review |
+| Realism ranking | mean relative improvement over the render | **every realism metric (SSIM, PSNR, VGG, FID, KID, IS ...) min-max normalised across teams**, then averaged |
+| Generation time | whole run incl. model loading / scenes | whole generate step incl. **container start** and model loading / 30 scenes |
+| Copy check | - | a generated image with SSIM >= 0.75 (grey, 240x135) against any real photo rejects the submission |
+| Track B evaluation | withheld real + synthetic | 30 withheld real photos (30-59) + 500 withheld synthetic `eval_XXXXX`; only real 0-29 may be used |
+| Limits | 24 GB GPU, 2 h | 3 evaluations per team and track per 24 h; leaderboard on an L4 24 GB; 14 GB RAM, 4 cores; read-only FS except /tmp (4 GB); 30-min build; 2,000 MB / 20,000 files; preflight on `sample_00000` |
+| Final | - | same withheld data, industrial SUT, time on g6e.2xlarge; organisers say before the deadline which submission counts |
+
+What it means for us:
+
+- **Every number we have on scenes 30-59 must stop being used for decisions.** That includes the variant choice from
+  the 16-judge study (all on the 60). It is re-derived from the per-scene results on 0-29 only. Our local copies of
+  `real/sample_00030`-`00059` should be kept out of every script.
+- **Our local check is now the organisers' own: translate scenes 0-29, score with `evaluator_cli.py --failure-model
+  qwen`** (guide section 7). These are also our fit set, so they compare builds; they are not a held-out estimate.
+- **Model loading is divided by only 30 scenes.** A 30 s load costs 1 s/scene, so the small student network matters
+  even more, and any diffusion add-on has to pay for its load time.
+- **Track B:** the fine-tune on all 60 real photos (`trackb_b13_ft60`) is not allowed any more; refit on 0-29.
