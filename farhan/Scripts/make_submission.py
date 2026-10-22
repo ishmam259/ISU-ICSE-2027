@@ -40,7 +40,8 @@ def build(translator_name, team, out_root, limit=None):
         shutil.copy(DATA / "images" / f"{s}_sim.png", sub / "simulated" / f"{s}_sim.png")
         shutil.copy(DATA / "labels" / f"{s}.json", sub / "labels" / f"{s}_label.json")
     for p in (DATA / "real").glob("*_real.jpg"):
-        shutil.copy(p, sub / "reference" / p.name)
+        if int(p.name[-14:-9]) < 30:  # 00030-00059 are withheld (Lev, 2026-10-22)
+            shutil.copy(p, sub / "reference" / p.name)
     t0 = time.perf_counter()
     for i, s in enumerate(stems, 1):
         img = Image.open(DATA / "images" / f"{s}_sim.png").convert("RGB")
@@ -92,7 +93,7 @@ def verify(sub, expect_all=True):
             problems.append(f"{s}: simulated image differs from the provided file")
             break
     n_ref = len(list((sub / "reference").glob("*.jpg")))
-    if n_ref != len(list((DATA / "real").glob("*_real.jpg"))):
+    if n_ref != len([p for p in (DATA / "real").glob("*_real.jpg") if int(p.name[-14:-9]) < 30]):
         problems.append(f"reference/ has {n_ref} photos")
     print(f"verify {sub}: {len(gens)} generated, {n_ref} reference -> {'OK' if not problems else 'PROBLEMS'}")
     for p in problems:

@@ -144,11 +144,11 @@ if __name__ == "__main__":
     ap.add_argument("--params", default=str(OUT / "params.json"))
     args = ap.parse_args()
     if args.cmd == "fit":
-        halves = json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text())
-        params = fit(sorted(halves["A"]))
+        from allowed_scenes import ALLOWED_REAL  # real photos 00000-00029 only (Lev, 2026-10-22)
+        params = fit(args.stems or ALLOWED_REAL)
         OUT.mkdir(parents=True, exist_ok=True)
         Path(args.params).write_text(json.dumps(params))
-        print("fitted on half A:", len(params["fit_stems"]), "scenes, target mean", round(params["target_mean"], 1))
+        print("fitted on:", len(params["fit_stems"]), "scenes, target mean", round(params["target_mean"], 1))
     else:
         cm = CameraModel(json.loads(Path(args.params).read_text()))
         out = Path(args.out)

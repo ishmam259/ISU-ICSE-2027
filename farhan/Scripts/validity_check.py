@@ -168,7 +168,8 @@ def calibrate():
     sys.path.insert(0, str(ROOT / "Scripts"))
     import v03_edits as V
     synth = json.loads((ROOT / "Processed Dataset" / "splits_v1" / "synth100.json").read_text())[::2]
-    paired = sorted(p.name[:-9] for p in (DATA / "real").glob("*_real.jpg"))
+    from allowed_scenes import allowed  # scenes 00030-00059 are withheld (Lev, 2026-10-22)
+    paired = sorted(p.name[:-9] for p in (DATA / "real").glob("*_real.jpg") if allowed(p.name[:-9]))
     rows = []
     for s in paired + synth:
         sim = Image.open(DATA / "images" / f"{s}_sim.png").convert("RGB")

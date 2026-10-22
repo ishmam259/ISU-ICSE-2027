@@ -23,7 +23,9 @@ from PIL import Image  # noqa: E402
 
 def run(half, overrides, tag):
     import track_a_metrics as M
-    stems = sorted(json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text())[half])
+    from allowed_scenes import allowed  # real photos 00000-00029 only (Lev, 2026-10-22)
+    stems = sorted(s for s in json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text())[half]
+                   if allowed(s)) if half in ("A", "B") else __import__("allowed_scenes").ALLOWED_REAL
     params = dict(json.loads((OUT / "params.json").read_text()), **overrides)
     cm = CameraModel(params)
     tmp = Path(tempfile.mkdtemp(prefix="tier0_"))

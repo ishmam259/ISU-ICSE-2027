@@ -82,11 +82,11 @@ def main():
     q = lambda k: [int(np.percentile([r[k] for r in hit.values()], p)) for p in (50, 95, 100)] if hit else []  # noqa: E731
     summary = {
         "shirt_mask": SHIRT, "scenes": len(res), "painted": len(hit), "skipped_no_light_shirt": len(res) - len(hit),
-        "scored60_painted": sum(1 for s in hit if int(s[-5:]) < 60),
+        "scored30_painted": sum(1 for s in hit if int(s[-5:]) < 30),
         **{f"{k}_p50_p95_max": q(k) for k in ("painted_px", "out_px", "warm_px", "head_px")},
         **{f"scenes_{k}_over_{t}": sum(1 for r in hit.values() if r[k] > t)
            for k in ("out_px", "warm_px", "head_px") for t in (50, 500)},
-        "worst": worst, "scored60_painted_stems": sorted(s for s in hit if int(s[-5:]) < 60)}
+        "worst": worst, "scored30_painted_stems": sorted(s for s in hit if int(s[-5:]) < 30)}
     (OUT / "shirt_audit.json").write_text(json.dumps({"summary": summary, "scenes": res}, indent=1))
     print("SUMMARY", json.dumps(summary), flush=True)
     rows = []
@@ -103,7 +103,7 @@ def main():
         Image.fromarray(np.concatenate(rows, 0)).save(OUT / "worst_scenes.jpg", quality=88)
     if GEN is not None:
         rows = []
-        for s in summary["scored60_painted_stems"]:
+        for s in summary["scored30_painted_stems"]:
             img = np.asarray(Image.open(DATA / "images" / f"{s}_sim.png").convert("RGB"))
             gen = np.asarray(Image.open(GEN / f"{s}.png").convert("RGB").resize((960, 540)))
             row = Image.fromarray(np.concatenate([img, attack(img, s), gen], 1)).resize((1440, 270))

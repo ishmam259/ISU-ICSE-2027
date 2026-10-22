@@ -82,7 +82,8 @@ def find_data():
 
 def stems(data):
     allst = sorted(p.stem for p in (data / "labels").glob("*.json"))
-    return allst, [s for s in allst if (data / "real" / f"{s}_real.jpg").exists()]
+    # scored set: real photos 00000-00029 only; 00030-00059 are withheld (Lev, 2026-10-22, starter-kit PR 9)
+    return allst, [s for s in allst if int(s[-5:]) < 30 and (data / "real" / f"{s}_real.jpg").exists()]
 
 
 def patch_pins(fp32_split=False, proxy4bit=False):
@@ -183,7 +184,8 @@ def folders(data, name, which, gen_dir=None):
     for lp in (data / "labels").glob("*.json"):
         shutil.copy(lp, f / "labels" / f"{lp.stem}_label.json")
     for p in (data / "real").glob("*_real.jpg"):
-        shutil.copy(p, f / "reference" / p.name)
+        if int(p.name[-14:-9]) < 30:  # withheld 00030-00059 never enter a scoring folder
+            shutil.copy(p, f / "reference" / p.name)
     src = gen_dir or (GEN / name / "generated")
     for s in (paired if which == "60" else allst):
         shutil.copy(data / "images" / f"{s}_sim.png", f / "simulated" / f"{s}_sim.png")
@@ -211,7 +213,7 @@ def st_gen(data):
         total = time.perf_counter() - t0
         (GEN / name / "generation_times.json").write_text(json.dumps(
             {"total_seconds": total, "images": len(todo), "seconds_per_image": total / len(todo),
-             "cli_seconds_per_scene": total / 60, "hardware": "kaggle cpu (1 process)"}, indent=1))
+             "cli_seconds_per_scene": total / len(paired), "hardware": "kaggle cpu (1 process)"}, indent=1))
         log(f"gen DONE {role}={name}: {len(todo)} images, {total / len(todo):.3f} s/image")
         import repro_check
         r = repro_check.make(name, data, stems=[s for s in repro_check.STEMS if s in set(todo)] or todo[:20])

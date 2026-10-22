@@ -320,6 +320,25 @@ arm or smear the real one. The question is on our list for the organisers (`ORGA
 
 ![Figure 3.x: organiser phone mask (green) against the render; lap/hand scenes mark the neck](figures/phone_mask_vs_render.jpg)
 
+**3.6.5 Limitations of the shirt attack.** The dark-shirt attack (Section 4) repaints white driver shirts so that a black
+belt loses contrast, as it does in the real photographs; the organisers confirmed it is allowed while the belt stays
+visible and in place (Lev, 2026-10-22). Two limitations belong with any validity claim about it.
+
+- **About 200 of the 555 white shirts are never painted** (every URBAN scene and part of COUNTRYSIDE). The mask grows from
+  a seed on the bright, neutral torso; in those lighting conditions the lower shirt's colour drifts away from the lit
+  strip and the mask stops part-way. A seed placed relative to each driver's torso reached 47 of 143 URBAN scenes, but
+  every new mask was partial (a band across the shoulders or a strip down one side), and a coverage test still let
+  partial masks through. A half-painted shirt would fail a manual review, while an unpainted one is simply the render, so
+  these shirts are left as rendered and the belt attack is absent there. A label-aware clothing silhouette instead of a
+  seed is future work. None of these scenes are scored, so the effect is on diversity and on the unseen evaluation set,
+  not on validity.
+- **The shirt mask first ran into the lap.** Our audit of the `v3e` mask on all 1,060 scenes (E1.9-shirt) found that in
+  sunlit side views the paint continued below the belt onto the thighs (3,400-5,600 px in 00251, 00369, 00843, 00564). The
+  fix stops the shirt near the lowest row of the belt when the belt reaches the hips (commit `5624aa4`, Ishmam Tahmid). It
+  removed the thigh paint in those four scenes and in 17 more with the same pose, and among the scored scenes it moved
+  only the hem of 00031, 00048 and 00053 (190-300 px each, mask IoU at least 0.979). The rebuilt `v3e_div` scores within
+  noise of the original (Qwen-3B 54 against 52 of 60, KID 0.115 against 0.113).
+
 ## 3.7 Realism testing
 
 **Official realism.** FID, KID, Inception Score and the other paired metrics (3.1) are computed on the 60 scenes by the
@@ -453,6 +472,46 @@ The same procedure applied to `v3d_div` and its successor `v3e_div`, which repai
 scored scenes, which a manual reviewer sees, while `v3e_div` paints all 27 cleanly (E1.9-shirt). `v3e_div` is therefore our recommended
 candidate. Grain on `v3e` confirmed the earlier result more strongly: confirmed net −1, with three of the reference's four
 genuine belt gains lost.
+
+### 3.8.3 Other model families as judges
+
+Qwen at three sizes is still one family. To see whether our failures depend on it, Ishmam Tahmid scored the untouched
+renders, `v3d_div` and `v3e_div` with seven open VLMs from five other families. The method is the same as the kit's: the
+same prompt built from all 1,060 labels, the same failure logic (generated against real photo, the 20 fixed features of
+Lev's ruling), on the 60 paired scenes (`vlm_any.py`; raw answers in `shared/judges_2026-10-15/`). One judge needed a
+change: Llama 3.2 answered in prose on 29 of the 60 real photos, so one line asking for a JSON object only was added to
+the prompt, identically for every image; after that every answer parsed. All other judges parsed every real-photo
+answer except one for LLaVA-OneVision.
+
+| Judge | Renders | `v3d_div` | `v3e_div` | Belt flips, renders → `v3e_div` |
+|---|---|---|---|---|
+| InternVL3-8B | 54 | 52 | 52 | 30 → 29 |
+| InternVL3-14B | 33 | **38** | **38** | 6 → 9 |
+| InternVL3-38B | 40 | 39 | 36 | 5 → 10 |
+| Gemma 3 12B | 48 | 48 | 43 | 20 → 17 |
+| Pixtral 12B | 39 | 36 | 39 | 20 → 19 |
+| Llama 3.2 11B Vision (JSON-only line) | 36 | 34 | 35 | **8 → 16** |
+| LLaVA-OneVision 7B | 21 | 23 | 26 | 11 → 14 |
+
+Failures out of 60; belt flips count scenes where `driver_safety_belt` differs between the real photo and the image.
+
+Three observations.
+
+1. **Most families fail on our images about as often as on the untouched renders.** For five of the seven judges the
+   difference is within the noise of Section 3.5 (at most 5 scenes), and no family separates `v3d_div` from `v3e_div`.
+   These judges already disagree with themselves between real photo and render on many scenes, whatever we do to the image.
+2. **InternVL3-14B is the one clear exception** (33 → 38, 8 scenes gained and 3 lost). Its main new flip is a ghost
+   rear-left passenger (12 scenes on the renders, about 20 on ours). The 38B model of the same family does not repeat it,
+   so this is one model's behaviour, not a trend with size.
+3. **The belt is the effect that carries across families.** Belt flips rise on four of the seven judges, most clearly on
+   Llama (8 → 14 for `v3d_div` and 16 for `v3e_div`), even when the total does not move. On the three judges where they do
+   not rise (InternVL3-8B, Gemma, Pixtral) the belt already flips on 20-30 renders, so there is little room left. This
+   matches the 3B → 7B transfer of Section 3.8 (E1.7-transfer): the dark shirt under a black belt is our one attack that is
+   not specific to Qwen.
+
+These runs used all 60 paired scenes and were made before the organisers withheld scenes 30-59 (2026-10-22); later runs
+use scenes 0-29 only. The unseen industrial model may behave like any of these judges, so we report the table as a limit
+on what our Qwen gains promise, not as a ranking.
 
 ## 3.9 Reproducibility
 

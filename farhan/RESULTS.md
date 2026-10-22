@@ -4,6 +4,7 @@
 
 <!-- each person edits only their own line -->
 - (none from Farhan; fourth task list finished 2026-10-17: E1.9-mask, E1.9-v3e, E1.9-v3e-noise50, E1.9-shirt)
+- **Shared default changed 2026-10-22 (organiser rule, starter-kit PR 9):** every script now uses only the real photos `sample_00000`-`00029` (`Scripts/allowed_scenes.py`); 00030-00059 are withheld and never read or scored. Changed: eval template (`stems()` scored set = 30, reference folder), `camera_model.py fit` (default: the 30, was half A), `tier0_realism.py`, `tier0_v1.py`, `validity_check.calibrate`, `make_submission.py`, `shirt_audit.py`. Not yet re-run: camera_v2 params, mask-check thresholds and the E0.2d/E0.4 regression expectations were all fitted or measured on the 60; `build.py --regression` no longer matches until re-baselined. All earlier numbers are on the 60
 - **Shared default changed 2026-10-14:** `Scripts/validity_check.py` now defaults to `ruling="lev2026"` (driver: silhouette only; belt: absolute visibility vs its new surroundings; phone skipped because the organisers' phone mask is a fixed ear blob). This also changes the guards in `targeted.py` (V1.0/V1.1 edits) for future runs. `ruling="v1"` reproduces all earlier results
 
 ## Best scores (Track A objectives)
