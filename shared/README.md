@@ -1,5 +1,10 @@
 # Shared outputs
 
+## `judges_dev30_2026-10-22.md`: the attack variants on 19 judge VLMs, scenes 0-29 only
+
+- Replaces the 60-scene judge numbers for any decision (30-59 are withheld). Result: keep v3e_div; the black baby-seat shell is a small, unproven gain.
+- **The `*_seed0_60/` folders below hold generated images of scenes 30-59. Don't use those scenes for decisions any more.**
+
 ## `v3c_seed0_60/`: Pipeline 2 student v3c, seed 0, the 60 paired scenes
 
 - `sample_XXXXX.png`: 960×540 RGB, one per paired scene 00000–00059. Use them as `generated/` next to the official `simulated/`, `reference/` and **all 1,060** `labels/`.

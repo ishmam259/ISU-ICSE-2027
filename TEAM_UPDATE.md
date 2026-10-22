@@ -8,6 +8,8 @@ Starter-kit PR 9 (`release-fixes`, open) and its `EVALUATION_GUIDE.md`. Details:
 - **Do not use scenes 30-59 in any way** (training, validation, tuning). Please check your scripts: anything that reads `real/sample_00030`-`00059`, or scores on all 60, must switch to 0-29.
 - **Realism is ranked relative to the other teams** (every metric min-max normalised). **Generation time includes container start and model loading, divided by 30 scenes.**
 - Copy check: SSIM >= 0.75 against any real photo rejects the submission. 3 evaluations per day per track.
+- **Withheld scenes moved out (Ishmam's PC and our GPU box):** every file of `sample_00030`-`00059` (real photo, render, label, canny, depth, segmentation, masks_v2) is now outside the data folders. `sim2real.data.all_stems()` skips them even in an old copy (1,030 scenes). **Please do the same in your dataset copy**, since the base dataset is now 1,030 scenes.
+- **Variant choice re-derived on 0-29 (`shared/judges_dev30_2026-10-22.md`, 19 judges):** keep v3e_div. The black baby-seat shell is a small, unproven gain (+1 scene on average). Our attacks barely beat the plain render on failure (21.9 vs 21.4 of 30), so realism and time have to carry us.
 - **Mine:** the refit on 0-29 is running; I'm moving our local scoring to 0-29 and re-deriving the variant choice from 0-29 only. Track B's ft60 must be refitted on 0-29.
 
 ## Farhan: Lev answered all 11 questions; our real-photo fits must move (2026-10-22)

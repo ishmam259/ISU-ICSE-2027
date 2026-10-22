@@ -35,11 +35,19 @@ def download(data_dir, all_channels=False):
 
 
 def paired_stems(data_dir):
-    return sorted(p.stem.removesuffix("_real") for p in (Path(data_dir) / "real").glob("*_real.jpg"))
+    stems = (p.stem.removesuffix("_real") for p in (Path(data_dir) / "real").glob("*_real.jpg"))
+    return sorted(s for s in stems if s not in WITHHELD)
+
+
+# Withheld for the evaluation (starter-kit PR 9, EVALUATION_GUIDE.md): every file of these scenes, not just the real
+# photo, must not be used for training, validation or tuning. Older dataset copies still contain them.
+WITHHELD = {f"sample_{i:05d}" for i in range(30, 60)}
 
 
 def all_stems(data_dir):
-    return sorted(p.stem.removesuffix("_sim") for p in (Path(data_dir) / "images").glob("*_sim.png"))
+    """Every published scene (1,030): the withheld scenes are skipped even when an old copy has them."""
+    stems = (p.stem.removesuffix("_sim") for p in (Path(data_dir) / "images").glob("*_sim.png"))
+    return sorted(s for s in stems if s not in WITHHELD)
 
 
 def load_sim(data_dir, stem):
