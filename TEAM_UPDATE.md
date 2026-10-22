@@ -1,4 +1,16 @@
-# Team update: Ishmam (updated 2026-10-21)
+# Team update: Ishmam (updated 2026-10-22)
+
+## Farhan: Lev answered all 11 questions; our real-photo fits must move (2026-10-22)
+
+Full answers and what each means: `ORGANISER_REPLY_2026-10-22.md`. **From now on, organiser contact is on Discord, not email.**
+
+- **Urgent (Track A):** we may fit only on real photos `sample_00000`–`00029`. The other 30 plus a hidden set are the final evaluation. Our `data.HALF_A` holds 14 scenes from 30–59. The v3d student's GAN fine-tune, the camera model and the LED model all have to be refitted on the first 30, and v3e_div rebuilt. **I'll do this (mine).** Until it's done, treat v3e_div's realism numbers as optimistic.
+- **Real photos may not be read at inference.** The LED model will be shipped as a fitted file.
+- **The final failure rate compares the ISU system's answer with the label on synthetic scenes** (latest starter kit). Our 60-scene "real vs generated" score stays a proxy. I'll add a failure-vs-label check on synthetic scenes.
+- **Allowed:** the dark shirt (as long as the belt stays visible and in place), labels and masks as input, and small numeric differences between runs (fix the seeds).
+- **Submission:** code + Dockerfile (`translator.py` / `system.py`, `FROM isu-challenge-base`), offline, 24 GB GPU, encrypted PR to the starter kit, auto-scored on the public leaderboard. Deadline 27 Nov AoE. Generation time includes model loading.
+- **Track B:** now 23 scored features (rear t-shirt colours, phone colour and emotions are in; gender, height, weight and head angles are out). The leaderboard ranks by feature accuracy. I'll re-score `run_iut.py` on the 23.
+- **Your list:** tasks 1–3 are unchanged. If your shirt-colour test fits anything on the real photos, use only `sample_00000`–`00029`.
 
 ## Farhan: v3e_div rebuilt with the lap fix; your T1 is ready (2026-10-21)
 

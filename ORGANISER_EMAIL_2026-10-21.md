@@ -1,4 +1,4 @@
-# Team email to Lev: **SENT by Ishmam (2026-10-21).** Lev's reply goes in the repo when it comes.
+# Team email to Lev: **SENT by Ishmam (2026-10-21). Answered 2026-10-22: `ORGANISER_REPLY_2026-10-22.md`.**
 
 Replaces the FAQ call, which didn't happen. Built from `ORGANISER_QUESTIONS.md` plus the questions from our 2026-10-14
 email that Lev's reply didn't cover. Sent as written below.
