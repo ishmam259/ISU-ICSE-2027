@@ -53,7 +53,9 @@ class CameraMatchTranslator(Translator):
         return self.model.translate(image, seed=seed)
 
 
-CAMERA_V1 = ROOT / "Processed Dataset" / "camera_v1" / "params.json"
+CAMERA_V1 = ROOT / "Processed Dataset" / "camera_v1" / "params.json"  # refit on real photos 00000-00029 (2026-10-24)
+# the earlier fit on splits_v1 half A (14 of its scenes are now withheld): reproduces every result before 2026-10-24
+CAMERA_V1_HALFA = ROOT / "Processed Dataset" / "camera_v1" / "params_halfA_2026-10-12.json"
 # camera_safe (PLAN V1 §0): no blur, noise, JPEG or hot pixels -> lowest SAM of the V0.4b variants (0.201, R_win 11/16)
 SAFE = {"blur": 0, "noise": 0, "jpeg_quality": 100, "hot_pixels": 0}
 
@@ -206,6 +208,7 @@ TRANSLATORS = {
     "camera_v1": lambda: CameraMatchTranslator.from_params(CAMERA_V1),
     "camera_v2": lambda: CameraMatchTranslator.from_params(CAMERA_V1),  # = camera_v1 ("full"), chosen from V0.4b
     "camera_safe": lambda: CameraMatchTranslator(dict(json.loads(CAMERA_V1.read_text()), **SAFE)),
+    "camera_v2_halfA": lambda: CameraMatchTranslator.from_params(CAMERA_V1_HALFA),  # regression test, old results
 }
 TRANSLATORS.update({k: (lambda e=e: TargetedTranslator(e)) for k, e in V10.items()})
 # Clothing colour (Lev 2026-10-03). Belt floor: 0.9 = PLAN V1 guard; 0.6 = belt still clearly visible (decision pending)

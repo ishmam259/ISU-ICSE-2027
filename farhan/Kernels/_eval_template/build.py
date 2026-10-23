@@ -1,6 +1,6 @@
 """Build a pushable evaluation kernel from the template.
 
-  python Kernels/_eval_template/build.py --candidate camera_v1 --ref identity --tier t1 --regression \
+  python Kernels/_eval_template/build.py --candidate camera_v2_halfA --ref identity --tier t1 --regression \
       --owner nasreenakhter229 --slug isu-eval-regression [--sources owner/kernel ...]
 
 Embeds Scripts/{camera_model,translator,make_submission}.py and every params file the translators read, plus the
@@ -28,21 +28,26 @@ a = ap.parse_args()
 
 
 def flags(path):
+    """Expected per-scene flags on the scored set, real photos 00000-00029 only (2026-10-22 rule). The prompt from the
+    1,030 remaining labels equals the one from all 1,060 (same vocabulary, checked 2026-10-24) and Qwen is
+    deterministic, so the E0.2d / E0.4 flags of these 30 scenes still hold."""
     fr = json.loads(Path(path).read_text())["failure_raw"]
-    return {"failures": fr["failures"], "flags": {r["image"]: r["failure"] for r in fr["images"]}}
+    f = {r["image"]: r["failure"] for r in fr["images"] if int(r["image"][-5:]) < 30}
+    return {"failures": sum(f.values()), "flags": f}
 
 
+sam30 = json.loads((root / "Kernels/V0.4_camera-match/output_short/reports/sam60.json").read_text())["scores"]
 expect = {
     "identity": flags(root / "Kernels/V0.2d_failure-cache/output/reports/report_qwen32_identity60_full_prompt.json"),
-    "camera_v1": dict(flags(root / "Kernels/V0.4_camera-match/output_short/reports/report_fail60_qwen32.json"),
-                      sam_mean=json.loads((root / "Kernels/V0.4b_sam-variants/output/reports/variant_full.json")
-                                          .read_text())["sam_mean"]),
+    # camera_v2 with the old half-A parameters = the images E0.4 scored (camera_v1 / camera_v2 are now the 0-29 refit)
+    "camera_v2_halfA": dict(flags(root / "Kernels/V0.4_camera-match/output_short/reports/report_fail60_qwen32.json"),
+                            sam_mean=sum(v for k, v in sam30.items() if int(k[-5:]) < 30) / 30),
 }
 sources = {n: (root / "Scripts" / n).read_text(encoding="utf-8")
            for n in ("camera_model.py", "translator.py", "make_submission.py", "repro_check.py", "targeted.py",
                      "validity_check.py", "relight.py")}
 assets = {str(p.relative_to(root)).replace("\\", "/"): p.read_text()
-          for p in list((root / "Processed Dataset").glob("camera_v*/params.json"))
+          for p in list((root / "Processed Dataset").glob("camera_v*/params*.json"))
           + [root / "Processed Dataset" / "validity_v1" / "thresholds.json"]}
 t = (here / "run.py").read_text(encoding="utf-8")
 cfg = {"candidate": a.candidate if len(a.candidate) > 1 else a.candidate[0], "ref": a.ref, "tier": a.tier, "regression": a.regression,
