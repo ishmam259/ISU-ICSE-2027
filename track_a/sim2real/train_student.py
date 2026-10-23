@@ -34,6 +34,9 @@ def main():
     parser.add_argument("--masks-v2", default=None,
                         help="folder of Farhan's masks_v2 <stem>_mask.png; use the decoded masks for the teacher input")
     parser.add_argument("--steps", type=int, default=None, help="default: 4000 (v1) or 3000 (v3c)")
+    parser.add_argument("--teacher-strength", type=float, default=0.35,
+                        help="Pipeline 1 denoise strength for new teacher targets (lower = closer to the render)")
+    parser.add_argument("--seed", type=int, default=0, help="training seed (crops, init of the decoder)")
     parser.add_argument("--v3c-from", metavar="CHECKPOINT",
                         help="instead of distilling, fine-tune this student into v3c (EPE-style GAN)")
     args = parser.parse_args()
@@ -60,15 +63,15 @@ def main():
         from .pipeline1 import load_sd_pipeline
 
         print(f"Generating {len(missing)} teacher targets")
-        generate_teacher(load_sd_pipeline(), camera, data_dir, missing, args.teacher_dir)
+        generate_teacher(load_sd_pipeline(), camera, data_dir, missing, args.teacher_dir, strength=args.teacher_strength)
 
     if args.v3c_from:
         print(f"GAN fine-tune of {args.v3c_from} on {len(train_stems)} scenes; {len(real_stems)} real photos ({args.fit_on})")
         train_student_v3(data_dir, args.teacher_dir, train_stems, real_stems, camera, args.v3c_from, args.out,
-                         steps=args.steps or 3000)
+                         steps=args.steps or 3000, seed=args.seed)
     else:
         print(f"Training the student on {len(train_stems)} scenes ({len(held_out)} paired scenes held out)")
-        train_student(data_dir, args.teacher_dir, train_stems, args.out, steps=args.steps or 4000)
+        train_student(data_dir, args.teacher_dir, train_stems, args.out, steps=args.steps or 4000, seed=args.seed)
     print(f"Saved {args.out}")
 
 

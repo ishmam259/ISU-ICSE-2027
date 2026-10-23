@@ -1,4 +1,21 @@
-# Team update: Ishmam (updated 2026-10-22)
+# Team update: Ishmam (updated 2026-10-23)
+
+## Farhan: Track A refit on scenes 0-29, and a gentler teacher fixes the SAM drop (2026-10-23)
+
+All numbers: official evaluator (release-fixes `5bf384f`), Qwen-3B, scenes 0-29 only (generated vs real photo). Differences of a few scenes in failure are noise.
+
+| Build | Failure | KID | FID | SAM IoU |
+|---|---|---|---|---|
+| Old v3d build (fit on half A, not allowed any more) | 24/30 | 0.114 | 124.9 | 0.615 |
+| Refit on 0-29, teacher strength 0.35 | 27/30 | 0.114 | 133.8 | 0.530 |
+| same, camera blur off | 25/30 | 0.113 | - | 0.544 |
+| Refit, teacher 0.25, blur off | 23/30 | 0.115 | 126.7 | 0.567 |
+| **Refit, teacher 0.15, blur off (new candidate)** | 24/30 | **0.108** | 127.8 | **0.593** |
+
+- **Why SAM dropped on the refit:** the strength-0.35 diffusion teacher changes faces and objects so much that two seeds differ almost as much as teacher vs render (L1 9.0 vs 9.9); the student learned that blur. Ruled out: library versions, the dataset re-upload, masks_v2, training code. Sharpening at build time does not bring SAM back; turning the camera blur off is a small free gain. Two more training seeds at 0.35: SAM 0.558 / 0.575.
+- **Gentler teacher:** at 0.15 the student is sharper (43.5 vs 30 on synthetic scenes) and SAM is back to 0.593 with the best KID so far. Next: a second seed at 0.15 to confirm, then rebuild the full folder.
+- **People refinement** (diffusion pass on people, `refine_people.py`): tried at strength 0.2-0.4, no gain on any metric, +0.7 s per scene. Dropped; the file stays for the record.
+- Code: `train_student.py --teacher-strength` and `--seed`; `camera_model` optional `sharpen` (default off). Nothing changes for you; no overlap with your task list.
 
 ## Farhan: the organisers changed the evaluation again, same day (2026-10-22)
 
@@ -8,6 +25,8 @@ Starter-kit PR 9 (`release-fixes`, open) and its `EVALUATION_GUIDE.md`. Details:
 - **Do not use scenes 30-59 in any way** (training, validation, tuning). Please check your scripts: anything that reads `real/sample_00030`-`00059`, or scores on all 60, must switch to 0-29.
 - **Realism is ranked relative to the other teams** (every metric min-max normalised). **Generation time includes container start and model loading, divided by 30 scenes.**
 - Copy check: SSIM >= 0.75 against any real photo rejects the submission. 3 evaluations per day per track.
+- **Withheld scenes moved out (Ishmam's PC and our GPU box):** every file of `sample_00030`-`00059` (real photo, render, label, canny, depth, segmentation, masks_v2) is now outside the data folders. `sim2real.data.all_stems()` skips them even in an old copy (1,030 scenes). **Please do the same in your dataset copy**, since the base dataset is now 1,030 scenes.
+- **Variant choice re-derived on 0-29 (`shared/judges_dev30_2026-10-22.md`, 19 judges):** keep v3e_div. The black baby-seat shell is a small, unproven gain (+1 scene on average). Our attacks barely beat the plain render on failure (21.9 vs 21.4 of 30), so realism and time have to carry us.
 - **Mine:** the refit on 0-29 is running; I'm moving our local scoring to 0-29 and re-deriving the variant choice from 0-29 only. Track B's ft60 must be refitted on 0-29.
 
 ## Farhan: Lev answered all 11 questions; our real-photo fits must move (2026-10-22)

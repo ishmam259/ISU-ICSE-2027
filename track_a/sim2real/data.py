@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 REPO = "ISU-Test/isu-challenge-dataset"
-N_PAIRED = 60  # only sample_00000..00059 have real counterparts
+N_PAIRED = 30  # sample_00000..00029: the published paired scenes; 30-59 are withheld and must not be used (PR 9)
 SIZE = (960, 540)  # generated images must keep the synthetic resolution
 
 
@@ -35,11 +35,19 @@ def download(data_dir, all_channels=False):
 
 
 def paired_stems(data_dir):
-    return sorted(p.stem.removesuffix("_real") for p in (Path(data_dir) / "real").glob("*_real.jpg"))
+    stems = (p.stem.removesuffix("_real") for p in (Path(data_dir) / "real").glob("*_real.jpg"))
+    return sorted(s for s in stems if s not in WITHHELD)
+
+
+# Withheld for the evaluation (starter-kit PR 9, EVALUATION_GUIDE.md): every file of these scenes, not just the real
+# photo, must not be used for training, validation or tuning. Older dataset copies still contain them.
+WITHHELD = {f"sample_{i:05d}" for i in range(30, 60)}
 
 
 def all_stems(data_dir):
-    return sorted(p.stem.removesuffix("_sim") for p in (Path(data_dir) / "images").glob("*_sim.png"))
+    """Every published scene (1,030): the withheld scenes are skipped even when an old copy has them."""
+    stems = (p.stem.removesuffix("_sim") for p in (Path(data_dir) / "images").glob("*_sim.png"))
+    return sorted(s for s in stems if s not in WITHHELD)
 
 
 def load_sim(data_dir, stem):
@@ -63,4 +71,4 @@ HALF_A = ["sample_00001", "sample_00002", "sample_00005", "sample_00006", "sampl
           "sample_00022", "sample_00024", "sample_00027", "sample_00028", "sample_00030", "sample_00031",
           "sample_00034", "sample_00037", "sample_00038", "sample_00040", "sample_00043", "sample_00049",
           "sample_00050", "sample_00051", "sample_00054", "sample_00055", "sample_00056", "sample_00057"]
-HALF_B = [f"sample_{i:05d}" for i in range(N_PAIRED) if f"sample_{i:05d}" not in HALF_A]
+HALF_B = [f"sample_{i:05d}" for i in range(60) if f"sample_{i:05d}" not in HALF_A]
