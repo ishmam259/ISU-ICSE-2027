@@ -1,6 +1,6 @@
 # 3 Evaluation protocol
 
-*Draft 1, 2026-10-14. Owner: Farhan Tahsin Khan. Every number carries its experiment id (`farhan/EXPERIMENTS.md`); details
+*Draft 1, 2026-10-14; withheld-scene rule added 2026-10-24. Owner: Farhan Tahsin Khan. Every number carries its experiment id (`farhan/EXPERIMENTS.md`); details
 and per-scene tables are in the kernel `NOTES.md` named there. `TODO` marks anything unverified or still running.*
 
 Track A has no public leaderboard. A generator is judged by the organisers' evaluator, which we run ourselves on the 60
@@ -10,6 +10,16 @@ numbers could be trusted, and which extra checks we added. Three findings shape 
 score is noisy and partly produced by the evaluator's own numerical faults (3.2 to 3.4), the official structure check
 cannot tell a valid edit from an invalid one (3.6), and a result on the evaluator's small VLM need not transfer to a
 stronger one (3.8).
+
+> **Scenes 30-59 withheld (organiser rule, 2026-10-22; starter-kit PR 9).** After most of this section was measured,
+> the organisers made scenes `sample_00030`-`00059` the withheld evaluation set: Track A is now scored on them (plus a
+> hidden set), and they may not be used for fitting, tuning, validation or scoring. Only the real photographs
+> `sample_00000`-`00029` remain usable. **Numbers in this section that say "of 60" or "the 60 scenes" were measured
+> before the rule** and are kept as the historical record of how the protocol was built; they are not a claim about the
+> withheld scenes. From 2026-10-22 every script reads only scenes 0-29 (`Scripts/allowed_scenes.py`), the withheld files
+> are moved out of our data and Kaggle mirrors, and the tools were re-baselined on the 30 (E1.11): the camera model
+> (3.7), the mask-check thresholds (3.6.2) and the regression test (3.5.1, 3.9). The prompt built from the remaining
+> 1,030 label files is identical to the one from all 1,060 (same vocabulary), so the prompt facts of 3.4 still hold.
 
 ## 3.1 The official metrics and what drives them
 
@@ -190,6 +200,9 @@ on validity and realism only (Tier-0), never on Qwen, so that the 60 scenes are 
 the shared answer caches, and confirms two D+ scenes (`00006`, `00031`, both genuine) and one D- (`00021`) for
 `camera_v1` against the render, while `00040` is classified as noise. This is the entry condition that every later number
 depends on.
+After the withheld scenes were removed, the expectations were cut to scenes 0-29 (identity 26/30, `camera_v2` with its
+original parameters 26/30, official SAM 0.2490) and the template, run on the 1,030-scene dataset, reproduces them
+exactly (E1.11, `isu-eval-regression-30`, 20 min).
 
 ## 3.6 Validity: the official SAM check does not separate valid from invalid edits
 
@@ -259,7 +272,12 @@ ladder so that at most 2% of valid edits are flagged. At those thresholds the ch
 honest to state: it catches only 53.3% of belt-to-shirt recolourings and flags 22.7% of the radius-2 blurs. Because the
 thresholds and the AUC come from the same ladder, the AUC is optimistic; `TODO` score a held-out set of edits (the
 unseen half of the ladder or a new family) and recompute the SAM AUC on the identical 18-edit ladder, since 0.63 was
-computed in V0.3 on the edits then available. In V1 the check runs inside the generators: an image that fails falls back
+computed in V0.3 on the edits then available.
+**Recalibrated on scenes 0-29 (E1.11).** The same ladder on the 30 usable paired scenes plus the 50 synthetic ones gives
+`edge_corr >= 0.62` and `contrast_keep >= 0.18`: **87.6% of invalid edits flagged, 1.9% of valid ones**, AUC **0.985**
+(belt-to-shirt 53.1%, blur radius 2 21.2%). The rule hardly moves, so verdicts made with the old thresholds stand; new runs
+use the recalibrated ones (`Processed Dataset/validity_v1/thresholds.json`; the old ones are kept with suffix
+`_60_2026-10-13`). In V1 the check runs inside the generators: an image that fails falls back
 to the reference output (`camera_v2`), the fallbacks are counted, and a candidate needs at most 5% fallbacks on the 60
 (PLAN V1 §3.3). An eyeball review of a contact sheet complements the automatic checks.
 
@@ -357,7 +375,12 @@ what we need to know is that they do not hurt it.
 parameters, any learned model) is fitted on half A (30 scenes) and judged on half B; results are reported on all 60. The halves
 (`splits_v1/paired_halves.json`, md5 `78dc4081d7b0e77586babccda994949a`) are stratified by driver identity and lighting
 setting and balanced so that no scored feature differs by more than 2 scenes between them; two scenes with identical
-labels (00023, 00026) sit in half B. To save the limited GPU quota every candidate is screened in three tiers:
+labels (00023, 00026) sit in half B. Half A held 14 scenes that are now withheld, so after 2026-10-22 everything is
+fitted on the 30 usable photographs and the halves are no longer used for fitting. **Camera model refit (E1.11):** fitted
+on scenes 0-29, `camera_v2` beats the render on 14 of 16 official realism metrics on those scenes (half-A fit: 10 of 16),
+KID 0.1164 against 0.1168 and 0.1349 for the render, FID 131.2 against 131.6 and 138.4. Both fits are scored on scenes
+they were partly fitted on, so the comparison is between fits, not a held-out estimate. The half-A fit stays available as
+`camera_v2_halfA` to reproduce earlier numbers. To save the limited GPU quota every candidate is screened in three tiers:
 
 | Tier | Where | Scenes | What it measures | Cost |
 |---|---|---|---|---|
@@ -550,7 +573,8 @@ renders, E0.2d) and mirrored in the repository and in the public Kaggle dataset 
 
 **Template and regression.** One evaluation template (`Kernels/_eval_template/`, built per run by `build.py`) scores any
 generator against any reference on Kaggle with live progress and time limits per stage; every run has a row in `EXPERIMENTS.md`
-and a `NOTES.md` in its kernel folder. The regression test E0.5 reproduces the baseline and the camera-model result exactly.
+and a `NOTES.md` in its kernel folder. The regression test E0.5 reproduces the baseline and the camera-model result exactly; its scenes 0-29 version (E1.11)
+passes on the 1,030-scene dataset.
 Known operational limits: Kaggle accepts at most 2 GPU batch sessions per account (a third push fails without a log);
 the kernel is linted before every push.
 
