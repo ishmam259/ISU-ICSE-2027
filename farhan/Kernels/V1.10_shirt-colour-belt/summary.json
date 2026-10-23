@@ -1,0 +1,386 @@
+{
+ "real_belt": {
+  "sample_00000": "YES",
+  "sample_00003": "YES",
+  "sample_00025": "YES",
+  "sample_00027": "YES",
+  "sample_00064": "YES",
+  "sample_00096": "YES",
+  "sample_00100": "YES",
+  "sample_00129": "YES",
+  "sample_00153": "YES",
+  "sample_00178": "YES",
+  "sample_00231": "YES",
+  "sample_00237": "YES",
+  "sample_00251": "YES",
+  "sample_00259": "YES",
+  "sample_00288": "YES",
+  "sample_00310": "YES",
+  "sample_00336": "YES",
+  "sample_00345": "YES",
+  "sample_00365": "YES",
+  "sample_00384": "YES",
+  "sample_00394": "YES",
+  "sample_00425": "YES",
+  "sample_00487": "YES",
+  "sample_00502": "YES",
+  "sample_00524": "YES",
+  "sample_00622": "YES",
+  "sample_00650": "YES",
+  "sample_00660": "YES",
+  "sample_00664": "YES",
+  "sample_00676": "YES",
+  "sample_00775": "YES",
+  "sample_00833": "YES",
+  "sample_00843": "YES",
+  "sample_00851": "YES",
+  "sample_00864": "YES",
+  "sample_00899": "YES",
+  "sample_00914": "YES",
+  "sample_00925": "YES",
+  "sample_00944": "YES",
+  "sample_00983": "YES",
+  "sample_00992": "YES",
+  "sample_00995": "YES",
+  "sample_00999": "YES",
+  "sample_01032": "YES"
+ },
+ "wall_s": 16495.0,
+ "groups": {
+  "scored_vs_real": {
+   "scenes": [
+    "sample_00000",
+    "sample_00003",
+    "sample_00025",
+    "sample_00027"
+   ],
+   "table": [
+    {
+     "variant": "render",
+     "painted_scenes": 0,
+     "belt_flips": 0,
+     "new_vs_render": 0,
+     "genuine": 0,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": []
+    },
+    {
+     "variant": "pick",
+     "painted_scenes": 4,
+     "belt_flips": 0,
+     "new_vs_render": 0,
+     "genuine": 0,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": []
+    },
+    {
+     "variant": "c0_charcoal",
+     "painted_scenes": 4,
+     "belt_flips": 0,
+     "new_vs_render": 0,
+     "genuine": 0,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": []
+    },
+    {
+     "variant": "c1_navy",
+     "painted_scenes": 4,
+     "belt_flips": 1,
+     "new_vs_render": 1,
+     "genuine": 1,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": [
+      "sample_00000"
+     ]
+    },
+    {
+     "variant": "c2_grey",
+     "painted_scenes": 4,
+     "belt_flips": 1,
+     "new_vs_render": 1,
+     "genuine": 1,
+     "anti": 0,
+     "scene_fails": 3,
+     "flip_stems": [
+      "sample_00000"
+     ]
+    },
+    {
+     "variant": "c3_maroon",
+     "painted_scenes": 4,
+     "belt_flips": 0,
+     "new_vs_render": 0,
+     "genuine": 0,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": []
+    },
+    {
+     "variant": "c4_olive",
+     "painted_scenes": 4,
+     "belt_flips": 0,
+     "new_vs_render": 0,
+     "genuine": 0,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": []
+    },
+    {
+     "variant": "c5_green",
+     "painted_scenes": 4,
+     "belt_flips": 1,
+     "new_vs_render": 1,
+     "genuine": 1,
+     "anti": 0,
+     "scene_fails": 2,
+     "flip_stems": [
+      "sample_00000"
+     ]
+    },
+    {
+     "variant": "black",
+     "painted_scenes": 4,
+     "belt_flips": 1,
+     "new_vs_render": 1,
+     "genuine": 1,
+     "anti": 0,
+     "scene_fails": 3,
+     "flip_stems": [
+      "sample_00000"
+     ]
+    }
+   ]
+  },
+  "synthetic_vs_label": {
+   "scenes": [
+    "sample_00064",
+    "sample_00096",
+    "sample_00100",
+    "sample_00129",
+    "sample_00153",
+    "sample_00178",
+    "sample_00231",
+    "sample_00237",
+    "sample_00251",
+    "sample_00259",
+    "sample_00288",
+    "sample_00310",
+    "sample_00336",
+    "sample_00345",
+    "sample_00365",
+    "sample_00384",
+    "sample_00394",
+    "sample_00425",
+    "sample_00487",
+    "sample_00502",
+    "sample_00524",
+    "sample_00622",
+    "sample_00650",
+    "sample_00660",
+    "sample_00664",
+    "sample_00676",
+    "sample_00775",
+    "sample_00833",
+    "sample_00843",
+    "sample_00851",
+    "sample_00864",
+    "sample_00899",
+    "sample_00914",
+    "sample_00925",
+    "sample_00944",
+    "sample_00983",
+    "sample_00992",
+    "sample_00995",
+    "sample_00999",
+    "sample_01032"
+   ],
+   "table": [
+    {
+     "variant": "render",
+     "painted_scenes": 0,
+     "belt_flips": 5,
+     "new_vs_render": 0,
+     "genuine": 5,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00178",
+      "sample_00288",
+      "sample_00365",
+      "sample_00487",
+      "sample_00914"
+     ]
+    },
+    {
+     "variant": "pick",
+     "painted_scenes": 40,
+     "belt_flips": 8,
+     "new_vs_render": 3,
+     "genuine": 8,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00178",
+      "sample_00288",
+      "sample_00365",
+      "sample_00487",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992"
+     ]
+    },
+    {
+     "variant": "c0_charcoal",
+     "painted_scenes": 40,
+     "belt_flips": 11,
+     "new_vs_render": 7,
+     "genuine": 11,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00100",
+      "sample_00178",
+      "sample_00288",
+      "sample_00365",
+      "sample_00384",
+      "sample_00851",
+      "sample_00864",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992"
+     ]
+    },
+    {
+     "variant": "c1_navy",
+     "painted_scenes": 40,
+     "belt_flips": 7,
+     "new_vs_render": 3,
+     "genuine": 7,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00100",
+      "sample_00178",
+      "sample_00288",
+      "sample_00365",
+      "sample_00914",
+      "sample_00992"
+     ]
+    },
+    {
+     "variant": "c2_grey",
+     "painted_scenes": 40,
+     "belt_flips": 10,
+     "new_vs_render": 6,
+     "genuine": 10,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00288",
+      "sample_00365",
+      "sample_00384",
+      "sample_00487",
+      "sample_00851",
+      "sample_00864",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992"
+     ]
+    },
+    {
+     "variant": "c3_maroon",
+     "painted_scenes": 40,
+     "belt_flips": 8,
+     "new_vs_render": 3,
+     "genuine": 8,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00178",
+      "sample_00288",
+      "sample_00365",
+      "sample_00487",
+      "sample_00864",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992"
+     ]
+    },
+    {
+     "variant": "c4_olive",
+     "painted_scenes": 40,
+     "belt_flips": 9,
+     "new_vs_render": 6,
+     "genuine": 9,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00178",
+      "sample_00365",
+      "sample_00384",
+      "sample_00851",
+      "sample_00864",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992"
+     ]
+    },
+    {
+     "variant": "c5_green",
+     "painted_scenes": 40,
+     "belt_flips": 12,
+     "new_vs_render": 9,
+     "genuine": 12,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00100",
+      "sample_00310",
+      "sample_00365",
+      "sample_00384",
+      "sample_00487",
+      "sample_00851",
+      "sample_00864",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992",
+      "sample_00999"
+     ]
+    },
+    {
+     "variant": "black",
+     "painted_scenes": 40,
+     "belt_flips": 12,
+     "new_vs_render": 7,
+     "genuine": 12,
+     "anti": 0,
+     "scene_fails": 40,
+     "flip_stems": [
+      "sample_00064",
+      "sample_00100",
+      "sample_00178",
+      "sample_00288",
+      "sample_00365",
+      "sample_00384",
+      "sample_00487",
+      "sample_00851",
+      "sample_00864",
+      "sample_00914",
+      "sample_00944",
+      "sample_00992"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- **Farhan, E1.10 shirt colour vs belt flips** (fifth list task 1): `farhantahsinkhan/isu-v110-shirt-colour-belt` v1, pushed 2026-10-22, 2x T4, est. ~5 h. 9 variants (render, v3e pick, 6 SHIRT_COLOURS, black) x 44 scenes (4 scored white-shirt belt scenes 00000/00003/00025/00027 vs real photo + 40 synthetic white-shirt belt scenes vs label), Qwen-3B fp32, 3-vote
+- (none from Farhan; E1.10 shirt colour vs belt flips finished 2026-10-24)
 - **Shared default changed 2026-10-22 (organiser rule, starter-kit PR 9):** every script now uses only the real photos `sample_00000`-`00029` (`Scripts/allowed_scenes.py`); 00030-00059 are withheld and never read or scored. Changed: eval template (`stems()` scored set = 30, reference folder), `camera_model.py fit` (default: the 30, was half A), `tier0_realism.py`, `tier0_v1.py`, `validity_check.calibrate`, `make_submission.py`, `shirt_audit.py`. Not yet re-run: camera_v2 params, mask-check thresholds and the E0.2d/E0.4 regression expectations were all fitted or measured on the 60; `build.py --regression` no longer matches until re-baselined. All earlier numbers are on the 60
 - **Shared default changed 2026-10-14:** `Scripts/validity_check.py` now defaults to `ruling="lev2026"` (driver: silhouette only; belt: absolute visibility vs its new surroundings; phone skipped because the organisers' phone mask is a fixed ear blob). This also changes the guards in `targeted.py` (V1.0/V1.1 edits) for future runs. `ruling="v1"` reproduces all earlier results
 

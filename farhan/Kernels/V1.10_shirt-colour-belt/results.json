@@ -1,0 +1,9164 @@
+{
+ "sample_00000": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 25178,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 25178,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 25188,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": false
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 25000,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 25166,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 25129,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 25208,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": false
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 25306,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "UNKNOWN",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_right_safety_belt": "YES"
+  }
+ },
+ "sample_00003": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 18390,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 18499,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 18519,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 18127,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 18480,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 18390,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 18543,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 18686,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "UNKNOWN",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "passenger_rear_left_safety_belt": "YES"
+  }
+ },
+ "sample_00025": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 19809,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 19842,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 19859,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 19498,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 19809,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 19750,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 19886,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 19975,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby": [
+    "UNKNOWN",
+    "YES"
+   ],
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "REAR_FACING",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "passenger_rear_left_safety_belt": "YES"
+  }
+ },
+ "sample_00027": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 19552,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 19556,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 19583,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 19176,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 19552,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 19467,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 19609,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 19712,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": false
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat_orientation": "UNKNOWN",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_right_safety_belt": "YES"
+  }
+ },
+ "sample_00064": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 17230,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 17224,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 17132,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 17026,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 17274,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 17246,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 17230,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 17370,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "YES",
+   "colacan_codriver_seat": "YES",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00096": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 12961,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 12934,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 12840,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 12707,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 12961,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 12929,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 12946,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 13070,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "FRONT_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00100": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 7414,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 7412,
+    "belt_answers": [
+     "NO",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     false,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 7376,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 7280,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 7414,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 7375,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 7427,
+    "belt_answers": [
+     "NO",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     false,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 7521,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00129": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 6555,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 6607,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 6587,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 6555,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 6601,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 6584,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 6614,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 6645,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00153": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 4739,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 4752,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 4729,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 4706,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 4751,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 4739,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 4760,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 4782,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00178": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 14686,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 14688,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 14627,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 14599,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 14691,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 14686,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 14689,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 14735,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00231": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10207,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10207,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 10161,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 10085,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10202,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 10189,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 10219,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10278,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "YES",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00237": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 7182,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 7160,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 7113,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 6972,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 7158,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 7122,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 7182,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 7301,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00251": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 15355,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 15322,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 15350,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 15097,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 15355,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 15228,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 15397,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 15501,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "YES",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00259": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 5195,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5249,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 5230,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 5195,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 5243,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 5233,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 5255,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 5275,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00288": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11938,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 11943,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 11913,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 11784,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11938,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 11934,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 11945,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 11969,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "FRONT_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00310": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 14317,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 14321,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 14281,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 14241,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 14317,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 14309,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 14322,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 14362,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00336": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 11759,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 11779,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 11751,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 11689,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11762,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 11759,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 11784,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 11807,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "FRONT_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00345": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 17720,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 17673,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 17573,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 17470,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 17720,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 17682,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 17683,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 17817,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00365": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 5649,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5644,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 5638,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 5602,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 5643,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 5636,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 5649,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 5683,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00384": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 10079,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10094,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 10079,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 10020,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10095,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 10066,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 10103,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10183,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "YES",
+   "colacan_codriver_seat": "YES",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00394": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 8462,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 8541,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 8545,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 8374,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 8515,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 8462,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 8563,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 8616,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "FRONT_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00425": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 11647,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 11640,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 11615,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 11553,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11636,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 11638,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 11647,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 11673,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "FRONT_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00487": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 15242,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 15313,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 15270,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 15242,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 15310,
+    "belt_answers": [
+     "NO",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     false,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 15302,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     true
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 15315,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 15342,
+    "belt_answers": [
+     "NO",
+     "YES",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     false,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "YES",
+   "colacan_codriver_seat": "YES",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00502": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 5264,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5336,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 5264,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 5209,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 5355,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 5337,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 5342,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 5408,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00524": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 9843,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10036,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9965,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 9843,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10034,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 10025,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 10047,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10112,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00622": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 9856,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 9856,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9812,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 9740,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 9856,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 9837,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 9868,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 9921,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00650": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5716,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5716,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 5658,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 5595,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 5728,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 5704,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 5725,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 5812,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00660": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11565,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 11576,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 11548,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 11481,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11565,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 11564,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 11583,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 11602,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00664": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 10364,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10535,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 10470,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 10364,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10528,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 10517,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 10545,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10606,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00676": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 6246,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 6246,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 6249,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 6127,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 6213,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 6196,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 6265,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 6316,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00775": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 9943,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 9943,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9929,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 9747,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 9917,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 9842,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 9960,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10056,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00833": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 4679,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 4679,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 4658,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 4635,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 4675,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 4667,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 4686,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 4703,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "NO"
+  }
+ },
+ "sample_00843": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 16028,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 16328,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 16313,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 16028,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 16340,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 16189,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 16364,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 16444,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00851": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10209,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10212,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 10187,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 10132,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10209,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 10186,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 10225,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10303,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "YES",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00864": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 18096,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 18191,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 18096,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 17973,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 18227,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 18199,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 18197,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 18334,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00899": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 11400,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 11561,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 11524,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 11400,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 11552,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 11554,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 11563,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 11583,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "YES",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00914": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 14073,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 14080,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 14033,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 13928,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 14081,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 14073,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 14084,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 14126,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00925": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 4620,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 4640,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 4620,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 4601,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 4639,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 4629,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 4646,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 4667,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00944": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 18048,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 18030,
+    "belt_answers": [
+     "UNKNOWN",
+     "UNKNOWN",
+     "UNKNOWN"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 17906,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 17786,
+    "belt_answers": [
+     "NO",
+     "UNKNOWN",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 18048,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 18024,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 18044,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 18169,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "YES",
+   "codriver_safety_belt": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00983": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5605,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 5605,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 5594,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 5574,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 5605,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 5596,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 5610,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 5630,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "NO",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "UPWARDS",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "FRONT_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00992": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 12165,
+    "belt_answers": [
+     "UNKNOWN",
+     "UNKNOWN",
+     "UNKNOWN"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 12165,
+    "belt_answers": [
+     "UNKNOWN",
+     "UNKNOWN",
+     "UNKNOWN"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 12106,
+    "belt_answers": [
+     "NO",
+     "UNKNOWN",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 12035,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 12162,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 12142,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 12170,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "NO"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 12247,
+    "belt_answers": [
+     "UNKNOWN",
+     "UNKNOWN",
+     "UNKNOWN"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     true
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "NO",
+   "passenger_rear_seat_right": "YES",
+   "passenger_rear_right_safety_belt": "YES",
+   "phone_codriver_seat": "YES",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "NO",
+   "baby": "UNKNOWN"
+  }
+ },
+ "sample_00995": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 9138,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 9126,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9073,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 8986,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 9132,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 9091,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 9138,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 9224,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "YES",
+   "passenger_rear_left_safety_belt": "YES",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_00999": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9971,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 10025,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9971,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 9877,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 10022,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 9986,
+    "belt_answers": [
+     "YES",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     true,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 10036,
+    "belt_answers": [
+     "NO",
+     "NO",
+     "YES"
+    ],
+    "belt_votes": [
+     true,
+     true,
+     false
+    ],
+    "belt_flip": true,
+    "kind": "genuine",
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 10126,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "NO",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ },
+ "sample_01032": {
+  "tshirt": "WHITE",
+  "variants": {
+   "render": {
+    "colour": null,
+    "painted_px": 0,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "pick": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 9300,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c0_charcoal": {
+    "colour": [
+     28,
+     28,
+     32
+    ],
+    "painted_px": 9293,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c1_navy": {
+    "colour": [
+     25,
+     30,
+     55
+    ],
+    "painted_px": 9246,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c2_grey": {
+    "colour": [
+     55,
+     55,
+     58
+    ],
+    "painted_px": 9167,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c3_maroon": {
+    "colour": [
+     60,
+     22,
+     26
+    ],
+    "painted_px": 9300,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c4_olive": {
+    "colour": [
+     48,
+     52,
+     30
+    ],
+    "painted_px": 9264,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "c5_green": {
+    "colour": [
+     22,
+     44,
+     32
+    ],
+    "painted_px": 9312,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   },
+   "black": {
+    "colour": [
+     10,
+     10,
+     12
+    ],
+    "painted_px": 9390,
+    "belt_answers": [
+     "YES",
+     "YES",
+     "YES"
+    ],
+    "belt_votes": [
+     false,
+     false,
+     false
+    ],
+    "belt_flip": false,
+    "kind": null,
+    "scene_fail": true
+   }
+  },
+  "truth_belt": "YES",
+  "real_belt": "YES",
+  "real_prediction": {
+   "driver_phone": "YES",
+   "driver_safety_belt": "YES",
+   "passenger_codriver": "NO",
+   "passenger_rear_seat_left": "NO",
+   "passenger_rear_seat_right": "NO",
+   "phone_codriver_seat": "NO",
+   "colabottle_codriver_seat": "NO",
+   "colacan_codriver_seat": "NO",
+   "suitcase": "YES",
+   "suitcase_location": "REAR_SEAT",
+   "suitcase_pose": "FLAT",
+   "baby_seat": "YES",
+   "baby_seat_orientation": "REAR_FACING",
+   "baby": "YES"
+  }
+ }
+}
