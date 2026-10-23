@@ -3,7 +3,7 @@
 ## In flight
 
 <!-- each person edits only their own line -->
-- **Farhan, E1.11 regression on 0-29:** `farhantahsinkhan/isu-eval-regression-30` v1 (camera_v2_halfA vs identity, `--regression`), pushed 2026-10-24, est. < 1 h; must report REGRESSION PASS
+- (none from Farhan; E1.11 regression on 0-29 PASS 2026-10-24)
 - **Shared default changed 2026-10-22 (organiser rule, starter-kit PR 9):** every script now uses only the real photos `sample_00000`-`00029` (`Scripts/allowed_scenes.py`); 00030-00059 are withheld and never read or scored. Changed: eval template (`stems()` scored set = 30, reference folder), `camera_model.py fit` (default: the 30, was half A), `tier0_realism.py`, `tier0_v1.py`, `validity_check.calibrate`, `make_submission.py`, `shirt_audit.py`. **Re-baselined 2026-10-24 (E1.11):** camera_v2 refit on the 30 (`camera_v1/params.json`; old half-A fit kept as `params_halfA_2026-10-12.json` = translator `camera_v2_halfA`), mask-check thresholds recalibrated on 30 paired + 50 synthetic (edge 0.59 → 0.62, contrast 0.18; old files kept with suffix `_60_2026-10-13`), regression expectations = E0.2d / E0.4 flags on 00000-00029 (identity 26/30, camera_v2_halfA 26/30, SAM 0.2490). Withheld files moved out locally and from both Kaggle datasets (new versions). All earlier numbers are on the 60
 - **Shared default changed 2026-10-14:** `Scripts/validity_check.py` now defaults to `ruling="lev2026"` (driver: silhouette only; belt: absolute visibility vs its new surroundings; phone skipped because the organisers' phone mask is a fixed ear blob). This also changes the guards in `targeted.py` (V1.0/V1.1 edits) for future runs. `ruling="v1"` reproduces all earlier results
 
