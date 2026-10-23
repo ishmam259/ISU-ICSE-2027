@@ -7,6 +7,7 @@ appearance only, never geometry.
     colour/tone  per-channel CDF matching (synthetic -> real histograms)
     vignetting   radial brightness falloff ratio, real vs synthetic
     blur         Gaussian sigma that matches real sharpness (Laplacian variance)
+    sharpen      optional unsharp-mask amount (sigma 1), for inputs softer than the real photos
     noise        missing noise std (real residual minus synthetic residual)
     compression  JPEG round-trip
     LED specks   optional: the real camera's small red points (fixed spots + random specks),
@@ -85,6 +86,8 @@ def apply_camera(img, cam, seed=0):
     out *= np.clip(gain, 0.3, 1.3)[..., None]
     if cam["blur_sigma"]:
         out = cv2.GaussianBlur(out, (0, 0), cam["blur_sigma"])
+    if cam.get("sharpen"):
+        out += cam["sharpen"] * (out - cv2.GaussianBlur(out, (0, 0), 1.0))
     rng = np.random.default_rng(seed)
     out += rng.normal(0, 1, out.shape).astype(np.float32) * cam["noise"]
     out = np.clip(out, 0, 255).astype(np.uint8)
@@ -101,6 +104,7 @@ def load_camera_model(path):
     return {
         "lut": z["lut"], "vignette": z["vignette"], "blur_sigma": float(z["blur_sigma"]),
         "noise": z["noise"], "jpeg_quality": int(z["jpeg_quality"]),
+        "sharpen": float(z["sharpen"]) if "sharpen" in z else 0.0,
     }
 
 
