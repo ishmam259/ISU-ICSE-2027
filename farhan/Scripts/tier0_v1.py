@@ -71,7 +71,7 @@ def run(ref, cands, n_boot=500, clip=False, validity=False):
     import targeted
     from allowed_scenes import allowed  # real photos 00000-00029 only (Lev, 2026-10-22)
     halves = {k: [s for s in v if allowed(s)]
-              for k, v in json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text()).items()}
+              for k, v in json.loads((ROOT / "Processed Dataset" / "splits_v1" / "paired_halves.json").read_text()).items() if k in ("A", "B")}
     stems = sorted(halves["A"] + halves["B"])
     feats = inception()
     cdiv = clip_div() if clip else None
