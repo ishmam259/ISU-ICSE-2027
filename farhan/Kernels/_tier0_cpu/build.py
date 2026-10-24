@@ -21,7 +21,7 @@ ap.add_argument("--validity", action="store_true", help="also our mask check vs 
 ap.add_argument("--datasets", nargs="*", default=[], help="extra Kaggle datasets, e.g. Ishmam's v3c images")
 a = ap.parse_args()
 files = {f"Scripts/{n}": (root / "Scripts" / n).read_text(encoding="utf-8")
-         for n in ("camera_model.py", "translator.py", "targeted.py", "validity_check.py", "relight.py", "tier0_v1.py")}
+         for n in ("camera_model.py", "translator.py", "targeted.py", "validity_check.py", "relight.py", "tier0_v1.py", "allowed_scenes.py")}
 for p in list((root / "Processed Dataset").glob("camera_v*/params.json")) + [
         root / "Processed Dataset" / "validity_v1" / "thresholds.json",
         root / "Processed Dataset" / "splits_v1" / "paired_halves.json"]:

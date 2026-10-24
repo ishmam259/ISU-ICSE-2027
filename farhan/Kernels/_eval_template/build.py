@@ -45,7 +45,7 @@ expect = {
 }
 sources = {n: (root / "Scripts" / n).read_text(encoding="utf-8")
            for n in ("camera_model.py", "translator.py", "make_submission.py", "repro_check.py", "targeted.py",
-                     "validity_check.py", "relight.py")}
+                     "validity_check.py", "relight.py", "allowed_scenes.py")}
 assets = {str(p.relative_to(root)).replace("\\", "/"): p.read_text()
           for p in list((root / "Processed Dataset").glob("camera_v*/params*.json"))
           + [root / "Processed Dataset" / "validity_v1" / "thresholds.json"]}
