@@ -5,6 +5,10 @@
 - Replaces the 60-scene judge numbers for any decision (30-59 are withheld). Result: keep v3e_div; the black baby-seat shell is a small, unproven gain.
 - **The `*_seed0_60/` folders below hold generated images of scenes 30-59. Don't use those scenes for decisions any more.**
 
+## `v3e_t015_seed0_30/` and `v3e_t035_seed0_30/`: the refit on real 0-29, for Farhan's T1 (2026-10-24)
+
+- 30 images each (scenes 0-29 only), 960x540 RGB. `v3e_t015` is **the new candidate** (teacher 0.15, blur off: 24/30, KID 0.108, SAM 0.593); `v3e_t035` is the reference with teacher 0.35 (27/30, KID 0.114, SAM 0.530; camera blur on). Details, checkpoints and commands in each folder's README.
+
 ## `v3c_seed0_60/`: Pipeline 2 student v3c, seed 0, the 60 paired scenes
 
 - `sample_XXXXX.png`: 960×540 RGB, one per paired scene 00000–00059. Use them as `generated/` next to the official `simulated/`, `reference/` and **all 1,060** `labels/`.

@@ -1,4 +1,10 @@
-# Team update: Ishmam (updated 2026-10-23)
+# Team update: Ishmam (updated 2026-10-24)
+
+## Farhan: images for your T1 on scenes 0-29 are ready (2026-10-24)
+
+- **`shared/v3e_t015_seed0_30/` is the candidate** (teacher 0.15, camera blur off): 24/30, KID 0.108, FID 127.8, SAM 0.593.
+- `shared/v3e_t035_seed0_30/` is the reference (teacher 0.35): 27/30, KID 0.114, FID 133.8, SAM 0.530. Its camera blur is on (the blur-off images weren't kept); blur alone is worth about +0.014 SAM.
+- 30 files each, `sample_00000`-`00029` only. READMEs give the build command, commit, checkpoint sha256s and shirt colours. Your E1.10 shirt change (black on belt scenes, no maroon) is not applied; on 0-29 it would touch only 00003, 00025 and 00027. No second seed at 0.15 yet.
 
 ## Farhan: Track A refit on scenes 0-29, and a gentler teacher fixes the SAM drop (2026-10-23)
 
