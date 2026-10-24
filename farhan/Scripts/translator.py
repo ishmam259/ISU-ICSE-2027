@@ -141,20 +141,25 @@ class DiversityTranslator(Translator):
 
 
 def _gen_dir(name="v3c"):
-    """Ishmam's generated images (<stem>.png) for generator `name` (v3c, v3cA_div, v3d_div, v3d_noise50, v3e_div, v3e_noise50): env ISU_<NAME>, the repo's
-    shared/<name>_seed0_60/, or an attached Kaggle dataset isu-<name>-seed0-60 (lower case, '_' -> '-')."""
+    """Ishmam's generated images (<stem>.png) for generator `name` (v3c, v3cA_div, v3d_div, v3d_noise50, v3e_div, v3e_noise50; from 2026-10-24
+    v3e_t015, v3e_t035 on scenes 0-29 only): env ISU_<NAME>, the repo's shared/<name>_seed0_<n>/, or an attached Kaggle
+    dataset isu-<name>-seed0-<n> (lower case, '_' -> '-'), n = 30 for the 0-29 sets, else 60."""
     import os
     env = os.environ.get("ISU_" + name.upper())
     if env:
         return Path(env)
-    local = ROOT.parent / "shared" / f"{name}_seed0_60"
+    n = 30 if name in SEED0_30 else 60
+    local = ROOT.parent / "shared" / f"{name}_seed0_{n}"
     if local.exists():
         return local
-    slug = f"isu-{name.lower().replace('_', '-')}-seed0-60"
+    slug = f"isu-{name.lower().replace('_', '-')}-seed0-{n}"
     hits = [h for h in Path("/kaggle/input").rglob("sample_00000.png") if slug in str(h).lower()]         if Path("/kaggle/input").exists() else []        # other attached outputs hold sample_00000.png too
     if not hits:
         raise FileNotFoundError(f"{name} images not attached (dataset {slug}, or set ISU_{name.upper()})")
     return hits[0].parent
+
+
+SEED0_30 = ("v3e_t015", "v3e_t035")  # Ishmam's 0-29 refit sets (teacher 0.15 candidate / 0.35 reference), 2026-10-24
 
 
 class V3cTranslator(Translator):
@@ -217,5 +222,5 @@ TRANSLATORS.update({f"v10_shirt_{s}_belt{b}": (lambda s=s, b=b: TargetedTranslat
                     for s in (0.5, 0.8) for b in (0.9, 0.6)})
 TRANSLATORS.update({k: (lambda p=p, c=c: RelightTranslator(p, c)) for k, (p, c) in V11.items()})
 TRANSLATORS.update({k: (lambda lam=lam: DiversityTranslator(V12_BASE, lam)) for k, lam in V12.items()})
-TRANSLATORS.update({n: (lambda n=n: V3cTranslator(n)) for n in ("v3c", "v3cA_div", "v3d_div", "v3d_noise50", "v3e_div", "v3e_noise50")})
+TRANSLATORS.update({n: (lambda n=n: V3cTranslator(n)) for n in ("v3c", "v3cA_div", "v3d_div", "v3d_noise50", "v3e_div", "v3e_noise50") + SEED0_30})
 TRANSLATORS.update({k: (lambda e=e: StackTranslator(e)) for k, e in V3C_STACK.items()})
