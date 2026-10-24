@@ -496,6 +496,20 @@ scored scenes, which a manual reviewer sees, while `v3e_div` paints all 27 clean
 candidate. Grain on `v3e` confirmed the earlier result more strongly: confirmed net −1, with three of the reference's four
 genuine belt gains lost.
 
+After the organisers withheld scenes 30-59 (2026-10-22), the generator had to be refitted on the real photos 0-29
+alone, and the choice was made again on those 30 scenes (E1.12). Refitting with the original diffusion teacher
+(strength 0.35) lowered SAM to 0.530, because that teacher changes faces and objects so much that the student learns a
+blur; a gentler teacher (strength 0.15, camera blur off), `v3e_t015`, restores it to 0.593. We compared the two with the
+same procedure. On Qwen2.5-VL-3B in fp32 they tie: 24 against 25 failures out of 30, and none of the three scenes where
+they differ survives the jitter re-check. Criterion (1) decides: `v3e_t015` passes the mask check on 30 of 30, the 0.35
+version on 25 (the suitcase in three scenes, a cola can and the driver's outline), and 4 of the 0.35 version's 25
+failures sit in those rejected scenes, so on valid scenes the count is 24 against 21. SAM (0.593 against 0.530) and KID
+(0.108 against 0.114) agree. `v3e_t015` is therefore the current candidate; 19 of its 24 failures are genuine.
+
+Three limits apply. The two sets differ in more than the teacher: the 0.35 set keeps the camera blur, whose images
+without blur were not kept; blur alone moves SAM by only 0.014. Neither set uses the shirt-colour result of Section
+3.6.5 (black on belt scenes), which on scenes 0-29 would change only three belt scenes. And it is one training seed.
+
 ### 3.8.3 Other model families as judges
 
 Qwen at three sizes is still one family. To see whether our failures depend on it, Ishmam Tahmid scored the untouched
@@ -532,8 +546,11 @@ Three observations.
    matches the 3B → 7B transfer of Section 3.8 (E1.7-transfer): the dark shirt under a black belt is our one attack that is
    not specific to Qwen.
 
-These runs used all 60 paired scenes and were made before the organisers withheld scenes 30-59 (2026-10-22); later runs
-use scenes 0-29 only. The unseen industrial model may behave like any of these judges, so we report the table as a limit
+These runs used all 60 paired scenes and were made before the organisers withheld scenes 30-59 (2026-10-22). Ishmam
+re-scored the same study on scenes 0-29 over 19 judges (`shared/judges_dev30_2026-10-22.md`): pooled over judges,
+`v3e_div` fails on 21.9 of 30 scenes on average against 21.4 for the renders, again a small effect. The new candidate
+`v3e_t015` (Section 3.8.2) has not yet been scored by the other families; until it is, these numbers describe its
+predecessor. The unseen industrial model may behave like any of these judges, so we report the table as a limit
 on what our Qwen gains promise, not as a ranking.
 
 ## 3.9 Reproducibility
