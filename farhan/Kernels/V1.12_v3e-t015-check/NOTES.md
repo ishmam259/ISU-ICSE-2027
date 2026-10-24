@@ -28,4 +28,22 @@ evaluator scored (Ishmam: t015 24/30, KID 0.108, SAM 0.593; t035 27/30, KID 0.11
 
 ## Results
 
-Pending (kernels pushed 2026-10-24).
+### Mask check v2 + KID + CLIP (`isu-v112-t015-mask` v3, CPU; v1/v2 failed on builder/tier0 bugs, fixed)
+
+Reference for ΔKID: the untouched render (identity), KID 0.1350, CLIP 0.0824. Thresholds: edge 0.62 (E1.11).
+
+| | mask check v2 (lev2026) | KID | ΔKID vs render (CI90), all 30 | half A / B better? | CLIP (30) |
+|---|---|---|---|---|---|
+| **v3e_t015** | **30/30** | **0.1079** | −0.0271 [−0.0382, −0.0165] | yes / yes | 0.0995 |
+| v3e_t035 | 25/30 | 0.1144 | −0.0206 [−0.0357, −0.0074] | no / no | 0.0985 |
+
+- v3e_t035 fails 5 scenes: 00000 driver (edge 0.58), suitcase 00002, 00019, 00028 (edge 0.32-0.58), cola can 00026
+  (contrast 0.14). This matches its lower SAM (0.530): the 0.35 teacher blurs structure. Part of it may be the camera
+  blur (caveat 1).
+- v3e_t015 is clean on every object. The old v1 rule (reference only) flags 10 scenes, 7 of them the organisers' fixed
+  phone blob, which the lev2026 ruling skips.
+- KID and CLIP match Ishmam's evaluator numbers (0.108 / 0.114, CLIP 0.098 / 0.097).
+
+### T1 (Qwen-3B fp32)
+
+Pending.
