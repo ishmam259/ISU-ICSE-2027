@@ -1,0 +1,1 @@
+| E1.12 v3e_t015 | 2026-10-24 | Farhan | V1.12_v3e-t015-check (farhantahsinkhan/isu-v3e-t015-t1) | v3e_t015 vs v3e_t035, T1 on the 60 | fallback –; SAM ≤0.10 0%, 0 imgs > ref+0.10 | 23 (27) | 24/30 (ref 25); conf D+ 0 D− 0 net +0, genuine 0 | 127.8 | 0.1079 | – | 0.1041 official / 0.0995 fixed60 | – | drop | <fill in> |

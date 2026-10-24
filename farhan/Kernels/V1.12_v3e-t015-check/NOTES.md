@@ -44,6 +44,30 @@ Reference for ΔKID: the untouched render (identity), KID 0.1350, CLIP 0.0824. T
   phone blob, which the lev2026 ruling skips.
 - KID and CLIP match Ishmam's evaluator numbers (0.108 / 0.114, CLIP 0.098 / 0.097).
 
-### T1 (Qwen-3B fp32)
+### T1 (Qwen-3B fp32, `isu-v3e-t015-t1` v1, 2x T4, 0.70 h)
 
-Pending.
+Kaggle kernel `farhantahsinkhan/isu-v3e-t015-t1`, collected 2026-10-24 by Scripts/collect_t1.py.
+Config: `{'candidate': 'v3e_t015', 'ref': 'v3e_t035', 'tier': 't1', 'regression': False}`; exit codes `{'gen': 0, 'fail:v3e_t015': 0, 'confirm:v3e_t015': 0, 'sam:v3e_t015': 0, 'realism:v3e_t015': 0, 'clip:v3e_t015': 0, 'moon:v3e_t015': 0}`; wall 0.70 h.
+
+| Candidate | Qwen (ref) | conf D+ / D- / net | genuine D+ | Moondream (ref) | SAM (ref) | FID | KID | R_win | CLIP fixed60 (ref) | fallback | ΔKID T0 | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v3e_t015 | 24 (25) | 0 / 0 / +0 | 0 | 23 (27) | 0.403 (0.470) | 127.8 | 0.1079 | 12/16 | 0.0995 (0.0985) | – | – | drop: net +0 < 3, genuine D+ 0 < 2 |
+|  ↳ flips: sample_00000 unconfirmed ['driver_safety_belt']; sample_00021 unconfirmed []; sample_00022 unconfirmed [] |||||||||||||
+|  ↳ failing scenes: genuine 19, anti 5, other 0 (task 3d) |||||||||||||
+
+**Reading:**
+- **Failure is a tie on Qwen:** 24/30 vs 25/30, no confirmed gain or loss (D+ 0, D− 0). The three raw differences are
+  all unconfirmed by the jitter vote: candidate-only 00000 (belt), reference-only 00021 and 00022. Our fp32 count for the
+  reference (25) is lower than Ishmam's 27; within the ~10-scene noise band.
+- **On valid scenes the candidate leads:** 4 of the reference's 25 failures sit in scenes its mask check rejects
+  (00002, 00019, 00028 suitcase; 00026 cola can), so it has 21 failures on valid scenes vs 24 for the candidate
+  (30/30 valid).
+- Failing scenes of the candidate: genuine 19, anti 5. Both miss 00005, 00014, 00018, 00027.
+- Moondream (guardrail only): 23 vs 27, same session. Official SAM in this run 0.403 vs 0.470 (the kit's SAM
+  number on our kernel is not the IoU Ishmam reports; the ranking agrees with his 0.593 vs 0.530).
+- The "drop" verdict is the §4.3 keep rule (needs net +3 over the reference), which is built for adding an edit, not
+  for choosing between two teachers. Read here: equal failure, better validity, KID and SAM.
+
+**Verdict: keep v3e_t015 as the candidate** over v3e_t035. Caveats 1-3 above still apply (blur differs; E1.10 not in;
+one seed).
+
