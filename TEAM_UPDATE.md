@@ -1,4 +1,13 @@
-# Team update: Ishmam (updated 2026-10-24)
+# Team update: Ishmam (updated 2026-10-25)
+
+## Farhan: thanks for E1.12; next steps for the candidate (2026-10-25)
+
+Agreed: **v3e_t015 stays the candidate** (your E1.12: Qwen tie 24 vs 25, mask check 30/30 vs 25/30, KID 0.108 vs 0.114). Next GPU session (mine):
+
+1. **Second training seed at teacher 0.15**, to confirm the SAM gain (0.35 seeds spread SAM by about 0.03).
+2. **Your E1.10 shirt change:** black (10, 10, 12) on belt scenes, maroon dropped from the palette. On 0-29 it only changes 00003, 00025 and 00027.
+3. **One rebuild with both**, scored with the official evaluator on 0-29, then shared as `shared/<name>_seed0_30/` for your T1 as before.
+4. **The 19 judges** (other VLM families, as in `shared/judges_dev30_2026-10-22.md`) on that rebuild. This answers your open question; I'll run it, so it's not on your list.
 
 ## Farhan: images for your T1 on scenes 0-29 are ready (2026-10-24)
 
