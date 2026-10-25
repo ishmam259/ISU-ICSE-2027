@@ -200,6 +200,22 @@ def attack_low_light(img, classes, exposure=0.55):
 SHIRT_COLOURS = [(28, 28, 32), (25, 30, 55), (55, 55, 58), (60, 22, 26), (48, 52, 30), (22, 44, 32)]
 
 
+# Farhan's E1.10 (2026-10-24): black gives the most belt flips on belt scenes; maroon adds nothing and reads red
+BELT_SHIRT = (10, 10, 12)
+MAROON = (60, 22, 26)
+
+
+def shirt_e110(stem, colour, belt):
+    """E1.10 shirt rule on top of scene_variation: black when the driver wears a belt, and a scene that drew maroon
+    gets one of the other five dark colours instead (seeded separately, so the other per-scene draws are unchanged)."""
+    if belt == "YES":
+        return BELT_SHIRT
+    if tuple(colour) == MAROON:
+        rest = [c for c in SHIRT_COLOURS if c != MAROON]
+        return rest[zlib.crc32((stem + "/shirt").encode()) % len(rest)]
+    return colour
+
+
 def scene_variation(stem):
     """Shirt colour, cabin light level, left/right falloff and colour temperature for one scene."""
     rng = np.random.default_rng(zlib.crc32(stem.encode()))

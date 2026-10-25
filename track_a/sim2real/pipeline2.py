@@ -27,7 +27,7 @@ import torchvision
 from PIL import Image
 
 from .attacks import (INPUT_ATTACKS, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light, scene_variation,
-                      sensor_grain, varied_light)
+                      sensor_grain, shirt_e110, varied_light)
 from .camera_model import apply_camera
 from .data import load_real, load_sim
 from .segmentation import class_map, load_canny, load_depth
@@ -294,7 +294,7 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
 
 @torch.inference_mode()
-def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None):
+def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None, e110=False):
     """The v3d generator: per-scene shirt colour -> student -> restore protected regions
     -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
 
@@ -304,6 +304,7 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     segmentation.use_masks_v2(), which decodes all 1,060 scenes correctly. Everything else is v3d.
     grain > 0 adds low-light sensor grain before the camera model (attacks.sensor_grain; 0.5 = v3d_noise50),
     optionally only in the shadows (grain_shadow=(lo, hi)).
+    e110=True applies Farhan's E1.10 shirt rule with shirt="v3e" (attacks.shirt_e110: black on belt scenes, no maroon).
     """
     from .camera_model import add_led_dots
     from .segmentation import protect_mask
@@ -313,7 +314,8 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     classes = class_map(data_dir, stem)
     if shirt == "v3e":
         label = json.loads((Path(data_dir) / "labels" / f"{stem}.json").read_text())
-        inp = attack_dark_shirt_v3e(load_sim(data_dir, stem), classes, colour=var["shirt"],
+        colour = shirt_e110(stem, var["shirt"], label.get("driver_safety_belt")) if e110 else var["shirt"]
+        inp = attack_dark_shirt_v3e(load_sim(data_dir, stem), classes, colour=colour,
                                     tshirt=label.get("driver_tshirt_color"))
     else:
         inp = attack_dark_shirt(load_sim(data_dir, stem), classes, colour=var["shirt"])
