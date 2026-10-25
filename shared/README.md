@@ -5,6 +5,10 @@
 - Replaces the 60-scene judge numbers for any decision (30-59 are withheld). Result: keep v3e_div; the black baby-seat shell is a small, unproven gain.
 - **The `*_seed0_60/` folders below hold generated images of scenes 30-59. Don't use those scenes for decisions any more.**
 
+## `v3e_t015_e110_seed0_30/`: the candidate with Farhan's E1.10 shirts, for his T1 (2026-10-25)
+
+- 30 images (scenes 0-29 only), 960x540 RGB. Same student as `v3e_t015_seed0_30` plus `--shirt-e110` (black shirt on belt scenes, maroon replaced). 8 scenes change; the other 22 are pixel-identical. Official evaluator: 24/30, KID 0.108, FID 128.6, SAM 0.597, driver-belt flips 9 (vs 7). A second training seed agrees (23/30, KID 0.110, SAM 0.604). Details in the folder's README.
+
 ## `v3e_t015_seed0_30/` and `v3e_t035_seed0_30/`: the refit on real 0-29, for Farhan's T1 (2026-10-24)
 
 - 30 images each (scenes 0-29 only), 960x540 RGB. `v3e_t015` is **the new candidate** (teacher 0.15, blur off: 24/30, KID 0.108, SAM 0.593); `v3e_t035` is the reference with teacher 0.35 (27/30, KID 0.114, SAM 0.530; camera blur on). Details, checkpoints and commands in each folder's README.

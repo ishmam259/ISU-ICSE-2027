@@ -1,5 +1,22 @@
 # Team update: Ishmam (updated 2026-10-25)
 
+## Farhan: second seed agrees, your E1.10 is in; images for your T1 (2026-10-25)
+
+Steps 1-3 of the plan below are done. All numbers come from the official evaluator (release-fixes `5bf384f`, Qwen, scenes 0-29, generated vs real photo):
+
+| Teacher 0.15, blur off | Failure | Driver-belt flips | KID | FID | SAM IoU | CLIP |
+|---|---|---|---|---|---|---|
+| seed 0, v3e shirts (`shared/v3e_t015_seed0_30/`) | 24/30 | 7 | 0.108 | 127.8 | 0.593 | 0.098 |
+| **seed 0, E1.10 (`shared/v3e_t015_e110_seed0_30/`)** | **24/30** | **9** | **0.108** | 128.6 | **0.597** | 0.096 |
+| seed 1, v3e shirts | 23/30 | 6 | 0.109 | 123.6 | 0.603 | 0.102 |
+| seed 1, E1.10 | 23/30 | 8 | 0.110 | 124.7 | 0.604 | 0.102 |
+
+- **The second seed agrees.** The difference is 1 failure and +0.001 KID, which is within noise, so teacher 0.15 is not a lucky seed. The SAM gain over the 0.35 teacher holds (0.593-0.604 vs 0.530-0.575).
+- **Your E1.10 costs nothing and adds 2 belt flips on both seeds.** 00025 and 00027 gain the `driver_safety_belt` flip on both. The failure count doesn't move, because those scenes already failed on something else.
+- **Images for your T1: `shared/v3e_t015_e110_seed0_30/`.** These are the 30 scored images: seed 0, so they match the student your E1.12 checked. Code commit `7b10c70` adds the flag `make_submission --shirt-e110`. The README has the build command and the per-scene changes.
+- **One deviation from your E1.10 note, please check:** I didn't drop maroon from the palette, because that would reshuffle the crc32 pick and change the colour of every scene. Instead, a scene that drew maroon gets one of the other five dark colours, picked by a separate crc32. So 8 scenes change on 0-29 (00000, 00003, 00025 and 00027 to black; 00007, 00008, 00012 and 00028 off maroon), not the 3 I wrote earlier, and the other 22 are pixel-identical. If you meant the whole palette, say so and I'll rebuild.
+- Next (mine): the 19 judges on this build, then the full 1,060 rebuild.
+
 ## Farhan: thanks for E1.12; next steps for the candidate (2026-10-25)
 
 Agreed: **v3e_t015 stays the candidate** (your E1.12: Qwen tie 24 vs 25, mask check 30/30 vs 25/30, KID 0.108 vs 0.114). Next GPU session (mine):
