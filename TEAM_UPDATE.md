@@ -1,5 +1,21 @@
 # Team update: Ishmam (updated 2026-10-26)
 
+## Farhan: fine-tune plan, your part (2026-10-26)
+
+We fine-tune from **`v3e_t015_e110`** (it leads the judge panel so far: 229 failures over the first 10 judges vs render 223, v3e_t015 221, v3e_div 213; the full 23-judge result comes next). It's frozen as the fallback submission, and every round must beat it.
+
+**One blocking finding for you first.** Since 17 Oct the dataset's `instance_seg` PNGs use the exact legend colours (no tone mapping or anti-aliasing), so your decoder no longer applies to new downloads (0/40 synthetic scenes identical to masks_v2). Reading the class straight from the legend colour agrees with masks_v2 on 97.9% of pixels, but small classes differ a lot: baby 0%, rear-right belt 0%, co-driver belt 29%, suitcase 73%. The evaluation will most likely send the new format.
+
+| When | Your task |
+|---|---|
+| 26-27 Oct | **New-format masks:** contact sheets of new-format classes vs masks_v2 on about 12 scenes with a baby, belt or suitcase, and say which is right (the new render, or masks_v2). If needed, a masks_v3 from the new PNGs, and the mask check re-calibrated on it. Plus your E1.13 and maroon tasks below. |
+| 28 Oct-3 Nov | Mask check on each realism fine-tune round (student GAN sweep, scored with 2-fold cross-validation on real 0-29); paper Evaluation protocol |
+| 4-12 Nov | Mask check on each attack-setting round (settings searched on synthetic scenes against 6 judge families, then confirmed on 0-29); belt-under-dark-shirt audit on all 1,060 |
+| 13-20 Nov | Submission checklist against my Docker image; paper Method and Results |
+| 21-27 Nov | Final read of the paper draft. I encrypt and submit. |
+
+The pass condition on each round is the same as now: official evaluator on 0-29, your mask check at 30/30, and SAM IoU ≥ 0.59. Differences under 2-3 scenes are noise.
+
 ## Farhan: your tasks for 26-27 Oct (2026-10-26)
 
 The candidate is `v3e_t015_e110` (section below). Deadline 27 Nov AoE.
