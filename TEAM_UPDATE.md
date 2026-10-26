@@ -1,4 +1,22 @@
-# Team update: Ishmam (updated 2026-10-25)
+# Team update: Ishmam (updated 2026-10-26)
+
+## Farhan: your tasks for 26-27 Oct (2026-10-26)
+
+The candidate is `v3e_t015_e110` (section below). Deadline 27 Nov AoE.
+
+1. **E1.13: T1 on `shared/v3e_t015_e110_seed0_30/`.** Use genuine/anti with 3 votes, plus the tier-0 mask check, and compare it with your E1.12 numbers for `v3e_t015`.
+   - The 8 scenes that changed: 00000, 00003, 00007, 00008, 00012, 00025, 00027, 00028.
+   - **Key question:** are the new belt flips on **00025 and 00027** genuine, i.e. is the belt still visible and in place under the black shirt (Lev allows dark shirts only on that condition)?
+2. **Answer the maroon question** below: replaced per scene (what I built) or dropped from the palette.
+3. **Mask check on the full 1,060** once I share the `v3e_t015_e110` rebuild. Run `validity_check` with the lev2026 ruling on every scene, and look hard at the **belt scenes, which now all have a black shirt.** Report how many belts lose visibility against the black shirt, with a contact sheet of the worst 12. This is the main validity risk of E1.10.
+4. **Paper: `farhan/Report/README.md` "Open items" is out of date.**
+   - Items 1-2 are answered: the organiser reply came on 22 Oct, and the candidate is v3e_t015_e110.
+   - Rewrite the open items, then draft the **Evaluation protocol** section for 0-29: the release-fixes kit, Qwen fp32, real-vs-generated, the 30-scene noise level (about ±1-2 scenes), validity by mask check, and the seed agreement.
+5. **Submission checklist (review only, don't submit):**
+   - Read the starter kit's submission/leaderboard docs and write `farhan/Report/submission_checklist.md`: what the PR must contain, encryption steps, offline/24 GB limits, how timing is measured, and what is forbidden in the image.
+   - I'm building the Docker image. Please check it against your list once it's up.
+
+**Mine, so not on your list:** the 19 judges, the 1,060 rebuild, the Docker image itself, Track B.
 
 ## Farhan: second seed agrees, your E1.10 is in; images for your T1 (2026-10-25)
 
