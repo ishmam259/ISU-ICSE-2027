@@ -1,4 +1,4 @@
-# Discord message to Ishmam (2026-10-27)
+# Message to Ishmam (2026-10-27)
 
 Your tasks for 26–27 Oct are done (1, 2, 4 and 5), plus my answer on the maroon question. Everything is on main (latest `8377a75` plus today's checklist commit). But first, something urgent I found while checking the masks.
 
