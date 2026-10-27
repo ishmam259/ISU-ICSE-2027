@@ -159,7 +159,7 @@ def _gen_dir(name="v3c"):
     return hits[0].parent
 
 
-SEED0_30 = ("v3e_t015", "v3e_t035")  # Ishmam's 0-29 refit sets (teacher 0.15 candidate / 0.35 reference), 2026-10-24
+SEED0_30 = ("v3e_t015", "v3e_t035", "v3e_t015_e110")  # Ishmam's 0-29 refit sets (teacher 0.15 / 0.35; e110 = 0.15 + E1.10 shirts, 2026-10-25)
 
 
 class V3cTranslator(Translator):

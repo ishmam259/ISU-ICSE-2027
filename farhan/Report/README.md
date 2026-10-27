@@ -13,7 +13,7 @@ Status legend: **draft** = full text, needs a read-through; **skeleton** = headi
 | 0 | Abstract | Ishmam + Farhan | `abstract.md` (not yet created) | empty | Write last, after the final candidate and its numbers are fixed |
 | 1 | Introduction | Ishmam | `introduction.md` (not yet created) | empty | Sim-to-real gap for in-car scene understanding, why failure rate is a trade-off with validity, our contributions (generator, attacks, evaluation protocol) |
 | 2 | Task and data | Farhan | `task_and_data.md` (not yet created) | skeleton | Source: `farhan/CLAUDE.md` §1-§2 (60 scored scenes are a special subset: garage, no passengers, 3 drivers; sim vs real photometrics) |
-| 3 | Evaluation protocol | Farhan | [`evaluation_protocol.md`](evaluation_protocol.md) | **draft** | Official metrics, fp32 Qwen, all-labels prompt, noise and flip confirmation, validity (mask check vs SAM), realism testing, Qwen-7B proxy, reproducibility. Lev answers (3.1.1), mask check v2 + phone-mask quirk (3.6.3–3.6.4), 3B/7B/32B and the sensor-grain confirmed-vs-raw case (3.8.1) added 2026-10-14; decoder note (3.6.1), wrong-pose arm masks (3.6.4), candidate selection incl. v3e (3.8.2) added 2026-10-17. Shirt-attack limitations (3.6.5) and other model families as judges (3.8.3) added 2026-10-22. Open TODOs inside |
+| 3 | Evaluation protocol | Farhan | [`evaluation_protocol.md`](evaluation_protocol.md) | **draft** | Protocol in force on scenes 0-29 and the scene_v4 re-render (3.0) added 2026-10-27. Official metrics, fp32 Qwen, all-labels prompt, noise and flip confirmation, validity (mask check vs SAM), realism testing, Qwen-7B proxy, reproducibility. Lev answers (3.1.1), mask check v2 + phone-mask quirk (3.6.3–3.6.4), 3B/7B/32B and the sensor-grain confirmed-vs-raw case (3.8.1) added 2026-10-14; decoder note (3.6.1), wrong-pose arm masks (3.6.4), candidate selection incl. v3e (3.8.2) added 2026-10-17. Shirt-attack limitations (3.6.5) and other model families as judges (3.8.3) added 2026-10-22. Open TODOs inside |
 | 4 | Generators | Ishmam | `generators.md` (not yet created) | empty | Classical camera model (camera_v2, Farhan's E0.4), teacher, student, GAN (v3c, v3d); pinned models and licences |
 | 5 | Attacks | Ishmam (with Farhan's negative results) | `attacks.md` (not yet created) | skeleton | Ishmam's attacks (task 1 in TEAM_UPDATE); Farhan's targeted edits E1.0, relighting E1.1 and stacking E-v3c-4 are negative results, source: PLAN V1 Conclusion |
 | 6 | Results | Farhan (tables), Ishmam (generator rows) | `results.md` (not yet created) | skeleton | One table per objective on the 60 scenes, same protocol for every row; final selection per PLAN V2. Must report 3B and 7B side by side |
@@ -34,7 +34,15 @@ Status legend: **draft** = full text, needs a read-through; **skeleton** = headi
 
 ## Open items that gate the paper
 
-1. Organiser answers (SAM validity threshold, efficiency measurement, auxiliary inputs) from the email Ishmam sent on 2026-10-14.
-2. Which candidate is final (v3d_div vs v3c vs classical). Ishmam's plan decides; TEAM_UPDATE task 4 (mask check, fp32 T1 and Qwen-7B on v3d_div) is the evidence.
-3. Version 2 of our mask check (clothing colour allowed, belt judged against its new surroundings, phone crop placement), TEAM_UPDATE task 2.
-4. Per-feature table of what transfers to Qwen-7B (TEAM_UPDATE task 1); feeds the Attacks and Results sections.
+*Rewritten 2026-10-27.* Closed: the organiser answers (reply of 2026-10-22, `../../ORGANISER_REPLY_2026-10-22.md`),
+the candidate (`v3e_t015_e110`, E1.12 / E1.13), mask check version 2 (3.6.3), the 3B/7B/32B transfer (3.8.1).
+
+1. **Re-rendered scenes 0-29 (dataset 2026-10-26/27).** Every 0-29 number so far is on the old renders. The candidate must
+   be rebuilt from the new renders and re-scored; the paper should then quote only the new numbers (protocol 3.0).
+2. **masks_v3 in the mask check.** Thresholds recalibrated on masks_v3 (3.6.2); the 1,060 belt-under-black-shirt audit and
+   every fine-tune round use it.
+3. **Fine-tune rounds (28 Oct-12 Nov)** decide the final generator and attack settings; the Results section waits for them.
+4. **Judge panel** (Ishmam, 19-23 judges on `v3e_t015_e110`) for 3.8.3 and Limitations.
+5. **Efficiency** on the final Docker image (load time included, divided by the number of scenes; L40S/24 GB at the
+   organisers'), for section 8.
+6. **Paper format and page limit** (ICSE 2027 competition track call) before the full draft (13-20 Nov).

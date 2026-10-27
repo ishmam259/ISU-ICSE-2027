@@ -42,15 +42,17 @@ CHANGES 2026-10-14 (TEAM_UPDATE task 2, Lev's ruling: clothing colour may change
 """
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "Raw Dataset Collection" / "V0" / "base"
-MASKS = ROOT / "Processed Dataset" / "masks_v2"
-OUT = ROOT / "Processed Dataset" / "validity_v1"
+# env overrides (2026-10-27): ISU_VC_DATA / ISU_VC_MASKS / ISU_VC_OUT calibrate on the scene_v4 renders + masks_v3
+DATA = Path(os.environ.get("ISU_VC_DATA", ROOT / "Raw Dataset Collection" / "V0" / "base"))
+MASKS = Path(os.environ.get("ISU_VC_MASKS", ROOT / "Processed Dataset" / "masks_v2"))
+OUT = Path(os.environ.get("ISU_VC_OUT", ROOT / "Processed Dataset" / "validity_v1"))
 MIN_PX = 150
 PROTECTED = {1: "driver", 2: "passenger_codriver", 3: "passenger_rear_left", 4: "passenger_rear_right",
              5: "driver_seatbelt", 6: "codriver_seatbelt", 7: "rear_left_seatbelt", 8: "rear_right_seatbelt",
@@ -167,7 +169,8 @@ def calibrate():
     import sys
     sys.path.insert(0, str(ROOT / "Scripts"))
     import v03_edits as V
-    synth = json.loads((ROOT / "Processed Dataset" / "splits_v1" / "synth100.json").read_text())[::2]
+    synth = [s for s in json.loads((ROOT / "Processed Dataset" / "splits_v1" / "synth100.json").read_text())[::2]
+             if (MASKS / f"{s}_mask.png").exists()]  # 01030-01059 are renamed back to the withheld 00030-00059 (2026-10-27)
     from allowed_scenes import allowed  # scenes 00030-00059 are withheld (Lev, 2026-10-22)
     paired = sorted(p.name[:-9] for p in (DATA / "real").glob("*_real.jpg") if allowed(p.name[:-9]))
     rows = []

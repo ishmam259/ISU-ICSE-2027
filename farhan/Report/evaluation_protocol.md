@@ -21,6 +21,38 @@ stronger one (3.8).
 > (3.7), the mask-check thresholds (3.6.2) and the regression test (3.5.1, 3.9). The prompt built from the remaining
 > 1,030 label files is identical to the one from all 1,060 (same vocabulary), so the prompt facts of 3.4 still hold.
 
+## 3.0 The protocol in force (scenes 0-29)
+
+*Draft, 2026-10-27. This is the protocol every candidate is judged by from 2026-10-22; the rest of the section explains
+how each rule was found.*
+
+1. **Evaluator.** The starter kit's `release-fixes` branch (PR 9), run unchanged. Failure rate compares the VLM's answers
+   on the real photograph with its answers on our generated image, as the kit does for scenes with a real photo; the
+   final evaluation does the same on the withheld scenes and adds a comparison with the labels on a hidden set.
+2. **Judge.** Qwen2.5-VL-3B in **fp32**, split over two T4 GPUs (fp16 invents failures, 3.2). The prompt is built from all
+   published label files (3.4). Its answers on the 30 real photos are cached, since the model is deterministic for a
+   fixed image and prompt (3.5).
+3. **Scenes.** Only `sample_00000`-`00029`, the 30 real photos we may use, for fitting, tuning and scoring.
+4. **Noise.** On 30 scenes a difference of one or two failures is noise: the two training seeds of the current
+   generator differ by one (24 against 23 of 30, TEAM_UPDATE 2026-10-25), and the three scenes on which the two teacher
+   strengths differed in E1.12 all failed the jitter re-check. A failure counts as a gain only if it survives the
+   three-copy jitter vote (3.5.1), and each one is labelled genuine (the real-photo answer is correct) or anti.
+5. **Validity.** Our mask check (3.6, version 2, lev2026 ruling) must pass on 30 of 30, and the official SAM IoU must stay
+   at or above 0.59. SAM alone is never taken as proof of validity (3.6). Belts under a dark shirt are checked by eye.
+6. **Realism and diversity.** KID and FID against the 30 real photos, with a paired bootstrap against the untouched
+   render (3.7); CLIP diversity on the failing images.
+7. **Seeds.** A result is accepted only if a second training seed agrees within the noise of point 4. Teacher 0.15 met
+   this on 2026-10-25 (failure 24 against 23, KID 0.108 against 0.109, SAM 0.593 against 0.603).
+
+**Re-rendered scenes (2026-10-26/27).** The organisers re-rendered scenes 0-29 with a new scene version (dataset commits
+`6be3ace8`, `e9a8eb3c`: "re-render paired scenes 0-29 with scene_v4", "phone pose as in the real photo"). Labels and real
+photographs are unchanged, but the renders, canny, depth and segmentation of those 30 scenes are new (mean pixel
+change 12-24 of 255), and every segmentation PNG now carries exact legend colours. Our masks_v3 decodes them by exact
+colour match (all pixels of all 1,030 scenes match a legend colour) and agrees with our eye where masks_v2 was wrong:
+the baby is the visible baby, not the blanket; co-driver and rear belts are labelled; the phone is in the hand, not a
+fixed blob at the ear. Results up to E1.13 were built on the old renders and are checked against masks_v2, which fits
+those renders; candidates built from the new renders are checked against masks_v3 (thresholds recalibrated, 3.6.2).
+
 ## 3.1 The official metrics and what drives them
 
 The evaluator (starter kit commit `2ea8759e`, `track_a_metrics.py`) scores a submission on four objectives. We
