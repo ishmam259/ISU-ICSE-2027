@@ -1,0 +1,53 @@
+"""Assemble the Track A submission folder from the repo and the model files, and check the model files' sha256.
+
+    python track_a/submission/build_folder.py --weights <folder with the three model files> \
+        [--out track_a/submissions/IUT_event_horizon]
+
+The output folder (gitignored) is what gets built with Docker, tested with the starter kit's translate_cli.py and
+encrypted with tools/encrypt_submission.py."""
+import argparse
+import hashlib
+import shutil
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TRACK_A = HERE.parent
+WEIGHTS = {  # the candidate v3e_t015_e110 (shared/v3e_t015_e110_seed0_30/README.md)
+    "student_v3d_s15.pt": "96ba09d6ee637db059053db213dbb11b2f9e157d0fb4bc9f21f0b7c08f1fa957",
+    # camera_model_first30.npz (sha256 707becc1...f7e3) saved again with blur_sigma 0
+    "camera_model_first30_blur0.npz": "9ad9b9e51187a42ed3b54c6df077b5ec82b3fa85ee4bae51c95883b8829be254",
+    "led_model_first30.npz": "ba7458ad63fed4a70d15384c8d027626bc489c6086f11822dde1e067469948eb",
+}
+SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--weights", type=Path, required=True)
+    ap.add_argument("--out", type=Path, default=TRACK_A / "submissions" / "IUT_event_horizon")
+    a = ap.parse_args()
+    if a.out.exists():
+        shutil.rmtree(a.out)
+    (a.out / "sim2real").mkdir(parents=True)
+    (a.out / "weights").mkdir()
+    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py"):
+        shutil.copy(HERE / f, a.out / f)
+    shutil.copytree(HERE / "assets", a.out / "assets")
+    for f in SIM2REAL:
+        shutil.copy(TRACK_A / "sim2real" / f, a.out / "sim2real" / f)
+    for name, want in WEIGHTS.items():
+        got = sha256(a.weights / name)
+        if want and got != want:
+            raise SystemExit(f"{name}: sha256 {got} != {want}")
+        shutil.copy(a.weights / name, a.out / "weights" / name)
+        print(f"{name} {got[:16]}")
+    size = sum(p.stat().st_size for p in a.out.rglob("*") if p.is_file())
+    print(f"{a.out}: {size / 1e6:.0f} MB (limit 2,000 MB)")
+
+
+if __name__ == "__main__":
+    main()

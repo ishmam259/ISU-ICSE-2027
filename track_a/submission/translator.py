@@ -1,0 +1,96 @@
+"""IUT_event_horizon Track A translator: v3e student, teacher 0.15, camera blur off, Farhan's E1.10 shirts.
+
+The same generator as `make_submission --method v3e --shirt-e110` (track_a/sim2real/pipeline2.pipeline2_v3d).
+For every scene the inputs from auxiliary_data (label, canny, depth, instance_seg) are written to a scene folder
+in /tmp, the class mask is decoded from the instance_seg image, and the generator runs on that folder. No real
+photos are read, nothing is downloaded, and every random choice is seeded by the scene name.
+
+Decoding: since 17 Oct the dataset's instance_seg PNGs carry exact legend colours, so each pixel is matched to its
+colour in instance_seg_class_map.json (masks_v3, Farhan's newseg_check.decode_new). An image where more than 0.1% of
+pixels match no legend colour is in the old tone-mapped format and goes to seg_decode_rt.py (the masks_v2 decoder).
+If anything raises for a scene, the render is returned unchanged: one bad scene must not stop the whole evaluation.
+
+Files next to this one (see build_folder.py): sim2real/ (the package), seg_decode_rt.py, assets/ (decoder tables),
+weights/ (student_v3d_s15.pt, camera_model_first30_blur0.npz, led_model_first30.npz).
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+from typing import Optional
+
+import numpy as np
+from PIL import Image
+
+from evaluator_cli import Translator
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import seg_decode_rt  # noqa: E402
+from sim2real.camera_model import load_camera_model, load_led_model  # noqa: E402
+from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
+from sim2real.segmentation import use_masks_v2  # noqa: E402
+
+WEIGHTS = HERE / "weights"
+SEED = 0
+
+
+class IUTTranslator(Translator):
+    def __init__(self, device: str):
+        self.device = device
+        self.net = load_student(WEIGHTS / "student_v3d_s15.pt", device)
+        self.camera = load_camera_model(WEIGHTS / "camera_model_first30_blur0.npz")
+        self.led = load_led_model(WEIGHTS / "led_model_first30.npz")
+        self.seg_model = json.loads((seg_decode_rt.OUT / "seg_model.json").read_text())
+        legend = json.loads((seg_decode_rt.OUT / "instance_seg_class_map.json").read_text())
+        self.legend = {(c["color_rgb"][0] << 16) | (c["color_rgb"][1] << 8) | c["color_rgb"][2]: c["id"] for c in legend}
+        self.root = Path(tempfile.mkdtemp(prefix="iut_"))
+        self.data = self.root / "data"
+        self.masks = self.root / "masks_v2"
+        for sub in ("images", "labels", "canny", "depth/png", "instance_seg"):
+            (self.data / sub).mkdir(parents=True, exist_ok=True)
+        self.masks.mkdir()
+        shutil.copy(seg_decode_rt.OUT / "instance_seg_class_map.json", self.data / "instance_seg")
+        use_masks_v2(self.masks)
+
+    def decode(self, label, segmentation):
+        """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
+        a = np.asarray(segmentation.convert("RGB")).astype(np.int64)
+        key = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
+        uniq, inv = np.unique(key.ravel(), return_inverse=True)
+        ids = np.array([self.legend.get(int(k), 255) for k in uniq], np.uint8)[inv].reshape(key.shape)
+        if (ids == 255).mean() <= 0.001:
+            ids[ids == 255] = 0  # background, as in masks_v3
+            return ids
+        classes, _ = seg_decode_rt.decode(label, a.astype(float), self.seg_model)
+        return classes
+
+    def translate(self, image: Image.Image, auxiliary_data: Optional[dict] = None) -> Image.Image:
+        try:
+            return self._translate(image, auxiliary_data)
+        except Exception as e:  # noqa: BLE001
+            print(f"IUTTranslator: {type(e).__name__}: {e}; returning the render", file=sys.stderr, flush=True)
+            return image.convert("RGB")
+
+    def _translate(self, image: Image.Image, auxiliary_data: Optional[dict] = None) -> Image.Image:
+        aux = auxiliary_data or {}
+        stem = aux["stem"]
+        label = aux["label"]
+        image.convert("RGB").save(self.data / "images" / f"{stem}_sim.png")
+        (self.data / "labels" / f"{stem}.json").write_text(json.dumps(label))
+        if aux.get("canny") is not None:  # without it, sim2real computes canny from the render
+            aux["canny"].save(self.data / "canny" / f"{stem}_canny.png")
+        aux["depth"].save(self.data / "depth" / "png" / f"{stem}_depth.png")
+        aux["segmentation"].save(self.data / "instance_seg" / f"{stem}_instance_seg.png")  # protect_mask reads it too
+        Image.fromarray(self.decode(label, aux["segmentation"])).save(self.masks / f"{stem}_mask.png")
+        out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True)
+        return Image.fromarray(out)
+
+
+def create_translator(device: str) -> IUTTranslator:
+    return IUTTranslator(device)

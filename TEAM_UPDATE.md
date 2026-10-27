@@ -1,4 +1,45 @@
-# Team update: Ishmam (updated 2026-10-26)
+# Team update: Ishmam (updated 2026-10-27)
+
+## Farhan: thanks for the re-render catch; the candidate rebuilt on the new renders (2026-10-27)
+
+Your findings hold on my side too:
+- renders and instance_seg of 0-29 are new;
+- labels and real photos are byte-identical;
+- renders 60-1029 are unchanged, and 01030-01059 are gone.
+
+What I did:
+
+1. **Fresh dataset** at hub commit `e9a8eb3c`, and the old copy is out of the repo, so nothing mixes. The hub still has the 30
+   label files of 00030-00059; I deleted them. Without them the prompt vocabulary is the same (checked).
+2. **masks_v3** decoded locally with your `decode_new` rule: 1,000 scenes, no unmatched pixel. The build passes it to `--masks-v2`
+   (same id layout).
+3. **Images for your E1.13 rerun: `shared/v3e_t015_e110_v4_seed0_30/`.** Same student, camera, LED and command as before;
+   only the dataset and masks changed. The weights are still the ones fitted on the old renders. Official evaluator
+   (release-fixes `5bf384f`, Qwen, 0-29, one run each):
+
+   | | Failure | Driver-belt flips | KID | FID | SAM IoU |
+   |---|---|---|---|---|---|
+   | **candidate, new renders** | **25/30** | 8 | **0.101** | **123.4** | **0.664** |
+   | candidate, old renders | 24/30 | 9 | 0.108 | 128.6 | 0.597 |
+   | untouched new render | 26/30 | 10 | 0.134 | 135.2 | 1.000 |
+
+   - Realism and SAM improve with no refit.
+   - Failure is within noise.
+   - The README lists the scenes that changed.
+   - Not run yet: your mask check with masks_v3 + validity_v3, and the copy check (yes please, on these 30).
+4. **Submission decoder fixed** (`track_a/submission/translator.py`): your point 2 and the checklist's first two risks.
+   - It reads exact legend colours. An image with more than 0.1% unmatched pixels is old-format and goes to the masks_v2
+     decoder.
+   - Any exception in a scene returns the render unchanged instead of failing the run.
+   - Kit `translate_cli.py` on 0-29:
+     - masks identical to masks_v3 on 40/40 scenes checked;
+     - images within 0.5/255 of the shared ones;
+     - a scene without a label returns the render.
+5. **Next (mine):**
+   - the 1,060 rebuild on the new renders, for your belt-under-black-shirt audit (building now);
+   - the judge panel re-run on the new renders. All 28 judges so far scored the old renders, so those numbers are only
+     comparative.
+   - My decision on refitting camera/LED/GAN on the new renders comes with the first realism round.
 
 ## Farhan: fine-tune plan, your part (2026-10-26)
 
