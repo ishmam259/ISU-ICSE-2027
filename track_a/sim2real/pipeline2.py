@@ -404,6 +404,71 @@ class VGGFeatureDiscriminator(nn.Module):
         return torch.cat(outs, 1)
 
 
+class DinoFeatureDiscriminator(nn.Module):
+    """Small trainable heads on frozen DINOv2-S/14 patch tokens (layers 4, 8, 12), the F1 round-2 discriminator:
+    DINO features give stronger perceptual gradients than CNN features (ADD/LADD, one-step decoder distillation)."""
+
+    def __init__(self, name="facebook/dinov2-small"):
+        super().__init__()
+        from transformers import Dinov2Model
+
+        self.dino = Dinov2Model.from_pretrained(name).eval()
+        for p in self.dino.parameters():
+            p.requires_grad_(False)
+        c = self.dino.config.hidden_size
+        sn = nn.utils.spectral_norm
+        self.heads = nn.ModuleList([
+            nn.Sequential(sn(nn.Conv2d(c, 128, 3, padding=1)), nn.LeakyReLU(0.2, True), sn(nn.Conv2d(128, 1, 1)))
+            for _ in range(3)
+        ])
+
+    def forward(self, x):
+        h = (F.interpolate(x, size=(224, 224), mode="bilinear", align_corners=False) - IMAGENET_MEAN.to(x)) / IMAGENET_STD.to(x)
+        hs = self.dino(pixel_values=h, output_hidden_states=True).hidden_states
+        outs = []
+        for i, head in zip((4, 8, 12), self.heads):
+            t = hs[i][:, 1:]  # patch tokens, without CLS
+            n = int(t.shape[1] ** 0.5)
+            outs.append(head(t.transpose(1, 2).reshape(len(t), -1, n, n)).flatten(1))
+        return torch.cat(outs, 1)
+
+
+class EnsembleDiscriminator(nn.Module):
+    """VGG and DINOv2 heads side by side (vision-aided GAN style ensemble); scores concatenated, with the DINO scores
+    repeated so both networks weigh the same in the hinge loss (VGG has 28x more score locations on a 256 patch)."""
+
+    def __init__(self):
+        super().__init__()
+        self.vgg, self.dino = VGGFeatureDiscriminator(), DinoFeatureDiscriminator()
+        self.heads = nn.ModuleList([self.vgg.heads, self.dino.heads])
+
+    def forward(self, x):
+        v, d = self.vgg(x), self.dino(x)
+        return torch.cat([v, d.repeat(1, max(1, v.shape[1] // d.shape[1]))], 1)
+
+
+def make_discriminator(kind):
+    return {"vgg": VGGFeatureDiscriminator, "dino": DinoFeatureDiscriminator, "both": EnsembleDiscriminator}[kind]()
+
+
+def diff_augment(x, g):
+    """DiffAugment without colour ops: a random shift (up to 1/8 of the patch, zero fill) and one cutout (1/2 side)
+    per sample, differentiable, applied the same way to real and fake patches. Colour is left alone because it is
+    exactly what the discriminator has to judge."""
+    n, _, h, w = x.shape
+    s = h // 8
+    dy = torch.randint(-s, s + 1, (n,), generator=g).tolist()
+    dx = torch.randint(-s, s + 1, (n,), generator=g).tolist()
+    pad = F.pad(x, (s, s, s, s))
+    x = torch.stack([pad[i, :, s + dy[i]:s + dy[i] + h, s + dx[i]:s + dx[i] + w] for i in range(n)])
+    cy = torch.randint(0, h, (n,), generator=g).tolist()
+    cx = torch.randint(0, w, (n,), generator=g).tolist()
+    mask = torch.ones_like(x[:, :1])
+    for i in range(n):
+        mask[i, :, max(cy[i] - h // 4, 0):cy[i] + h // 4, max(cx[i] - w // 4, 0):cx[i] + w // 4] = 0
+    return x * mask
+
+
 @torch.no_grad()
 def _patch_embed(imgs, coords, vgg):
     embs = []
@@ -436,13 +501,17 @@ def _redness(x):
 
 def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path, out_path, clean_real=True,
                      steps=3000, batch=12, lr_g=5e-5, lr_d=2e-4, lambda_perc=0.5, lambda_adv=0.02, lambda_red=10.0,
-                     log=print, seed=0):
+                     log=print, seed=0, keep=0.5, disc_kind="vgg", diffaug=False, r1=0.0, ema=0.0):
     """EPE-style fine-tune of a student.
 
     Defaults give v3c: clean_real=True removes LED specks from real photos (v3b) and lambda_red=10
     penalises saturated red that the teacher target (after the same camera) does not have, which
     stops the student painting red blobs. Use pipeline2(..., protect=True, led=...) at inference.
     v3 = clean_real=False, lambda_red=0; v3b = clean_real=True, lambda_red=0.
+
+    F1 round 2 (off by default, so the defaults are unchanged): disc_kind "dino" or "both" (DINOv2 heads, alone or
+    with the VGG heads), diffaug (shift + cutout on real and fake patches, diff_augment), r1 (gamma of an R1 penalty
+    on real patches) and ema (decay of an EMA copy of the student, which is then what gets saved).
 
     Keep `real_stems` disjoint from the scenes used to compare methods (we trained the discriminator
     on 0-29 and compared on 30-59), since the realism metrics use the same real photos.
@@ -465,17 +534,26 @@ def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path
     # Matching uses the teacher target after the camera model, the closest proxy for the student output
     proxy = torch.stack([(cam(y[i:i + 1].float() / 255, gain[i:i + 1].float(), cam.vignette) * 255).round().byte()[0]
                          for i in range(len(stems))])
-    pairs = build_matched_pairs(proxy, real, seed=seed)
+    pairs = build_matched_pairs(proxy, real, keep=keep, seed=seed)
     del proxy
     log(f"{len(pairs)} matched pairs, similarity {pairs[-1][2]:.3f}..{pairs[0][2]:.3f}")
 
     net = StudentUNet(pretrained=False).cuda()
     net.load_state_dict(torch.load(init_path, map_location="cuda"))
     net.train()
-    disc = VGGFeatureDiscriminator().cuda().train()
+    disc = make_discriminator(disc_kind).cuda().train()
     perc = VGGPerceptual().cuda()
     opt_g = torch.optim.Adam(net.parameters(), lr=lr_g, betas=(0.5, 0.999))
     opt_d = torch.optim.Adam(disc.heads.parameters(), lr=lr_d, betas=(0.5, 0.999))
+    ema_net = None
+    if ema:
+        import copy
+
+        ema_net = copy.deepcopy(net).eval()
+        for p in ema_net.parameters():
+            p.requires_grad_(False)
+    g_aug = torch.Generator().manual_seed(seed + 11)
+    aug = (lambda t: diff_augment(t, g_aug)) if diffaug else (lambda t: t)
     P = PATCH
     for step in range(steps):
         sel = [pairs[k] for k in np.random.randint(0, len(pairs), batch)]
@@ -487,19 +565,32 @@ def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path
         with torch.autocast("cuda", dtype=torch.bfloat16):
             pred = net(xb).float()
         fake = cam(pred, gb, vb)
-        loss_d = F.relu(1 - disc(rb)).mean() + F.relu(1 + disc(fake.detach())).mean()
+        if r1:
+            rb.requires_grad_(True)
+        d_real = disc(aug(rb))
+        loss_d = F.relu(1 - d_real).mean() + F.relu(1 + disc(aug(fake.detach()))).mean()
+        if r1:
+            grad, = torch.autograd.grad(d_real.sum(), rb, create_graph=True)
+            loss_d = loss_d + 0.5 * r1 * grad.pow(2).flatten(1).sum(1).mean()
         opt_d.zero_grad(set_to_none=True)
         loss_d.backward()
         opt_d.step()
         l1, lp = F.l1_loss(pred, yb), perc(pred, yb)
-        adv = -disc(fake).mean()
+        adv = -disc(aug(fake)).mean()
         loss_g = l1 + lambda_perc * lp + lambda_adv * adv
         if lambda_red:
             loss_g = loss_g + lambda_red * F.relu(_redness(fake) - _redness(cam(yb, gb, vb))).mean()
         opt_g.zero_grad(set_to_none=True)
         loss_g.backward()
         opt_g.step()
+        if ema_net is not None:
+            with torch.no_grad():
+                for pe, p in zip(ema_net.parameters(), net.parameters()):
+                    pe.lerp_(p, 1 - ema)
+                for be, b in zip(ema_net.buffers(), net.buffers()):
+                    be.copy_(b)
         if step % 100 == 0 or step == steps - 1:
             log(f"step {step} l1 {l1.item():.4f} perc {lp.item():.4f} adv {adv.item():.3f} d {loss_d.item():.3f}")
-    torch.save(net.state_dict(), out_path)
-    return net.eval()
+    final = ema_net if ema_net is not None else net
+    torch.save(final.state_dict(), out_path)
+    return final.eval()

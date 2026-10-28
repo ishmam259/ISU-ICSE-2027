@@ -72,3 +72,7 @@ HALF_A = ["sample_00001", "sample_00002", "sample_00005", "sample_00006", "sampl
           "sample_00034", "sample_00037", "sample_00038", "sample_00040", "sample_00043", "sample_00049",
           "sample_00050", "sample_00051", "sample_00054", "sample_00055", "sample_00056", "sample_00057"]
 HALF_B = [f"sample_{i:05d}" for i in range(60) if f"sample_{i:05d}" not in HALF_A]
+# 2-fold cross-validation inside 0-29 (fine-tune plan F1): fit on one fold, measure realism on the other
+FOLD_A = FIT_STEMS[:15]
+FOLD_B = FIT_STEMS[15:]
+FIT_SETS = {"first30": FIT_STEMS, "halfA": HALF_A, "foldA": FOLD_A, "foldB": FOLD_B}

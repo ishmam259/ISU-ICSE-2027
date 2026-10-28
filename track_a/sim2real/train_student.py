@@ -19,7 +19,7 @@ import argparse
 from pathlib import Path
 
 from .camera_model import fit_camera_model, load_camera_model, save_camera_model
-from .data import FIT_STEMS, HALF_A, all_stems, paired_stems
+from .data import FIT_SETS, all_stems, paired_stems
 from .pipeline2 import generate_teacher, train_student, train_student_v3
 
 
@@ -29,14 +29,23 @@ def main():
     parser.add_argument("--teacher-dir", default="teacher_v3d")
     parser.add_argument("--out", default="student_v1_v3d.pt")
     parser.add_argument("--camera-model", default=None, help="default camera_model_<fit-on>.npz, fitted if missing")
-    parser.add_argument("--fit-on", choices=("first30", "halfA"), default="first30",
-                        help="real photos for the camera model and discriminator (halfA = the old v3d setup)")
+    parser.add_argument("--fit-on", choices=tuple(FIT_SETS), default="first30",
+                        help="real photos for the camera model and discriminator (halfA = the old v3d setup; "
+                             "foldA/foldB = 0-14/15-29, for cross-validation)")
     parser.add_argument("--masks-v2", default=None,
                         help="folder of Farhan's masks_v2 <stem>_mask.png; use the decoded masks for the teacher input")
     parser.add_argument("--steps", type=int, default=None, help="default: 4000 (v1) or 3000 (v3c)")
     parser.add_argument("--teacher-strength", type=float, default=0.35,
                         help="Pipeline 1 denoise strength for new teacher targets (lower = closer to the render)")
     parser.add_argument("--seed", type=int, default=0, help="training seed (crops, init of the decoder)")
+    parser.add_argument("--lr-d", type=float, default=2e-4, help="GAN fine-tune: discriminator learning rate")
+    parser.add_argument("--lambda-adv", type=float, default=0.02, help="GAN fine-tune: adversarial loss weight")
+    parser.add_argument("--keep", type=float, default=0.5, help="GAN fine-tune: fraction of matched patch pairs kept")
+    parser.add_argument("--disc", choices=("vgg", "dino", "both"), default="vgg",
+                        help="GAN fine-tune: discriminator features (frozen VGG-16, DINOv2-S/14, or both)")
+    parser.add_argument("--diffaug", action="store_true", help="GAN fine-tune: shift + cutout on real and fake patches")
+    parser.add_argument("--r1", type=float, default=0.0, help="GAN fine-tune: R1 penalty gamma on real patches (0 = off)")
+    parser.add_argument("--ema", type=float, default=0.0, help="GAN fine-tune: save an EMA of the student with this decay (0 = off)")
     parser.add_argument("--v3c-from", metavar="CHECKPOINT",
                         help="instead of distilling, fine-tune this student into v3c (EPE-style GAN)")
     args = parser.parse_args()
@@ -50,7 +59,7 @@ def main():
     held_out = set(paired)
     train_stems = [s for s in all_stems(data_dir) if s not in held_out]
 
-    real_stems = HALF_A if args.fit_on == "halfA" else FIT_STEMS
+    real_stems = FIT_SETS[args.fit_on]
     cam_path = Path(args.camera_model or f"camera_model_{args.fit_on}.npz")
     if cam_path.exists():
         camera = load_camera_model(cam_path)
@@ -68,7 +77,9 @@ def main():
     if args.v3c_from:
         print(f"GAN fine-tune of {args.v3c_from} on {len(train_stems)} scenes; {len(real_stems)} real photos ({args.fit_on})")
         train_student_v3(data_dir, args.teacher_dir, train_stems, real_stems, camera, args.v3c_from, args.out,
-                         steps=args.steps or 3000, seed=args.seed)
+                         steps=args.steps or 3000, seed=args.seed, lr_d=args.lr_d,
+                         lambda_adv=args.lambda_adv, keep=args.keep, disc_kind=args.disc, diffaug=args.diffaug,
+                         r1=args.r1, ema=args.ema)
     else:
         print(f"Training the student on {len(train_stems)} scenes ({len(held_out)} paired scenes held out)")
         train_student(data_dir, args.teacher_dir, train_stems, args.out, steps=args.steps or 4000, seed=args.seed)

@@ -23,7 +23,7 @@ from PIL import Image
 
 from .attacks import ATTACK_SETS, ATTACKS
 from .camera_model import apply_camera, fit_camera_model, load_camera_model, save_camera_model
-from .data import FIT_STEMS, HALF_A, all_stems, download, load_sim, paired_stems
+from .data import FIT_SETS, all_stems, download, load_sim, paired_stems
 
 
 def build_submission(root, data_dir, stems, translate, hardware="gpu", overwrite=False):
@@ -80,9 +80,10 @@ def main():
     parser.add_argument("--led-model", default=None,
                         help="v3d/v3e: fitted LED model, saved here if missing; default led_model_<fit-on>.npz. "
                              "Ship it: the real photos may not be read at inference")
-    parser.add_argument("--fit-on", choices=("first30", "halfA"), default="first30",
+    parser.add_argument("--fit-on", choices=tuple(FIT_SETS), default="first30",
                         help="v3d/v3e: real photos the camera and LED models are fitted on (first30 = sample_00000-"
-                             "00029, the only ones the rules allow; halfA = the old v3d setup)")
+                             "00029, the only ones the rules allow; halfA = the old v3d setup; foldA/foldB = 0-14/15-29, "
+                             "for cross-validation)")
     parser.add_argument("--masks-v2", default=None,
                         help="folder of Farhan's masks_v2 <stem>_mask.png (farhan/Scripts/seg_decode.py); required for v3e")
     parser.add_argument("--grain", type=float, default=0.0, help="v3d/v3e: low-light sensor grain strength (0.5 = noise50)")
@@ -103,7 +104,7 @@ def main():
     camera = None
     if args.method != "identity":
         v3 = args.method in ("v3d", "v3e")
-        fit_stems = HALF_A if args.fit_on == "halfA" else FIT_STEMS
+        fit_stems = FIT_SETS[args.fit_on]
         cam_path = Path(args.camera_model or (f"camera_model_{args.fit_on}.npz" if v3 else "camera_model.npz"))
         if cam_path.exists():
             camera = load_camera_model(cam_path)

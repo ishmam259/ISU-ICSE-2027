@@ -20,18 +20,19 @@ synthetic ─► input attacks ─► STUDENT U-Net (RGB + canny + depth) ─►
 ```
 
 The student is trained with L1 + VGG losses against Pipeline 1 outputs, on the ~1,000 unpaired
-scenes only. The 60 paired scenes the failure rate uses are held out. It is about 10× faster
-than Pipeline 1 and deterministic.
+scenes only. It is about 10× faster than Pipeline 1 and deterministic. Since 2026-10-22 every real-photo fit (the
+student's GAN fine-tune, the camera model, the LED model) uses only real photos `sample_00000`-`00029`. Scenes
+30-59 are withheld for the final evaluation and never read.
 
 | Module | What it does |
 |---|---|
-| `camera_model.py` | **Stage 0.** Colour/tone CDF matching, vignetting, blur, sensor noise and JPEG, all fitted from statistics pooled over the 60 synthetic/real pairs. The pairs are not pixel-aligned, so nothing is fitted pixel to pixel. |
+| `camera_model.py` | **Stage 0.** Colour/tone CDF matching, vignetting, blur, sensor noise and JPEG, all fitted from statistics pooled over the synthetic/real pairs (`--fit-on first30`: pairs 0-29 only; the older builds below used half A or all 60). The pairs are not pixel-aligned, so nothing is fitted pixel to pixel. |
 | `pipeline1.py` | **Pipeline 1.** Realistic Vision 5.1 (SD 1.5) img2img with two ControlNets (canny and depth, taken from the dataset) at low denoise strength. Label-critical regions are copied back from the synthetic input afterwards. |
 | `pipeline2.py` | **Pipeline 2.** Student U-Net, VGG perceptual loss, teacher-target generation, distillation training, inference. Also keeps the adversarial fine-tune (`train_student_gan`), which did not help. |
 | `train_student.py` | Generates teacher targets (cached), then trains the student. |
 | `segmentation.py` | Class masks from `instance_seg` (classified per unique colour and cached), ControlNet control maps, and the protection mask. |
 | `attacks.py` | Appearance-only failure edits: `dark_shirt` (skin-safe), `suitcase_camo`, `suitcase_blend`, `babyseat_camo`, `low_light`, plus v3d's per-scene variation (`scene_variation`, `varied_light`). |
-| `make_submission.py` | Builds an official-layout submission folder (`--method v3d` is the current candidate). |
+| `make_submission.py` | Builds an official-layout submission folder (`--method v3e --shirt-e110` is the current candidate). |
 
 ## Usage
 
@@ -53,7 +54,36 @@ python -m sim2real.make_submission --data-dir ../data --method pipeline2 --stude
 Pipeline 2 has the v1 attacks built in. Pipeline 1 and student training need a CUDA GPU.
 The trained checkpoint is not in git (about 100 MB); ask Ishmam for it.
 
-## Results so far
+## Current candidate: v3e_t015_e110 (2026-10-25)
+
+v3e with the student distilled from a teacher at strength **0.15**, camera blur off, and Farhan's E1.10 shirt rule
+(black shirt on driver-belt scenes, maroon replaced). Everything real-photo-based is fitted on real photos 0-29 only.
+
+```bash
+# from track_a/; the student, camera and LED files are not in git (ask Ishmam)
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_s15 --teacher-strength 0.15 \
+    --camera-model camera_model_first30.npz --masks-v2 <masks_v2> --out student_v1_s15.pt
+python -m sim2real.train_student --data-dir ../data --teacher-dir teacher_s15 --camera-model camera_model_first30.npz \
+    --masks-v2 <masks_v2> --v3c-from student_v1_s15.pt --out student_v3d_s15.pt
+python -m sim2real.make_submission --data-dir ../data --method v3e --student student_v3d_s15.pt --scenes paired \
+    --fit-on first30 --camera-model camera_model_first30_blur0.npz --led-model led_model_first30.npz \
+    --masks-v2 <masks_v2> --shirt-e110 --name t015_seed0_e110
+```
+
+Official evaluator (starter kit `release-fixes` `5bf384f`, Qwen2.5-VL-3B, scenes 0-29, generated vs real photo):
+
+| Build | Failure | KID ↓ | FID ↓ | SAM IoU / F1 | CLIP div. |
+|---|---|---|---|---|---|
+| **v3e_t015_e110, seed 0** (`shared/v3e_t015_e110_seed0_30/`) | **24/30** | **0.108** | 128.6 | **0.597** / 0.724 | 0.096 |
+| v3e_t015_e110, seed 1 | 23/30 | 0.110 | 124.7 | 0.604 / 0.741 | 0.102 |
+| v3e_t015 (v3e shirts), seed 0 | 24/30 | 0.108 | 127.8 | 0.593 / 0.724 | 0.098 |
+| teacher 0.35 refit, blur on | 27/30 | 0.114 | 133.8 | 0.530 / 0.651 | 0.097 |
+
+The submission translator (Docker, `create_translator`) is in `track_a/submission/`. It runs this generator from
+`auxiliary_data` (label, canny, depth, instance_seg) without reading real photos. The class masks are decoded at
+run time by a copy of Farhan's masks_v2 decoder, identical to masks_v2 on scenes 0-29.
+
+## Results so far (history; the numbers below use the 60 paired scenes, before the 0-29 rule)
 
 These come from the official evaluator on the 60 paired scenes, with Qwen2.5-VL-3B as the failure model. KID and FID compare against the real images; SAM IoU is the class-agnostic structural validity between synthetic and generated images.
 
@@ -95,7 +125,7 @@ Multi-seed rows give mean ± standard deviation over seeds 0–2. "det." means d
 
 **Superseded by v3d (below).** v3c is rebuilt with `--fit-on first30`, the old teacher attacks (`dark_shirt` + `suitcase_camo`) and `make_submission --method pipeline2 --v3c`.
 
-## Current main candidate: v3d (2026-10-14)
+## Earlier candidate: v3d (2026-10-14, superseded)
 
 v3d is v3c with four changes, made after Farhan's mask check flagged v3c:
 
