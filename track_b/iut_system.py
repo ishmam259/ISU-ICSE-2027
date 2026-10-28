@@ -2,17 +2,17 @@
 
 - Classifier (`TrackBNet`): ImageNet ConvNeXt-T backbone, one linear head per feature (the label space in
   `b1_space.json`), input 512x288 RGB. Trained on the 4,000 extended synthetic scenes (renders and their v3e
-  sim2real translations) and fine-tuned with the 60 real photos.
+  sim2real translations) and fine-tuned with the real photos 0-29 (30-59 are evaluation data, never used).
 - VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt; the classifier
-  answers everything else. On the 60 real photos (leave-one-driver-out for the classifier) this gives 73.3% scene
-  exact match on the site's 31 features, against 55.0% with the VLM answering gender and phone only.
+  answers everything else. On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
+  accuracy and 60.0% scene exact match on the 23 scored TRACK_B_FEATURES, against 92.1% / 26.7% for the classifier alone.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
-Weights are not in git: `trackb_b13_ft60_fp16.pt` and `b1_space.json` (see README.md, "Our system").
+Weights are not in git: `trackb_b16_ft30_fp16.pt` and `b1_space.json` (see README.md, "Our system").
 
 Usage:
-    python run_iut.py --data-dir ../data --weights trackb_b13_ft60_fp16.pt --space b1_space.json --image-kind real
+    python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json --image-kind real
 """
 from __future__ import annotations
 

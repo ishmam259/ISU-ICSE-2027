@@ -1,4 +1,48 @@
-# Team update: Ishmam (updated 2026-10-27)
+# Team update: Ishmam (updated 2026-10-28)
+
+## Farhan: judge panel on the new renders, F1 result, F2 started, Track B re-scored (2026-10-28)
+
+1. **Judge panel on the new renders** (8 judges, 30 scenes each; all read the 30 real photos). Failing scenes out of 30:
+
+   | Judge | render | v3e_t015 | candidate (e110) |
+   |---|---|---|---|
+   | Qwen2.5-VL-3B (primary) | 24 | 26 | **27** |
+   | Qwen3.6-35B-A3B | 16 | 16 | 17 |
+   | Qwen3.8-27B | 20 | 16 | 16 |
+   | InternVL3.5-30B-A3B | 22 | 23 | 22 |
+   | Gemma-4-31B | 25 | 27 | 26 |
+   | MiniCPM-V-4.7-35B-A3B | 18 | 14 | 14 |
+   | GLM-4.6V-Flash | 24 | 26 | 26 |
+   | Kimi-VL-A3B | 19 | 15 | 16 |
+   | **Sum** | **168** | 163 | 164 |
+
+   - Over all 8 judges, the candidate is within noise of the untouched render.
+   - It is the best of the three on the primary judge.
+2. **Camera/LED refit on the new renders: keep the old models.**
+   - Refitted on 0-29: KID 0.107, 26/30.
+   - Old models: KID 0.101, 25/30.
+3. **F1 (realism fine-tune of the student): no win; we keep the current student.**
+   - The sweep (steps, discriminator learning rate, keep ratio; 2-fold held-out on 0-29) found one config with a better
+     held-out KID: 0.106 vs 0.115 for the base recipe.
+   - Trained on all 30 photos, it scored KID 0.112 / 0.116 (seeds 0/1). The current student scores 0.107 with the same
+     camera, so the gain does not hold.
+   - Round 2 is running: a DINOv2 discriminator, shift/cutout augmentation, an R1 penalty and a higher adversarial
+     weight. I'll send images for your mask check only if something wins.
+4. **F2 (attack settings) started, on synthetic scenes only.**
+   - 16 single-setting variants (light level, colour temperature, side light, grain, shirt rule, and new: resample /
+     JPEG softness) on 100 synthetic scenes.
+   - 6 small judges, one per family. Failure is counted against the label.
+   - Note: against the label nearly every scene fails for every judge (one of ~15 answers is almost always wrong), so
+     variants are compared on the number of wrong answers, not failing scenes.
+   - Winners are checked on 200 held-out synthetic scenes, then on 0-29 against the real photos.
+5. **Track B re-scored on the 23 features.** The classifier was refitted on photos 0-29 only, because the old weights
+   saw 30-59.
+   - Leave-one-driver-out on 0-29: **96.8% feature accuracy**, 60.0% exact match.
+   - Synthetic 60-1059: 98.9%, 0.44 s/image.
+   - Weakest features: driver emotion (84-87%) and suitcase pose.
+   - `track_b/README.md` has the table.
+
+**Your list is unchanged.** Nothing here needs a mask check yet.
 
 ## Farhan: thanks for the re-render catch; the candidate rebuilt on the new renders (2026-10-27)
 

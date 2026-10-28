@@ -1,6 +1,6 @@
 """Evaluate the IUT_event_horizon Track B system with the official Track B evaluator.
 
-    python run_iut.py --data-dir ../data --weights trackb_b13_ft60_fp16.pt --space b1_space.json --image-kind real
+    python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json --image-kind real
 """
 import argparse
 
@@ -12,7 +12,7 @@ from track_b_evaluator import DEFAULT_IGNORED_FEATURES
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--data-dir", default="../data")
-    ap.add_argument("--weights", required=True, help="classifier state dict (trackb_b13_ft60_fp16.pt)")
+    ap.add_argument("--weights", required=True, help="classifier state dict (trackb_b16_ft30_fp16.pt)")
     ap.add_argument("--space", required=True, help="label space of the classifier heads (b1_space.json)")
     ap.add_argument("--image-kind", choices=("real", "synthetic", "both"), default="both")
     ap.add_argument("--device", default="cuda")

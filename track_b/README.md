@@ -109,27 +109,30 @@ supported for a functional smoke test but is considerably slower.
 `iut_system.py` (the `ISUSystem`) and `run_iut.py` (runs it through `EvaluatorTrackB`):
 
 - **Classifier:** ConvNeXt-T (ImageNet) with one linear head per feature, input 512x288. Trained on the 4,000 extended
-  synthetic scenes, half of them as v3e sim2real translations, then fine-tuned with the 60 real photos.
-- **VLM:** InternVL3-2B (`OpenGVLab/InternVL3-2B-hf`) answers `driver_gender`, `driver_phone` and `driver_emotion` from one
-  short prompt; the classifier answers the rest. Answers are restricted to the options in the evaluator's prompt.
-- **Weights (not in git):** `trackb_b13_ft60_fp16.pt` (classifier state dict) and `b1_space.json` (head label space).
-  Ask Ishmam.
+  synthetic scenes, half of them as v3e sim2real translations, then fine-tuned with the real photos `sample_00000`-`00029`
+  only. Photos 30-59 are evaluation data (starter-kit PR 9) and are never used.
+- **VLM:** InternVL3-2B (`OpenGVLab/InternVL3-2B-hf`) answers `driver_phone` and `driver_emotion` (and `driver_gender`,
+  which is no longer scored) from one short prompt; the classifier answers the rest. Answers are restricted to the
+  options in the evaluator's prompt.
+- **Weights (not in git):** `trackb_b16_ft30_fp16.pt` (classifier state dict, fine-tuned on photos 0-29) and
+  `b1_space.json` (head label space). Ask Ishmam. The older `trackb_b13_ft60_fp16.pt` saw photos 30-59 and must not
+  be used.
 
 ```
-python run_iut.py --data-dir ../data --weights trackb_b13_ft60_fp16.pt --space b1_space.json --image-kind real \
-    --ignore-feature driver_height_m --ignore-feature driver_weight_kg
+python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json --image-kind real
 ```
 
-The two `--ignore-feature` flags score the site's 31 features. The kit's default ignore list names `height_m` and
-`weight_kg`, but the labels use `driver_height_m` and `driver_weight_kg`, so without the flags the heights and weights
-are scored as exact strings and no scene can match (question to the organisers).
+The release-fixes evaluator (`5bf384f`) scores the 23 `TRACK_B_FEATURES`, so no `--ignore-feature` flags are needed.
+The ranking metric is feature accuracy.
 
-Results on the 60 real photos (2026-10-21):
+Results on the 23 features (2026-10-28):
 
-| | Feature acc. | Exact match |
-|---|---|---|
-| Leave-one-driver-out classifier + VLM (gender, phone) | 96.9% | 55.0% |
-| **Leave-one-driver-out classifier + VLM (gender, phone, emotion)** | | **73.3%** |
-| Submitted system through `run_iut.py` (classifier fine-tuned on these 60 photos, so optimistic) | 99.3% | 88.3% |
+| | Feature acc. | Exact match | Latency |
+|---|---|---|---|
+| **Real 0-29, leave-one-driver-out classifier + VLM (phone, emotion)** | **96.8%** | **60.0%** | |
+| Real 0-29, leave-one-driver-out classifier only | 92.1% | 26.7% | |
+| Synthetic 60-1059 through `run_iut.py` (never trained on; 970 scored) | 98.9% | 83.0% | 0.44 s/image |
+| Real 0-29 through `run_iut.py` (classifier fine-tuned on these photos, so optimistic) | 98.8% | 83.3% | 0.53 s/image |
 
-The leave-one-driver-out rows are the honest estimate. Latency is measured separately.
+The leave-one-driver-out row is the honest estimate for real photos. Weakest features: `driver_emotion` (84-87%
+everywhere) and `suitcase_pose` (73% leave-one-driver-out).
