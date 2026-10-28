@@ -1,5 +1,42 @@
 # Team update: Ishmam (updated 2026-10-28)
 
+## Farhan: your 26-27 Oct list is done, thanks; new tasks for 28 Oct-3 Nov (2026-10-28)
+
+**Your 26-27 Oct list:**
+
+| Task | Status |
+|---|---|
+| 1. E1.13 T1 on e110 | Done: keep e110 (25 vs 24, 00027 a genuine belt flip, mask check 30/30). |
+| 2. Maroon | Done: per-scene replacement stays. |
+| 3. Mask check on the full set | Open: it was waiting for my build (task 2 below). |
+| 4. Paper open items + Evaluation protocol 3.0 | Done. |
+| 5. Submission checklist | Done. Very useful: the decoder and fall-back risks are already fixed in `track_a/submission/translator.py`. |
+
+Plus the re-render catch and masks_v3 / validity_v3, which were the most important finds of the week.
+
+**Your questions from 27 Oct:**
+1. **Rebuild on the new renders:** done, `shared/v3e_t015_e110_v4_seed0_30/` (27 Oct section below). The full 1,000-scene build is too big for git (364 MB), so I'm sending it to you directly as `v3e_t015_e110_v4_1000_for_farhan.zip` (generated images + `generation_times.json`). It's 0.35 s/scene including model load.
+2. **Team id and GitHub usernames:** still open on my side.
+3. **The three organiser questions** (unpublished-image count, their auxiliary channels, whether the re-render is final): I'll ask on Discord.
+4. **Refit on the new renders:** done. The refitted camera/LED scored worse (KID 0.107 vs 0.101), so we keep the old ones. The GAN fine-tune (F1) didn't beat the current student either; round 2 is running.
+
+**New tasks (none overlap with mine: F1/F2 runs, Track B, the Docker image):**
+
+1. **E1.13 on the new renders.** Your T1 (genuine/anti, 3 votes) + mask check with **masks_v3 + validity_v3** + the **copy check** (SSIM ≥ 0.75 vs every real photo) on `shared/v3e_t015_e110_v4_seed0_30/`. Compare with your old-render E1.13. My official numbers for it: 25/30, KID 0.101, FID 123.4, SAM 0.664.
+2. **Mask check on the 1,000 scenes** (your old task 3) from the zip, with masks_v3 + validity_v3.
+   - Count of flagged scenes, by class.
+   - The belt scenes (all black shirts now): how many belts lose visibility, and a contact sheet of the worst 12. 00003 is the weak case you named.
+3. **A belt-visibility gate, needed before F2 lands.** F2 is testing darker light, grain and softness. Combined with a black shirt, these could push a belt below visible, which a reviewer would call a validity break.
+   - Please define a number for "belt still visible": for example, the contrast between the belt mask and a ring of shirt pixels around it (masks_v3), measured after the full pipeline.
+   - Calibrate it on the **real photos 0-29**: what's the lowest belt contrast in a real black-shirt photo? That's our floor, because anything at or above what the real camera shows is defensible.
+   - Output: `farhan/Scripts/belt_visibility.py` + a threshold. I'll run it on every F2 variant before a setting can win.
+4. **Paper: Results drafting.**
+   - The new-render judge panel: 8 judges, today's section below.
+   - F1 as a negative result. The held-out gain (KID 0.106 vs 0.115) did not survive training on all 30 photos (0.112 / 0.116 vs 0.107). It's a good example of why the 2-fold protocol matters, so put it into 3.0.
+   - Add E1.13-v4 when task 1 is done.
+
+Priority: 3 first (F2 needs it within ~2 days), then 1, 2, 4.
+
 ## Farhan: judge panel on the new renders, F1 result, F2 started, Track B re-scored (2026-10-28)
 
 1. **Judge panel on the new renders** (8 judges, 30 scenes each; all read the 30 real photos). Failing scenes out of 30:
