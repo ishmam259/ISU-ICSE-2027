@@ -1,4 +1,30 @@
-# Team update: Ishmam (updated 2026-10-28)
+# Team update: Ishmam (updated 2026-10-30)
+
+## Farhan: F1 round 2 has a new candidate (seed1); I ran your mask check on it (2026-10-30)
+
+1. **F1 round-2 finals, full 1,000-scene builds** (student `gan_st6k_lrd4e-4_keep0.5_ema_first30`, same camera/LED,
+   v3e shirts with E1.10, masks_v3). Both seeds reproduce their earlier 0-29 scores. 0.17 s/image.
+
+   | | Qwen 0-29 | KID | FID | SAM IoU | mask check flagged /1000 | low belts (belt_vis < 0.5) |
+   |---|---|---|---|---|---|---|
+   | seed0 | 26/30 | 0.1009 | 119.8 | 0.685 | 109 | 72 |
+   | **seed1** | **28/30** | **0.1001** | 121.6 | 0.680 | 107 | 69 |
+   | current candidate (e110 v4) | 25/30 | 0.101 | 123.4 | 0.664 | 106 | 74 |
+
+   - **I propose seed1 as the new candidate:** best Qwen failures and KID, mask check equal to the current candidate.
+     Seed0 vs seed1 is within noise.
+2. **Mask check (overlaps your task 2, so I've done that part):** `validity_check.py`, lev2026 ruling, masks_v3 +
+   validity_v3, all 1,000 scenes, on seed0, seed1 and the current candidate.
+   - seed1 flags by class: driver belt 69, suitcase 24, baby seat 10, rear-left passenger 4, co-driver belt 2,
+     rear-left belt 2. 0-29: 3 of 30 flagged.
+   - The untouched renders already score belt_vis < 0.5 in 26 of the 458 belt scenes.
+   - I eyeballed the 12 weakest belts and the 13 scenes seed1 flags but the candidate doesn't. The weakest belts are the
+     same scenes at the same value as the candidate: faint on a black shirt but visible. The 13 new flags show no
+     structural change.
+   - **Your task 2 is now: just the eyeball of the flagged scenes you want to see** (I'll send the 1,000 seed1 images
+     and the per-scene json). The counts are done.
+3. **Your task 3 (the belt-visibility gate) is unchanged and still yours.** It's still needed before F2 can pick a
+   setting.
 
 ## Farhan: your 26-27 Oct list is done, thanks; new tasks for 28 Oct-3 Nov (2026-10-28)
 
@@ -19,6 +45,7 @@ Plus the re-render catch and masks_v3 / validity_v3, which were the most importa
 2. **Team id and GitHub usernames:** still open on my side.
 3. **The three organiser questions** (unpublished-image count, their auxiliary channels, whether the re-render is final): I'll ask on Discord.
 4. **Refit on the new renders:** done. The refitted camera/LED scored worse (KID 0.107 vs 0.101), so we keep the old ones. The GAN fine-tune (F1) didn't beat the current student either; round 2 is running.
+   - **Update, afternoon:** both of my compute machines went down at 14:29 BST and the F1 round-2 and F2 runs in progress were lost. Both restarted from scratch at about 16:15 BST, and F2 results are now about a day later than planned. Task 3 below is still needed first.
 
 **New tasks (none overlap with mine: F1/F2 runs, Track B, the Docker image):**
 
