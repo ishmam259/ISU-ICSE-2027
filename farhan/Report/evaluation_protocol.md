@@ -43,6 +43,14 @@ how each rule was found.*
    render (3.7); CLIP diversity on the failing images.
 7. **Seeds.** A result is accepted only if a second training seed agrees within the noise of point 4. Teacher 0.15 met
    this on 2026-10-25 (failure 24 against 23, KID 0.108 against 0.109, SAM 0.593 against 0.603).
+8. **Held-out fitting.** Anything fitted on the real photos (camera, LED, the student's GAN fine-tune) is first compared
+   with 2-fold cross-validation on 0-29 (fit on 15, score on the other 15), then refitted on all 30 and scored again.
+   A gain must survive both. F1, Ishmam Tahmid's realism fine-tune of the student, is the example that motivated the
+   second step: one setting improved held-out KID from 0.115 to 0.106, but trained on all 30 photos it scored 0.112 and
+   0.116 (two seeds) against 0.107 for the student it was meant to replace, so it was dropped (TEAM_UPDATE 2026-10-28).
+   A refit of the camera and LED models on the re-rendered scenes was also worse (KID 0.107 against 0.101) and dropped.
+9. **Belt visibility gate** (3.6.6). A belt may sit under a dark shirt but must stay visible. A setting may not leave
+   more belts below the gate than the current candidate.
 
 **Re-rendered scenes (2026-10-26/27).** The organisers re-rendered scenes 0-29 with a new scene version (dataset commits
 `6be3ace8`, `e9a8eb3c`: "re-render paired scenes 0-29 with scene_v4", "phone pose as in the real photo"). Labels and real
@@ -389,6 +397,35 @@ visible and in place (Lev, 2026-10-22). Two limitations belong with any validity
   only the hem of 00031, 00048 and 00053 (190-300 px each, mask IoU at least 0.979). The rebuilt `v3e_div` scores within
   noise of the original (Qwen-3B 54 against 52 of 60, KID 0.115 against 0.113).
 
+### 3.6.6 Belt visibility gate
+
+The organisers allow a dark shirt under the belt only while the belt stays in place and visible (Lev Sorokin,
+2026-10-22). Darker light, grain or softness on top of a black shirt could push a belt below what a reviewer can see, so
+every attack setting is gated on one number per image (`Scripts/belt_visibility.py`): the CIELAB colour difference
+(Delta E76) between the median colour of the belt (masks_v3 class 5, eroded by 1 px) and of the driver's pixels within
+12 px of it.
+
+**The floor comes from the real camera.** In the six real photographs of 0-29 with a belt and a black shirt the belt is
+a faint grey band. The masks cannot be laid on the real photos, because the real person's pose differs from the
+reconstruction (an edge-fitted scale-and-shift warp put the belt off the belt in most scenes), so we traced those belts
+by hand. Their contrast is 1.2, 1.6, 2.0, 3.3, 3.6 and 7.7 (the last is a lap belt over jeans): **a black belt on a black
+shirt is close to invisible to the real camera.** The floor is the lowest of these, Delta E 1.22: a belt at least as
+visible as the real camera shows it is defensible.
+
+**The renders are not always above it.** 57 of the 458 belt scenes in the untouched synthetic renders already fall
+below 1.22 (dark shirts in shade). A plain threshold would blame the generator for those, so a scene passes when its
+belt reaches the floor **or** is at least as visible as in the untouched render. A setting passes when it has no more
+failing scenes than the current candidate.
+
+| | belt scenes | below the floor | gate failures |
+|---|---|---|---|
+| Real black-shirt photos, 0-29 | 6 | – | – (they define the floor) |
+| Candidate `v3e_t015_e110` (new renders), 0-29 | 10 | 1 | 1 (00026: 0.98 against 2.46 in the render) |
+| F1 round-2 seed 1, 0-29 + 1,000 synthetic | 458 | 12 | 3 (00148, 00514, 00581) |
+
+The twelve weakest belts of the seed-1 build (`belt_vis_v1/worst12_seed1.jpg`) are the twelve weakest of the renders as
+well (render Delta E 0.3-1.5): the generator darkens the whole image but does not single out the belt.
+
 ## 3.7 Realism testing
 
 **Official realism.** FID, KID, Inception Score and the other paired metrics (3.1) are computed on the 60 scenes by the
@@ -580,9 +617,27 @@ Three observations.
 
 These runs used all 60 paired scenes and were made before the organisers withheld scenes 30-59 (2026-10-22). Ishmam
 re-scored the same study on scenes 0-29 over 19 judges (`shared/judges_dev30_2026-10-22.md`): pooled over judges,
-`v3e_div` fails on 21.9 of 30 scenes on average against 21.4 for the renders, again a small effect. The new candidate
-`v3e_t015` (Section 3.8.2) has not yet been scored by the other families; until it is, these numbers describe its
-predecessor. The unseen industrial model may behave like any of these judges, so we report the table as a limit
+`v3e_div` fails on 21.9 of 30 scenes on average against 21.4 for the renders, again a small effect.
+
+After the re-render (2026-10-26/27), Ishmam scored the renders, `v3e_t015` and the candidate `v3e_t015_e110` on the new
+scenes 0-29 with eight judges, all reading the same 30 real photographs (failing scenes of 30):
+
+| Judge | Render | `v3e_t015` | `v3e_t015_e110` |
+|---|---|---|---|
+| Qwen2.5-VL-3B (primary) | 24 | 26 | **27** |
+| Qwen3.6-35B-A3B | 16 | 16 | 17 |
+| Qwen3.8-27B | 20 | 16 | 16 |
+| InternVL3.5-30B-A3B | 22 | 23 | 22 |
+| Gemma-4-31B | 25 | 27 | 26 |
+| MiniCPM-V-4.7-35B-A3B | 18 | 14 | 14 |
+| GLM-4.6V-Flash | 24 | 26 | 26 |
+| Kimi-VL-A3B | 19 | 15 | 16 |
+| **Sum** | **168** | 163 | 164 |
+
+Over all eight judges the candidate is within noise of the untouched render; it is the best of the three only on the
+primary judge. This is the clearest statement of the limit: our failure gains are specific to the leaderboard model,
+and on other families the realism step can even remove failures that the render produced (Qwen3.8, MiniCPM, Kimi). The
+unseen industrial model may behave like any of these judges, so we report the table as a limit
 on what our Qwen gains promise, not as a ranking.
 
 ## 3.9 Reproducibility
