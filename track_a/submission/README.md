@@ -5,7 +5,7 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 
 | File | What |
 |---|---|
-| `translator.py` | Runs the candidate `v3e_t015_e110` (`sim2real.pipeline2.pipeline2_v3d`, `shirt="v3e"`, `e110=True`, seed 0) from `auxiliary_data`. It reads no real photos and downloads nothing. Masks: exact legend colours (masks_v3, the format since 17 Oct); an image with more than 0.1% unmatched pixels is old-format and goes to `seg_decode_rt.py`. Any exception in a scene returns the render unchanged, so one scene can't stop the evaluation. |
+| `translator.py` | Runs the candidate `f1cand_seed1` (student `gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt`, the F1 round-2 GAN fine-tune; `sim2real.pipeline2.pipeline2_v3d`, `shirt="v3e"`, `e110=True`, seed 0) from `auxiliary_data`. It reads no real photos and downloads nothing. Masks: exact legend colours (masks_v3, the format since 17 Oct); an image with more than 0.1% unmatched pixels is old-format and goes to `seg_decode_rt.py`. Any exception in a scene returns the render unchanged, so one scene can't stop the evaluation. |
 | `seg_decode_rt.py` | Copy of Farhan's masks_v2 decoder (`farhan/Scripts/seg_decode.py`) that takes the label and instance_seg image directly; only used for old-format PNGs |
 | `assets/` | The decoder's colour table, fitted model and class map (copied from masks_v2 and the dataset) |
 | `check_decoder.py` | Checks `seg_decode_rt.py` against masks_v2 (old-format PNGs): identical on scenes 0-29 of the old renders (2026-10-26) |
@@ -15,12 +15,26 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 Build and test (from the repo root):
 
 ```bash
-python track_a/submission/build_folder.py --weights <folder with student_v3d_s15.pt, camera_model_first30_blur0.npz, led_model_first30.npz>
+python track_a/submission/build_folder.py --weights <folder with gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz>
 python <starter kit>/track_a/translate_cli.py --translator-dir track_a/submissions/IUT_event_horizon --data-dir data \
     --output <out> --device cpu --limit 30
 ```
 
-2026-10-27, on the re-rendered dataset (commit `e9a8eb3c`):
+2026-10-30, switched to the seed1 student (sha256 `48ca785c...`; camera and LED models unchanged). CPU run of scenes 0-29
+and 60-89 (`--limit 60`): 54.0 s; the output differs from `shared/f1cand_seed1_1000/` by 0.40/255 on average (worst
+scene 0.50/255), and from the old candidate by 3.0/255. No scene fell back to the render.
+
+2026-10-30, Docker (image built from the kit's `docker/` base and this folder), run with the kit's `translate_cli.py`
+under `--network none --read-only --tmpfs /tmp --user 1000:1000 --memory 14g --cpus 4`, all 1,000 scenes
+(0-29, 60-1029) on a laptop GPU:
+- 566.5 s to translate (0.57 s/scene), 959 s including container start and model loading;
+- the output differs from `shared/f1cand_seed1_1000/` by 0.30/255 on average (worst scene 0.41/255); no fallbacks;
+- container memory flat at 0.98-1.01 GB. The first full run stopped at scene 927 because memory grew by about
+  7.5 MB a scene (sim2real's per-scene `lru_cache`s plus the scene files in `/tmp`, which is RAM in the container).
+  `translator.py` now clears both after every scene; the output is unchanged;
+- no real photos, scenes 30-59 or cache files in the image.
+
+2026-10-27, old candidate `v3e_t015_e110` (student `student_v3d_s15.pt`), on the re-rendered dataset (commit `e9a8eb3c`):
 - the CPU run translated scenes 0-29 in 30.4 s;
 - the output differs from `shared/v3e_t015_e110_v4_seed0_30/` by 0.44/255 on average (worst scene 0.51/255);
 - the decoded masks are identical to masks_v3 on scenes 0-29 and 10 synthetic scenes;
@@ -30,11 +44,7 @@ python <starter kit>/track_a/translate_cli.py --translator-dir track_a/submissio
 (2026-10-26, old renders: 48.9 s; 1.3/255 against `shared/v3e_t015_e110_seed0_30/`.)
 
 Still to do:
-- the Docker build;
-- the `--network none --read-only` run of the kit's local test (Farhan's checklist,
-  `farhan/Report/submission_checklist.md`);
-- GPU timing including model loading;
-- the copy check;
-- the official evaluator on the Docker output.
+- the official evaluator on the Docker output;
+- the rest of Farhan's checklist (`farhan/Report/submission_checklist.md`).
 
 Don't encrypt or submit; Ishmam does that.

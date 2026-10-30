@@ -1,4 +1,5 @@
-"""IUT_event_horizon Track A translator: v3e student, teacher 0.15, camera blur off, Farhan's E1.10 shirts.
+"""IUT_event_horizon Track A translator: F1 round-2 student (GAN fine-tune on real photos 0-29, seed 1), camera blur off,
+Farhan's E1.10 shirts.
 
 The same generator as `make_submission --method v3e --shirt-e110` (track_a/sim2real/pipeline2.pipeline2_v3d).
 For every scene the inputs from auxiliary_data (label, canny, depth, instance_seg) are written to a scene folder
@@ -11,7 +12,7 @@ pixels match no legend colour is in the old tone-mapped format and goes to seg_d
 If anything raises for a scene, the render is returned unchanged: one bad scene must not stop the whole evaluation.
 
 Files next to this one (see build_folder.py): sim2real/ (the package), seg_decode_rt.py, assets/ (decoder tables),
-weights/ (student_v3d_s15.pt, camera_model_first30_blur0.npz, led_model_first30.npz).
+weights/ (gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz).
 """
 
 from __future__ import annotations
@@ -34,16 +35,17 @@ sys.path.insert(0, str(HERE))
 import seg_decode_rt  # noqa: E402
 from sim2real.camera_model import load_camera_model, load_led_model  # noqa: E402
 from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
-from sim2real.segmentation import use_masks_v2  # noqa: E402
+from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_masks_v2  # noqa: E402
 
 WEIGHTS = HERE / "weights"
+STUDENT = "gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt"  # the candidate since 2026-10-30 (shared/f1cand_seed1_1000/)
 SEED = 0
 
 
 class IUTTranslator(Translator):
     def __init__(self, device: str):
         self.device = device
-        self.net = load_student(WEIGHTS / "student_v3d_s15.pt", device)
+        self.net = load_student(WEIGHTS / STUDENT, device)
         self.camera = load_camera_model(WEIGHTS / "camera_model_first30_blur0.npz")
         self.led = load_led_model(WEIGHTS / "led_model_first30.npz")
         self.seg_model = json.loads((seg_decode_rt.OUT / "seg_model.json").read_text())
@@ -76,6 +78,19 @@ class IUTTranslator(Translator):
         except Exception as e:  # noqa: BLE001
             print(f"IUTTranslator: {type(e).__name__}: {e}; returning the render", file=sys.stderr, flush=True)
             return image.convert("RGB")
+        finally:
+            self.cleanup((auxiliary_data or {}).get("stem"))
+
+    def cleanup(self, stem):
+        """Free the scene's memory: /tmp is RAM in the evaluation container, and sim2real's per-scene lru_caches hold
+        about 6 MB a scene, so 1,000 scenes used to fill 7.5 GB (2026-10-30). Output is unchanged."""
+        _class_map_cached.cache_clear()
+        _protect_mask_cached.cache_clear()
+        if stem:
+            for p in (self.data / "images" / f"{stem}_sim.png", self.data / "labels" / f"{stem}.json",
+                      self.data / "canny" / f"{stem}_canny.png", self.data / "depth" / "png" / f"{stem}_depth.png",
+                      self.data / "instance_seg" / f"{stem}_instance_seg.png", self.masks / f"{stem}_mask.png"):
+                p.unlink(missing_ok=True)
 
     def _translate(self, image: Image.Image, auxiliary_data: Optional[dict] = None) -> Image.Image:
         aux = auxiliary_data or {}

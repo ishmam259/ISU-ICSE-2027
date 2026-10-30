@@ -12,8 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TRACK_A = HERE.parent
-WEIGHTS = {  # the candidate v3e_t015_e110 (shared/v3e_t015_e110_seed0_30/README.md)
-    "student_v3d_s15.pt": "96ba09d6ee637db059053db213dbb11b2f9e157d0fb4bc9f21f0b7c08f1fa957",
+WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
+    "gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt": "48ca785ccfe7d588241869807a783515bef4d5a387da4b96325022f9f25640f0",
     # camera_model_first30.npz (sha256 707becc1...f7e3) saved again with blur_sigma 0
     "camera_model_first30_blur0.npz": "9ad9b9e51187a42ed3b54c6df077b5ec82b3fa85ee4bae51c95883b8829be254",
     "led_model_first30.npz": "ba7458ad63fed4a70d15384c8d027626bc489c6086f11822dde1e067469948eb",
