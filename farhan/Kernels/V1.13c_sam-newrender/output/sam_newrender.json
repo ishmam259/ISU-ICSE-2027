@@ -1,0 +1,1674 @@
+{
+ "v3e_t015_e110_v4": {
+  "comparison": "simulated_vs_generated",
+  "pairing": {
+   "paired": 30,
+   "counts": {
+    "simulated": 30,
+    "generated": 30
+   },
+   "unpaired": {
+    "simulated": [],
+    "generated": []
+   }
+  },
+  "semantic_mode": "class_agnostic_sam_partitions",
+  "segmentation_visuals": "/tmp/v3e_t015_e110_v4/cache",
+  "summary": {
+   "partition": {
+    "adjusted_rand": 0.551016346438604,
+    "normalized_mutual_info": 0.7824351879242922,
+    "matched_iou": 0.6645380927235685,
+    "symmetric_region_covering": 0.6719827922730242,
+    "boundary_f1": 0.76795469679281
+   },
+   "semantic_segmentation_score": 0.3354619072764316
+  },
+  "images": [
+   {
+    "image": "sample_00000",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5273407566724233,
+      "normalized_mutual_info": 0.7537945032683918,
+      "matched_iou": 0.6424422703069548,
+      "symmetric_region_covering": 0.6548801728975662,
+      "boundary_f1": 0.7611999569264277
+     },
+     "semantic_segmentation_score": 0.3575577296930452
+    }
+   },
+   {
+    "image": "sample_00001",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.531375506018334,
+      "normalized_mutual_info": 0.7857823873576116,
+      "matched_iou": 0.6850869535943852,
+      "symmetric_region_covering": 0.6772537656931683,
+      "boundary_f1": 0.7766078918381866
+     },
+     "semantic_segmentation_score": 0.3149130464056148
+    }
+   },
+   {
+    "image": "sample_00002",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5062175503710957,
+      "normalized_mutual_info": 0.7515063104256652,
+      "matched_iou": 0.516856318434341,
+      "symmetric_region_covering": 0.5739060109981773,
+      "boundary_f1": 0.7025088055563985
+     },
+     "semantic_segmentation_score": 0.483143681565659
+    }
+   },
+   {
+    "image": "sample_00003",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4322845879235354,
+      "normalized_mutual_info": 0.7592459801117971,
+      "matched_iou": 0.6225663240703525,
+      "symmetric_region_covering": 0.627710006104835,
+      "boundary_f1": 0.7475794045099559
+     },
+     "semantic_segmentation_score": 0.3774336759296475
+    }
+   },
+   {
+    "image": "sample_00004",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5691667677663341,
+      "normalized_mutual_info": 0.7664964163352974,
+      "matched_iou": 0.6477800974047803,
+      "symmetric_region_covering": 0.669195408994308,
+      "boundary_f1": 0.7471605924144936
+     },
+     "semantic_segmentation_score": 0.35221990259521974
+    }
+   },
+   {
+    "image": "sample_00005",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5915974977015535,
+      "normalized_mutual_info": 0.7761428252901635,
+      "matched_iou": 0.7130390672118198,
+      "symmetric_region_covering": 0.696732780371871,
+      "boundary_f1": 0.7380965547520878
+     },
+     "semantic_segmentation_score": 0.28696093278818025
+    }
+   },
+   {
+    "image": "sample_00006",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.606626664640306,
+      "normalized_mutual_info": 0.7886739443405941,
+      "matched_iou": 0.6578983497478621,
+      "symmetric_region_covering": 0.6671390332041941,
+      "boundary_f1": 0.7705848763890348
+     },
+     "semantic_segmentation_score": 0.3421016502521379
+    }
+   },
+   {
+    "image": "sample_00007",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6864916481673281,
+      "normalized_mutual_info": 0.8258914825326018,
+      "matched_iou": 0.7643279674617416,
+      "symmetric_region_covering": 0.7603504807436905,
+      "boundary_f1": 0.7924689972047367
+     },
+     "semantic_segmentation_score": 0.2356720325382584
+    }
+   },
+   {
+    "image": "sample_00008",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6873964654134891,
+      "normalized_mutual_info": 0.8364477161877943,
+      "matched_iou": 0.7748545434175771,
+      "symmetric_region_covering": 0.7688116264129758,
+      "boundary_f1": 0.8146967718852883
+     },
+     "semantic_segmentation_score": 0.2251454565824229
+    }
+   },
+   {
+    "image": "sample_00009",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5191759306268817,
+      "normalized_mutual_info": 0.7513937221150153,
+      "matched_iou": 0.6245647234468761,
+      "symmetric_region_covering": 0.6380901966933575,
+      "boundary_f1": 0.7864694999099969
+     },
+     "semantic_segmentation_score": 0.3754352765531239
+    }
+   },
+   {
+    "image": "sample_00010",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4209436070390637,
+      "normalized_mutual_info": 0.7510502493467366,
+      "matched_iou": 0.5964473647191335,
+      "symmetric_region_covering": 0.6027176805117038,
+      "boundary_f1": 0.7748323046820386
+     },
+     "semantic_segmentation_score": 0.4035526352808665
+    }
+   },
+   {
+    "image": "sample_00011",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.48886175960797157,
+      "normalized_mutual_info": 0.757961821908928,
+      "matched_iou": 0.5754926968481875,
+      "symmetric_region_covering": 0.5988269451404293,
+      "boundary_f1": 0.7653475523667946
+     },
+     "semantic_segmentation_score": 0.4245073031518125
+    }
+   },
+   {
+    "image": "sample_00012",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.722042629156091,
+      "normalized_mutual_info": 0.836346529525014,
+      "matched_iou": 0.7486731209413454,
+      "symmetric_region_covering": 0.7550965690753482,
+      "boundary_f1": 0.8002755325748757
+     },
+     "semantic_segmentation_score": 0.2513268790586546
+    }
+   },
+   {
+    "image": "sample_00013",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6080007507101266,
+      "normalized_mutual_info": 0.8088915523668807,
+      "matched_iou": 0.7240732889247206,
+      "symmetric_region_covering": 0.7198040771728191,
+      "boundary_f1": 0.8079134584779686
+     },
+     "semantic_segmentation_score": 0.27592671107527944
+    }
+   },
+   {
+    "image": "sample_00014",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4469448184787165,
+      "normalized_mutual_info": 0.7804866164987841,
+      "matched_iou": 0.6712987245967598,
+      "symmetric_region_covering": 0.64524156618464,
+      "boundary_f1": 0.7816255566588385
+     },
+     "semantic_segmentation_score": 0.32870127540324023
+    }
+   },
+   {
+    "image": "sample_00015",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5367383071247304,
+      "normalized_mutual_info": 0.7913681406680128,
+      "matched_iou": 0.7015384043774089,
+      "symmetric_region_covering": 0.6816830256333848,
+      "boundary_f1": 0.79336943795976
+     },
+     "semantic_segmentation_score": 0.2984615956225911
+    }
+   },
+   {
+    "image": "sample_00016",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.70632831659708,
+      "normalized_mutual_info": 0.8431737487302422,
+      "matched_iou": 0.7844700396297924,
+      "symmetric_region_covering": 0.7794312045842215,
+      "boundary_f1": 0.8217664976182703
+     },
+     "semantic_segmentation_score": 0.21552996037020755
+    }
+   },
+   {
+    "image": "sample_00017",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3900284741870304,
+      "normalized_mutual_info": 0.7036603066570231,
+      "matched_iou": 0.522199807922815,
+      "symmetric_region_covering": 0.5655650033233165,
+      "boundary_f1": 0.7082617483373439
+     },
+     "semantic_segmentation_score": 0.47780019207718505
+    }
+   },
+   {
+    "image": "sample_00018",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5365242687809857,
+      "normalized_mutual_info": 0.7532806917778859,
+      "matched_iou": 0.6184864376136867,
+      "symmetric_region_covering": 0.6359235514762426,
+      "boundary_f1": 0.7483425578012761
+     },
+     "semantic_segmentation_score": 0.3815135623863133
+    }
+   },
+   {
+    "image": "sample_00019",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.515603249426436,
+      "normalized_mutual_info": 0.7665793492588697,
+      "matched_iou": 0.6452768186018666,
+      "symmetric_region_covering": 0.6496128550464609,
+      "boundary_f1": 0.7568783276537765
+     },
+     "semantic_segmentation_score": 0.3547231813981334
+    }
+   },
+   {
+    "image": "sample_00020",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6374477789825568,
+      "normalized_mutual_info": 0.822060246850287,
+      "matched_iou": 0.7375096164622638,
+      "symmetric_region_covering": 0.7351755669130255,
+      "boundary_f1": 0.8003643869821082
+     },
+     "semantic_segmentation_score": 0.26249038353773624
+    }
+   },
+   {
+    "image": "sample_00021",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6437656450472413,
+      "normalized_mutual_info": 0.8387308136522805,
+      "matched_iou": 0.7152032069806507,
+      "symmetric_region_covering": 0.7299976567032129,
+      "boundary_f1": 0.806378381750752
+     },
+     "semantic_segmentation_score": 0.28479679301934935
+    }
+   },
+   {
+    "image": "sample_00022",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5369155247456232,
+      "normalized_mutual_info": 0.7941783784308925,
+      "matched_iou": 0.6942311953072351,
+      "symmetric_region_covering": 0.6784072917207755,
+      "boundary_f1": 0.7748045665060174
+     },
+     "semantic_segmentation_score": 0.3057688046927649
+    }
+   },
+   {
+    "image": "sample_00023",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4772756581223857,
+      "normalized_mutual_info": 0.7420596221624626,
+      "matched_iou": 0.5955947881753078,
+      "symmetric_region_covering": 0.6243993510963095,
+      "boundary_f1": 0.7236523347607675
+     },
+     "semantic_segmentation_score": 0.40440521182469225
+    }
+   },
+   {
+    "image": "sample_00024",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.47946912172588907,
+      "normalized_mutual_info": 0.7389332335269672,
+      "matched_iou": 0.6262491944905857,
+      "symmetric_region_covering": 0.6378423031329485,
+      "boundary_f1": 0.7393304333998011
+     },
+     "semantic_segmentation_score": 0.3737508055094143
+    }
+   },
+   {
+    "image": "sample_00025",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4639982897801535,
+      "normalized_mutual_info": 0.7796077287749568,
+      "matched_iou": 0.6638331317991819,
+      "symmetric_region_covering": 0.6466160212678698,
+      "boundary_f1": 0.7492977609299495
+     },
+     "semantic_segmentation_score": 0.3361668682008181
+    }
+   },
+   {
+    "image": "sample_00026",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.42839183955912435,
+      "normalized_mutual_info": 0.724710963289189,
+      "matched_iou": 0.5584927639297856,
+      "symmetric_region_covering": 0.5880819380806929,
+      "boundary_f1": 0.7214776111214053
+     },
+     "semantic_segmentation_score": 0.44150723607021436
+    }
+   },
+   {
+    "image": "sample_00027",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4360159230328137,
+      "normalized_mutual_info": 0.7611402258318329,
+      "matched_iou": 0.5909749713495555,
+      "symmetric_region_covering": 0.6273840824763248,
+      "boundary_f1": 0.7398323468975073
+     },
+     "semantic_segmentation_score": 0.40902502865044454
+    }
+   },
+   {
+    "image": "sample_00028",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.709400082000654,
+      "normalized_mutual_info": 0.8504080943940856,
+      "matched_iou": 0.7558222638848408,
+      "symmetric_region_covering": 0.7640116079243275,
+      "boundary_f1": 0.792361517926409
+     },
+     "semantic_segmentation_score": 0.24417773611515925
+    }
+   },
+   {
+    "image": "sample_00029",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6881209737521626,
+      "normalized_mutual_info": 0.8330520361124985,
+      "matched_iou": 0.7608583300552394,
+      "symmetric_region_covering": 0.7595959886125268,
+      "boundary_f1": 0.7951552379920341
+     },
+     "semantic_segmentation_score": 0.2391416699447606
+    }
+   }
+  ]
+ },
+ "f1cand_seed1": {
+  "comparison": "simulated_vs_generated",
+  "pairing": {
+   "paired": 30,
+   "counts": {
+    "simulated": 30,
+    "generated": 30
+   },
+   "unpaired": {
+    "simulated": [],
+    "generated": []
+   }
+  },
+  "semantic_mode": "class_agnostic_sam_partitions",
+  "segmentation_visuals": "/tmp/f1cand_seed1/cache",
+  "summary": {
+   "partition": {
+    "adjusted_rand": 0.5728347455815335,
+    "normalized_mutual_info": 0.7885659331382324,
+    "matched_iou": 0.6841980679930373,
+    "symmetric_region_covering": 0.6826386412113264,
+    "boundary_f1": 0.7799388561265123
+   },
+   "semantic_segmentation_score": 0.3158019320069627
+  },
+  "images": [
+   {
+    "image": "sample_00000",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5714165798494234,
+      "normalized_mutual_info": 0.7626151541736726,
+      "matched_iou": 0.6831584099012569,
+      "symmetric_region_covering": 0.6768434178067761,
+      "boundary_f1": 0.7581425699941257
+     },
+     "semantic_segmentation_score": 0.31684159009874313
+    }
+   },
+   {
+    "image": "sample_00001",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.45479679908474874,
+      "normalized_mutual_info": 0.7385236401521791,
+      "matched_iou": 0.6137654304518514,
+      "symmetric_region_covering": 0.6221145741665604,
+      "boundary_f1": 0.7673193267044798
+     },
+     "semantic_segmentation_score": 0.3862345695481486
+    }
+   },
+   {
+    "image": "sample_00002",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5242925956819611,
+      "normalized_mutual_info": 0.7734583933789507,
+      "matched_iou": 0.5740839678765638,
+      "symmetric_region_covering": 0.6017311101679765,
+      "boundary_f1": 0.7429428050383327
+     },
+     "semantic_segmentation_score": 0.4259160321234362
+    }
+   },
+   {
+    "image": "sample_00003",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.503108756447111,
+      "normalized_mutual_info": 0.7832720735638607,
+      "matched_iou": 0.6591744087268405,
+      "symmetric_region_covering": 0.6639167352680944,
+      "boundary_f1": 0.7825066221235188
+     },
+     "semantic_segmentation_score": 0.3408255912731595
+    }
+   },
+   {
+    "image": "sample_00004",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6048318083670458,
+      "normalized_mutual_info": 0.7722824761234199,
+      "matched_iou": 0.6769021623982661,
+      "symmetric_region_covering": 0.6571350697823428,
+      "boundary_f1": 0.7430548058438138
+     },
+     "semantic_segmentation_score": 0.32309783760173394
+    }
+   },
+   {
+    "image": "sample_00005",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.580485500302591,
+      "normalized_mutual_info": 0.7596723208948726,
+      "matched_iou": 0.6877373345378375,
+      "symmetric_region_covering": 0.6756560653004176,
+      "boundary_f1": 0.7112894664825136
+     },
+     "semantic_segmentation_score": 0.3122626654621625
+    }
+   },
+   {
+    "image": "sample_00006",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5459447728976426,
+      "normalized_mutual_info": 0.7644929476277995,
+      "matched_iou": 0.6539779264303243,
+      "symmetric_region_covering": 0.6481247075568614,
+      "boundary_f1": 0.7351394828032312
+     },
+     "semantic_segmentation_score": 0.34602207356967574
+    }
+   },
+   {
+    "image": "sample_00007",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.7111179632314824,
+      "normalized_mutual_info": 0.8405703203089484,
+      "matched_iou": 0.7592568744470002,
+      "symmetric_region_covering": 0.7612017405712941,
+      "boundary_f1": 0.8154439470875051
+     },
+     "semantic_segmentation_score": 0.24074312555299981
+    }
+   },
+   {
+    "image": "sample_00008",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6841553984300777,
+      "normalized_mutual_info": 0.8323476992299984,
+      "matched_iou": 0.760884905613356,
+      "symmetric_region_covering": 0.7520948916302674,
+      "boundary_f1": 0.8136673412216969
+     },
+     "semantic_segmentation_score": 0.23911509438664402
+    }
+   },
+   {
+    "image": "sample_00009",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5918206616654316,
+      "normalized_mutual_info": 0.7850105890241493,
+      "matched_iou": 0.6788360601630692,
+      "symmetric_region_covering": 0.6853619116285632,
+      "boundary_f1": 0.7959744545194636
+     },
+     "semantic_segmentation_score": 0.3211639398369308
+    }
+   },
+   {
+    "image": "sample_00010",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4517446090784184,
+      "normalized_mutual_info": 0.7751229862233244,
+      "matched_iou": 0.6548308245065255,
+      "symmetric_region_covering": 0.6496159414425877,
+      "boundary_f1": 0.7945975781374486
+     },
+     "semantic_segmentation_score": 0.3451691754934745
+    }
+   },
+   {
+    "image": "sample_00011",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.47253793964981594,
+      "normalized_mutual_info": 0.753421048866412,
+      "matched_iou": 0.5864744000566212,
+      "symmetric_region_covering": 0.603488068567755,
+      "boundary_f1": 0.765385981693154
+     },
+     "semantic_segmentation_score": 0.4135255999433788
+    }
+   },
+   {
+    "image": "sample_00012",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5787717699097464,
+      "normalized_mutual_info": 0.7837400240929718,
+      "matched_iou": 0.6863251240265916,
+      "symmetric_region_covering": 0.6784015168671869,
+      "boundary_f1": 0.7887190307327658
+     },
+     "semantic_segmentation_score": 0.3136748759734084
+    }
+   },
+   {
+    "image": "sample_00013",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5623842703912026,
+      "normalized_mutual_info": 0.7758205267105838,
+      "matched_iou": 0.6788617274422416,
+      "symmetric_region_covering": 0.6684825076195887,
+      "boundary_f1": 0.7665207992489339
+     },
+     "semantic_segmentation_score": 0.3211382725577584
+    }
+   },
+   {
+    "image": "sample_00014",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.49299567154925733,
+      "normalized_mutual_info": 0.7775901335498625,
+      "matched_iou": 0.6690673037100093,
+      "symmetric_region_covering": 0.652737076276892,
+      "boundary_f1": 0.7817497842358087
+     },
+     "semantic_segmentation_score": 0.33093269628999067
+    }
+   },
+   {
+    "image": "sample_00015",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5558565899762198,
+      "normalized_mutual_info": 0.8076620666750003,
+      "matched_iou": 0.7219157596706799,
+      "symmetric_region_covering": 0.7035569375068124,
+      "boundary_f1": 0.8192974252053148
+     },
+     "semantic_segmentation_score": 0.2780842403293201
+    }
+   },
+   {
+    "image": "sample_00016",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6017246825212454,
+      "normalized_mutual_info": 0.812266726791877,
+      "matched_iou": 0.7249865750870699,
+      "symmetric_region_covering": 0.7254059792311784,
+      "boundary_f1": 0.8308451785799933
+     },
+     "semantic_segmentation_score": 0.2750134249129301
+    }
+   },
+   {
+    "image": "sample_00017",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.42367779917919063,
+      "normalized_mutual_info": 0.716801216473996,
+      "matched_iou": 0.525903298493593,
+      "symmetric_region_covering": 0.5702044505750337,
+      "boundary_f1": 0.7142793953643766
+     },
+     "semantic_segmentation_score": 0.47409670150640704
+    }
+   },
+   {
+    "image": "sample_00018",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6898227896619695,
+      "normalized_mutual_info": 0.816498173408522,
+      "matched_iou": 0.7245177130566897,
+      "symmetric_region_covering": 0.7385436153920364,
+      "boundary_f1": 0.8052766189277543
+     },
+     "semantic_segmentation_score": 0.27548228694331034
+    }
+   },
+   {
+    "image": "sample_00019",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5299212325669882,
+      "normalized_mutual_info": 0.7796530960695465,
+      "matched_iou": 0.6670657017018014,
+      "symmetric_region_covering": 0.6644531506775267,
+      "boundary_f1": 0.8069130222515819
+     },
+     "semantic_segmentation_score": 0.33293429829819865
+    }
+   },
+   {
+    "image": "sample_00020",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6527020554672709,
+      "normalized_mutual_info": 0.8263812511171698,
+      "matched_iou": 0.7548942481758805,
+      "symmetric_region_covering": 0.7497552447464292,
+      "boundary_f1": 0.814150401549081
+     },
+     "semantic_segmentation_score": 0.24510575182411953
+    }
+   },
+   {
+    "image": "sample_00021",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.7578067806077562,
+      "normalized_mutual_info": 0.8680254073846427,
+      "matched_iou": 0.798774087189804,
+      "symmetric_region_covering": 0.7927047975436794,
+      "boundary_f1": 0.8355739959705184
+     },
+     "semantic_segmentation_score": 0.20122591281019597
+    }
+   },
+   {
+    "image": "sample_00022",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4866286228490325,
+      "normalized_mutual_info": 0.7753498390451689,
+      "matched_iou": 0.6914024585850124,
+      "symmetric_region_covering": 0.6661585143072606,
+      "boundary_f1": 0.782202860631133
+     },
+     "semantic_segmentation_score": 0.30859754141498763
+    }
+   },
+   {
+    "image": "sample_00023",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5663574969395974,
+      "normalized_mutual_info": 0.7812162592370949,
+      "matched_iou": 0.6479076268398084,
+      "symmetric_region_covering": 0.6681595587091967,
+      "boundary_f1": 0.7755431119427313
+     },
+     "semantic_segmentation_score": 0.3520923731601916
+    }
+   },
+   {
+    "image": "sample_00024",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5031560273267272,
+      "normalized_mutual_info": 0.7452523642880735,
+      "matched_iou": 0.6167213749700674,
+      "symmetric_region_covering": 0.6231323699918097,
+      "boundary_f1": 0.7546333044866296
+     },
+     "semantic_segmentation_score": 0.3832786250299326
+    }
+   },
+   {
+    "image": "sample_00025",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.527999129455584,
+      "normalized_mutual_info": 0.7917531499306074,
+      "matched_iou": 0.6908008503070063,
+      "symmetric_region_covering": 0.6738592190653347,
+      "boundary_f1": 0.7559232701709229
+     },
+     "semantic_segmentation_score": 0.30919914969299367
+    }
+   },
+   {
+    "image": "sample_00026",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5410770082969507,
+      "normalized_mutual_info": 0.7720671046747912,
+      "matched_iou": 0.683904399960481,
+      "symmetric_region_covering": 0.6774637008194604,
+      "boundary_f1": 0.7691901733504981
+     },
+     "semantic_segmentation_score": 0.316095600039519
+    }
+   },
+   {
+    "image": "sample_00027",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.46147669018715315,
+      "normalized_mutual_info": 0.7549260934451827,
+      "matched_iou": 0.6414834142388979,
+      "symmetric_region_covering": 0.6110248424440937,
+      "boundary_f1": 0.7188955884836479
+     },
+     "semantic_segmentation_score": 0.3585165857611021
+    }
+   },
+   {
+    "image": "sample_00028",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.8247319430206708,
+      "normalized_mutual_info": 0.8821955385449268,
+      "matched_iou": 0.807550106133928,
+      "symmetric_region_covering": 0.8231647952391983,
+      "boundary_f1": 0.8307338082549389
+     },
+     "semantic_segmentation_score": 0.19244989386607203
+    }
+   },
+   {
+    "image": "sample_00029",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.7316984228536918,
+      "normalized_mutual_info": 0.8489893731393726,
+      "matched_iou": 0.8047775650920443,
+      "symmetric_region_covering": 0.794666725437581,
+      "boundary_f1": 0.8222535327594612
+     },
+     "semantic_segmentation_score": 0.19522243490795566
+    }
+   }
+  ]
+ },
+ "render_old_vs_new": {
+  "comparison": "simulated_vs_generated",
+  "pairing": {
+   "paired": 30,
+   "counts": {
+    "simulated": 30,
+    "generated": 30
+   },
+   "unpaired": {
+    "simulated": [],
+    "generated": []
+   }
+  },
+  "semantic_mode": "class_agnostic_sam_partitions",
+  "segmentation_visuals": "/tmp/render_old_vs_new/cache",
+  "summary": {
+   "partition": {
+    "adjusted_rand": 0.4581530409110737,
+    "normalized_mutual_info": 0.689992362611613,
+    "matched_iou": 0.5632098704258739,
+    "symmetric_region_covering": 0.5626612511412766,
+    "boundary_f1": 0.47599328109275746
+   },
+   "semantic_segmentation_score": 0.4367901295741261
+  },
+  "images": [
+   {
+    "image": "sample_00000",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.45740613678659797,
+      "normalized_mutual_info": 0.712611691163995,
+      "matched_iou": 0.6086582223361615,
+      "symmetric_region_covering": 0.5916905625742857,
+      "boundary_f1": 0.5282577672436235
+     },
+     "semantic_segmentation_score": 0.3913417776638385
+    }
+   },
+   {
+    "image": "sample_00001",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.40217403563263115,
+      "normalized_mutual_info": 0.6505829387849446,
+      "matched_iou": 0.5264815948672243,
+      "symmetric_region_covering": 0.527248638746246,
+      "boundary_f1": 0.43596955195637116
+     },
+     "semantic_segmentation_score": 0.47351840513277565
+    }
+   },
+   {
+    "image": "sample_00002",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5472235461477724,
+      "normalized_mutual_info": 0.7725352961890773,
+      "matched_iou": 0.6434657612305295,
+      "symmetric_region_covering": 0.649156035327376,
+      "boundary_f1": 0.5783418918049943
+     },
+     "semantic_segmentation_score": 0.35653423876947055
+    }
+   },
+   {
+    "image": "sample_00003",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.48038978513332603,
+      "normalized_mutual_info": 0.6593855389580012,
+      "matched_iou": 0.5244998242784069,
+      "symmetric_region_covering": 0.5513003604116539,
+      "boundary_f1": 0.42187896230035915
+     },
+     "semantic_segmentation_score": 0.4755001757215931
+    }
+   },
+   {
+    "image": "sample_00004",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.538536521469235,
+      "normalized_mutual_info": 0.7555655482360766,
+      "matched_iou": 0.6618572505590132,
+      "symmetric_region_covering": 0.6457863500038302,
+      "boundary_f1": 0.5484696209962602
+     },
+     "semantic_segmentation_score": 0.33814274944098677
+    }
+   },
+   {
+    "image": "sample_00005",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.44739711965262674,
+      "normalized_mutual_info": 0.6750040810709266,
+      "matched_iou": 0.5855908519581822,
+      "symmetric_region_covering": 0.5705171167610987,
+      "boundary_f1": 0.47380088673921805
+     },
+     "semantic_segmentation_score": 0.41440914804181783
+    }
+   },
+   {
+    "image": "sample_00006",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6024734845174103,
+      "normalized_mutual_info": 0.7634670199714403,
+      "matched_iou": 0.6753635851663448,
+      "symmetric_region_covering": 0.672135797350641,
+      "boundary_f1": 0.6368183832233721
+     },
+     "semantic_segmentation_score": 0.32463641483365524
+    }
+   },
+   {
+    "image": "sample_00007",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4412885665115559,
+      "normalized_mutual_info": 0.669562492120391,
+      "matched_iou": 0.5408229940145916,
+      "symmetric_region_covering": 0.5351986279884009,
+      "boundary_f1": 0.420586993798219
+     },
+     "semantic_segmentation_score": 0.45917700598540845
+    }
+   },
+   {
+    "image": "sample_00008",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.43301961289949936,
+      "normalized_mutual_info": 0.6703286743146358,
+      "matched_iou": 0.5266251817560199,
+      "symmetric_region_covering": 0.5219251410806902,
+      "boundary_f1": 0.4145434176231689
+     },
+     "semantic_segmentation_score": 0.4733748182439801
+    }
+   },
+   {
+    "image": "sample_00009",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4930689167179754,
+      "normalized_mutual_info": 0.6937704540459266,
+      "matched_iou": 0.5753595907191835,
+      "symmetric_region_covering": 0.5694838779243234,
+      "boundary_f1": 0.491183944171102
+     },
+     "semantic_segmentation_score": 0.4246404092808165
+    }
+   },
+   {
+    "image": "sample_00010",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3974800742587322,
+      "normalized_mutual_info": 0.6740578235117124,
+      "matched_iou": 0.5128325037527235,
+      "symmetric_region_covering": 0.5263173669362482,
+      "boundary_f1": 0.48156538186795506
+     },
+     "semantic_segmentation_score": 0.4871674962472765
+    }
+   },
+   {
+    "image": "sample_00011",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.44422462964840986,
+      "normalized_mutual_info": 0.7225442029980514,
+      "matched_iou": 0.5751506089607828,
+      "symmetric_region_covering": 0.5745091007565044,
+      "boundary_f1": 0.5335386371202236
+     },
+     "semantic_segmentation_score": 0.42484939103921715
+    }
+   },
+   {
+    "image": "sample_00012",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3905571924990578,
+      "normalized_mutual_info": 0.6511412928758048,
+      "matched_iou": 0.48803776451168757,
+      "symmetric_region_covering": 0.48581526607325565,
+      "boundary_f1": 0.39887335873313967
+     },
+     "semantic_segmentation_score": 0.5119622354883124
+    }
+   },
+   {
+    "image": "sample_00013",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.42208253916900174,
+      "normalized_mutual_info": 0.6845450297523996,
+      "matched_iou": 0.5423530472625585,
+      "symmetric_region_covering": 0.5361940228516003,
+      "boundary_f1": 0.4629920379848133
+     },
+     "semantic_segmentation_score": 0.4576469527374415
+    }
+   },
+   {
+    "image": "sample_00014",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.38895374972507496,
+      "normalized_mutual_info": 0.6301487733118836,
+      "matched_iou": 0.5140914605009702,
+      "symmetric_region_covering": 0.5052971390905778,
+      "boundary_f1": 0.41556254832321265
+     },
+     "semantic_segmentation_score": 0.4859085394990298
+    }
+   },
+   {
+    "image": "sample_00015",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3117063561436371,
+      "normalized_mutual_info": 0.60219131931873,
+      "matched_iou": 0.4723815412787411,
+      "symmetric_region_covering": 0.4690101702560775,
+      "boundary_f1": 0.380793944577146
+     },
+     "semantic_segmentation_score": 0.5276184587212589
+    }
+   },
+   {
+    "image": "sample_00016",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4353159501518817,
+      "normalized_mutual_info": 0.6694095065169661,
+      "matched_iou": 0.5400528573189418,
+      "symmetric_region_covering": 0.5327497034760662,
+      "boundary_f1": 0.407386742370553
+     },
+     "semantic_segmentation_score": 0.4599471426810582
+    }
+   },
+   {
+    "image": "sample_00017",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.526760148159887,
+      "normalized_mutual_info": 0.7532092237457387,
+      "matched_iou": 0.6275267149142643,
+      "symmetric_region_covering": 0.6237604711075038,
+      "boundary_f1": 0.5795353028251353
+     },
+     "semantic_segmentation_score": 0.37247328508573574
+    }
+   },
+   {
+    "image": "sample_00018",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5383815032996622,
+      "normalized_mutual_info": 0.7309976149091866,
+      "matched_iou": 0.607536007621369,
+      "symmetric_region_covering": 0.5994108889354972,
+      "boundary_f1": 0.5358879891390437
+     },
+     "semantic_segmentation_score": 0.39246399237863105
+    }
+   },
+   {
+    "image": "sample_00019",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.27299195855999414,
+      "normalized_mutual_info": 0.6000093322536029,
+      "matched_iou": 0.43376031363212425,
+      "symmetric_region_covering": 0.44351805693096824,
+      "boundary_f1": 0.41682497333728763
+     },
+     "semantic_segmentation_score": 0.5662396863678758
+    }
+   },
+   {
+    "image": "sample_00020",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3980923209072455,
+      "normalized_mutual_info": 0.6361087226219347,
+      "matched_iou": 0.515756104654055,
+      "symmetric_region_covering": 0.5216696653465258,
+      "boundary_f1": 0.3898542085557343
+     },
+     "semantic_segmentation_score": 0.48424389534594503
+    }
+   },
+   {
+    "image": "sample_00021",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5300391578389353,
+      "normalized_mutual_info": 0.7088269887923117,
+      "matched_iou": 0.5471460619336075,
+      "symmetric_region_covering": 0.5633437497125644,
+      "boundary_f1": 0.4040658016076314
+     },
+     "semantic_segmentation_score": 0.4528539380663925
+    }
+   },
+   {
+    "image": "sample_00022",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.32643729742843647,
+      "normalized_mutual_info": 0.6051199733179838,
+      "matched_iou": 0.46805543122685744,
+      "symmetric_region_covering": 0.46596698812846316,
+      "boundary_f1": 0.3701962053764837
+     },
+     "semantic_segmentation_score": 0.5319445687731426
+    }
+   },
+   {
+    "image": "sample_00023",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.40298658456655656,
+      "normalized_mutual_info": 0.69846751249401,
+      "matched_iou": 0.5753730837915698,
+      "symmetric_region_covering": 0.5681020447701627,
+      "boundary_f1": 0.546711607992772
+     },
+     "semantic_segmentation_score": 0.4246269162084302
+    }
+   },
+   {
+    "image": "sample_00024",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5936482907451129,
+      "normalized_mutual_info": 0.7504882900711852,
+      "matched_iou": 0.6842549660234245,
+      "symmetric_region_covering": 0.6732238644755715,
+      "boundary_f1": 0.5726870732210237
+     },
+     "semantic_segmentation_score": 0.3157450339765755
+    }
+   },
+   {
+    "image": "sample_00025",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4890096596192279,
+      "normalized_mutual_info": 0.668362482779568,
+      "matched_iou": 0.5389699066405605,
+      "symmetric_region_covering": 0.5488100021869996,
+      "boundary_f1": 0.4124870042204061
+     },
+     "semantic_segmentation_score": 0.46103009335943945
+    }
+   },
+   {
+    "image": "sample_00026",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5093455435813351,
+      "normalized_mutual_info": 0.7346609105132837,
+      "matched_iou": 0.6415571105488076,
+      "symmetric_region_covering": 0.6383356404184989,
+      "boundary_f1": 0.5726779702369169
+     },
+     "semantic_segmentation_score": 0.3584428894511924
+    }
+   },
+   {
+    "image": "sample_00027",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.523337918366099,
+      "normalized_mutual_info": 0.7377205459372446,
+      "matched_iou": 0.5970019393517648,
+      "symmetric_region_covering": 0.6107216810525067,
+      "boundary_f1": 0.5136489598262418
+     },
+     "semantic_segmentation_score": 0.4029980606482352
+    }
+   },
+   {
+    "image": "sample_00028",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5663942218481828,
+      "normalized_mutual_info": 0.7189079853978261,
+      "matched_iou": 0.5785564601339283,
+      "symmetric_region_covering": 0.5878555666227898,
+      "boundary_f1": 0.42190810733824935
+     },
+     "semantic_segmentation_score": 0.42144353986607175
+    }
+   },
+   {
+    "image": "sample_00029",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4338684053471084,
+      "normalized_mutual_info": 0.700039612373551,
+      "matched_iou": 0.5671773718318216,
+      "symmetric_region_covering": 0.5707836369413705,
+      "boundary_f1": 0.5127491582720677
+     },
+     "semantic_segmentation_score": 0.4328226281681784
+    }
+   }
+  ]
+ },
+ "v3e_t015_e110_old": {
+  "comparison": "simulated_vs_generated",
+  "pairing": {
+   "paired": 30,
+   "counts": {
+    "simulated": 30,
+    "generated": 30
+   },
+   "unpaired": {
+    "simulated": [],
+    "generated": []
+   }
+  },
+  "semantic_mode": "class_agnostic_sam_partitions",
+  "segmentation_visuals": "/tmp/v3e_t015_e110_old/cache",
+  "summary": {
+   "partition": {
+    "adjusted_rand": 0.470048715889292,
+    "normalized_mutual_info": 0.7475233745444209,
+    "matched_iou": 0.6000341329116999,
+    "symmetric_region_covering": 0.6159884842824234,
+    "boundary_f1": 0.7254967880029607
+   },
+   "semantic_segmentation_score": 0.39996586708829995
+  },
+  "images": [
+   {
+    "image": "sample_00000",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3127247216605423,
+      "normalized_mutual_info": 0.6614591060022846,
+      "matched_iou": 0.5139309027832232,
+      "symmetric_region_covering": 0.5219913728030796,
+      "boundary_f1": 0.6622123991206182
+     },
+     "semantic_segmentation_score": 0.4860690972167768
+    }
+   },
+   {
+    "image": "sample_00001",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5182889454935836,
+      "normalized_mutual_info": 0.7601590706704984,
+      "matched_iou": 0.6196747511946603,
+      "symmetric_region_covering": 0.6388434596303274,
+      "boundary_f1": 0.7397546829130387
+     },
+     "semantic_segmentation_score": 0.3803252488053397
+    }
+   },
+   {
+    "image": "sample_00002",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.37108058914268616,
+      "normalized_mutual_info": 0.7185400703505109,
+      "matched_iou": 0.4732075415919122,
+      "symmetric_region_covering": 0.522272346043692,
+      "boundary_f1": 0.7001066903824191
+     },
+     "semantic_segmentation_score": 0.5267924584080879
+    }
+   },
+   {
+    "image": "sample_00003",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4066864423378773,
+      "normalized_mutual_info": 0.7251942010997948,
+      "matched_iou": 0.6164948808300164,
+      "symmetric_region_covering": 0.5911917192505056,
+      "boundary_f1": 0.7004160548088518
+     },
+     "semantic_segmentation_score": 0.38350511916998364
+    }
+   },
+   {
+    "image": "sample_00004",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4497420788661801,
+      "normalized_mutual_info": 0.7606687580278174,
+      "matched_iou": 0.5694259667969489,
+      "symmetric_region_covering": 0.5873027870782227,
+      "boundary_f1": 0.721693207529364
+     },
+     "semantic_segmentation_score": 0.4305740332030511
+    }
+   },
+   {
+    "image": "sample_00005",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.633361041332841,
+      "normalized_mutual_info": 0.7779159760596541,
+      "matched_iou": 0.6638233413925944,
+      "symmetric_region_covering": 0.6746879221922201,
+      "boundary_f1": 0.6961884907081062
+     },
+     "semantic_segmentation_score": 0.33617665860740564
+    }
+   },
+   {
+    "image": "sample_00006",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.41647816885607797,
+      "normalized_mutual_info": 0.7080318908028552,
+      "matched_iou": 0.5608208660526525,
+      "symmetric_region_covering": 0.5623830579576883,
+      "boundary_f1": 0.6970285627916104
+     },
+     "semantic_segmentation_score": 0.43917913394734753
+    }
+   },
+   {
+    "image": "sample_00007",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5651623070367391,
+      "normalized_mutual_info": 0.778652352687323,
+      "matched_iou": 0.6478727071439874,
+      "symmetric_region_covering": 0.672550303950759,
+      "boundary_f1": 0.7196839682782452
+     },
+     "semantic_segmentation_score": 0.35212729285601263
+    }
+   },
+   {
+    "image": "sample_00008",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5554887584334054,
+      "normalized_mutual_info": 0.773205400316811,
+      "matched_iou": 0.6332326975887066,
+      "symmetric_region_covering": 0.6638171953534127,
+      "boundary_f1": 0.7102999715256219
+     },
+     "semantic_segmentation_score": 0.3667673024112934
+    }
+   },
+   {
+    "image": "sample_00009",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6245828649127169,
+      "normalized_mutual_info": 0.7855618657451883,
+      "matched_iou": 0.6854909563447411,
+      "symmetric_region_covering": 0.6919910689946503,
+      "boundary_f1": 0.7502880005839939
+     },
+     "semantic_segmentation_score": 0.3145090436552589
+    }
+   },
+   {
+    "image": "sample_00010",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3962966595230315,
+      "normalized_mutual_info": 0.7455310479580336,
+      "matched_iou": 0.5935520883840882,
+      "symmetric_region_covering": 0.5949594202112833,
+      "boundary_f1": 0.7319329387366899
+     },
+     "semantic_segmentation_score": 0.40644791161591176
+    }
+   },
+   {
+    "image": "sample_00011",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.42512171413950656,
+      "normalized_mutual_info": 0.7504116569128509,
+      "matched_iou": 0.5465568703679905,
+      "symmetric_region_covering": 0.5754193305598059,
+      "boundary_f1": 0.758609161839299
+     },
+     "semantic_segmentation_score": 0.4534431296320095
+    }
+   },
+   {
+    "image": "sample_00012",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.48181697402187296,
+      "normalized_mutual_info": 0.755747305245096,
+      "matched_iou": 0.6068887219177308,
+      "symmetric_region_covering": 0.6176912829055001,
+      "boundary_f1": 0.7255371339980331
+     },
+     "semantic_segmentation_score": 0.3931112780822692
+    }
+   },
+   {
+    "image": "sample_00013",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5016945884167704,
+      "normalized_mutual_info": 0.7625693084689886,
+      "matched_iou": 0.645047413626615,
+      "symmetric_region_covering": 0.6387127587967887,
+      "boundary_f1": 0.7467709744663671
+     },
+     "semantic_segmentation_score": 0.354952586373385
+    }
+   },
+   {
+    "image": "sample_00014",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.42847108769638026,
+      "normalized_mutual_info": 0.748287317869299,
+      "matched_iou": 0.6033180723977315,
+      "symmetric_region_covering": 0.6078245841034962,
+      "boundary_f1": 0.7347060454420493
+     },
+     "semantic_segmentation_score": 0.3966819276022685
+    }
+   },
+   {
+    "image": "sample_00015",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.43186259536712684,
+      "normalized_mutual_info": 0.7274417324979895,
+      "matched_iou": 0.6068778770710717,
+      "symmetric_region_covering": 0.6381792516264675,
+      "boundary_f1": 0.7058238492334274
+     },
+     "semantic_segmentation_score": 0.39312212292892834
+    }
+   },
+   {
+    "image": "sample_00016",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4958305891885365,
+      "normalized_mutual_info": 0.756206033426621,
+      "matched_iou": 0.6082878359667213,
+      "symmetric_region_covering": 0.6294898213864012,
+      "boundary_f1": 0.7226465980704223
+     },
+     "semantic_segmentation_score": 0.3917121640332787
+    }
+   },
+   {
+    "image": "sample_00017",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.35001116613794986,
+      "normalized_mutual_info": 0.711109276455586,
+      "matched_iou": 0.5221859565349383,
+      "symmetric_region_covering": 0.5499360115432113,
+      "boundary_f1": 0.7174405487717488
+     },
+     "semantic_segmentation_score": 0.47781404346506173
+    }
+   },
+   {
+    "image": "sample_00018",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.37060704045174714,
+      "normalized_mutual_info": 0.7025348086059049,
+      "matched_iou": 0.4863168249611979,
+      "symmetric_region_covering": 0.5244403520524855,
+      "boundary_f1": 0.7252718388793544
+     },
+     "semantic_segmentation_score": 0.5136831750388021
+    }
+   },
+   {
+    "image": "sample_00019",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4740652176199593,
+      "normalized_mutual_info": 0.7491005729114922,
+      "matched_iou": 0.6066238831777724,
+      "symmetric_region_covering": 0.6253371134304921,
+      "boundary_f1": 0.7584045526083871
+     },
+     "semantic_segmentation_score": 0.3933761168222276
+    }
+   },
+   {
+    "image": "sample_00020",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4017444229117794,
+      "normalized_mutual_info": 0.7324449242136929,
+      "matched_iou": 0.5962526086370519,
+      "symmetric_region_covering": 0.6007586931025484,
+      "boundary_f1": 0.7231116633214439
+     },
+     "semantic_segmentation_score": 0.4037473913629481
+    }
+   },
+   {
+    "image": "sample_00021",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.4841028045779021,
+      "normalized_mutual_info": 0.7630370517173871,
+      "matched_iou": 0.6407337311835597,
+      "symmetric_region_covering": 0.6714620447881687,
+      "boundary_f1": 0.7416038315849858
+     },
+     "semantic_segmentation_score": 0.3592662688164403
+    }
+   },
+   {
+    "image": "sample_00022",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5827169801649645,
+      "normalized_mutual_info": 0.8011433573662027,
+      "matched_iou": 0.6994798688390543,
+      "symmetric_region_covering": 0.7232899044870604,
+      "boundary_f1": 0.7773525141439024
+     },
+     "semantic_segmentation_score": 0.30052013116094567
+    }
+   },
+   {
+    "image": "sample_00023",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.46830868148971605,
+      "normalized_mutual_info": 0.7552569177981782,
+      "matched_iou": 0.5699552194969217,
+      "symmetric_region_covering": 0.6007226374163739,
+      "boundary_f1": 0.7505682166437294
+     },
+     "semantic_segmentation_score": 0.43004478050307826
+    }
+   },
+   {
+    "image": "sample_00024",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.5601697390889011,
+      "normalized_mutual_info": 0.7483296717065224,
+      "matched_iou": 0.6379943606914901,
+      "symmetric_region_covering": 0.6602042258845797,
+      "boundary_f1": 0.7130607326044821
+     },
+     "semantic_segmentation_score": 0.36200563930850993
+    }
+   },
+   {
+    "image": "sample_00025",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.443185622002085,
+      "normalized_mutual_info": 0.741345908575335,
+      "matched_iou": 0.6122019279451396,
+      "symmetric_region_covering": 0.5989297769855151,
+      "boundary_f1": 0.6917045980360589
+     },
+     "semantic_segmentation_score": 0.3877980720548604
+    }
+   },
+   {
+    "image": "sample_00026",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.43376088632711546,
+      "normalized_mutual_info": 0.7189221934749762,
+      "matched_iou": 0.5393483473793089,
+      "symmetric_region_covering": 0.5690985292105597,
+      "boundary_f1": 0.7281924096804216
+     },
+     "semantic_segmentation_score": 0.4606516526206911
+    }
+   },
+   {
+    "image": "sample_00027",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.3802235797629075,
+      "normalized_mutual_info": 0.7110418070208686,
+      "matched_iou": 0.5272235576113716,
+      "symmetric_region_covering": 0.5574394618440608,
+      "boundary_f1": 0.7045673749217461
+     },
+     "semantic_segmentation_score": 0.47277644238862837
+    }
+   },
+   {
+    "image": "sample_00028",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.49020066556591313,
+      "normalized_mutual_info": 0.769902529075146,
+      "matched_iou": 0.6371989276763245,
+      "symmetric_region_covering": 0.6253387260145142,
+      "boundary_f1": 0.7084420471831968
+     },
+     "semantic_segmentation_score": 0.36280107232367553
+    }
+   },
+   {
+    "image": "sample_00029",
+    "semantic": {
+     "partition": {
+      "adjusted_rand": 0.6476745441519434,
+      "normalized_mutual_info": 0.8259491232697118,
+      "matched_iou": 0.7310052817654766,
+      "symmetric_region_covering": 0.7433893688688273,
+      "boundary_f1": 0.8014845812812053
+     },
+     "semantic_segmentation_score": 0.26899471823452337
+    }
+   }
+  ]
+ }
+}

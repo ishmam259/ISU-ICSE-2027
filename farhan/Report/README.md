@@ -34,15 +34,14 @@ Status legend: **draft** = full text, needs a read-through; **skeleton** = headi
 
 ## Open items that gate the paper
 
-*Rewritten 2026-10-27.* Closed: the organiser answers (reply of 2026-10-22, `../../ORGANISER_REPLY_2026-10-22.md`),
-the candidate (`v3e_t015_e110`, E1.12 / E1.13), mask check version 2 (3.6.3), the 3B/7B/32B transfer (3.8.1).
+*Rewritten 2026-10-30.* Closed: the organiser answers (reply of 2026-10-22, `../../ORGANISER_REPLY_2026-10-22.md`),
+mask check version 2 (3.6.3), the 3B/7B/32B transfer (3.8.1), the re-render (the candidate was rebuilt on scene_v4 and
+re-scored, E1.13b, 3.8.2), masks_v3 in the mask check (3.6.2; the 1,000-scene seed1 check and eyeball done 2026-10-30),
+SAM on the new renders (E1.13c), the belt visibility gate (3.6.6), and the 8-judge new-render panel (3.8.3). Proposed candidate (Ishmam and Farhan, pending final call): `f1cand_seed1` (E1.13b).
 
-1. **Re-rendered scenes 0-29 (dataset 2026-10-26/27).** Every 0-29 number so far is on the old renders. The candidate must
-   be rebuilt from the new renders and re-scored; the paper should then quote only the new numbers (protocol 3.0).
-2. **masks_v3 in the mask check.** Thresholds recalibrated on masks_v3 (3.6.2); the 1,060 belt-under-black-shirt audit and
-   every fine-tune round use it.
-3. **Fine-tune rounds (28 Oct-12 Nov)** decide the final generator and attack settings; the Results section waits for them.
-4. **Judge panel** (Ishmam, 19-23 judges on `v3e_t015_e110`) for 3.8.3 and Limitations.
-5. **Efficiency** on the final Docker image (load time included, divided by the number of scenes; L40S/24 GB at the
+1. **F2 (darker light, grain, softness)** must pass the belt gate (3.6.6) before it can change the candidate.
+2. **Fine-tune rounds (28 Oct-12 Nov)** decide the final generator and attack settings; the Results section waits for them.
+3. **Judge panel** (Ishmam, 19-23 judges on `v3e_t015_e110`) for 3.8.3 and Limitations.
+4. **Efficiency** on the final Docker image (load time included, divided by the number of scenes; L40S/24 GB at the
    organisers'), for section 8.
-6. **Paper format and page limit** (ICSE 2027 competition track call) before the full draft (13-20 Nov).
+5. **Paper format and page limit** (ICSE 2027 competition track call) before the full draft (13-20 Nov).

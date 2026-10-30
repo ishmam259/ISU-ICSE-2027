@@ -587,8 +587,10 @@ validity_v3) passes 26 and 27 of 30, and every flag is false by eye; the copy ch
 3 of 458 belt scenes for seed 1 (none of its 10 in 0-29). On Qwen2.5-VL-3B they tie (26 and 25 of 30; the reference 25), so criterion
 (2) decides: seed 1 has a confirmed net gain of +1 against −1, and 22 genuine / 3 anti-only failures against 19 / 7.
 Realism agrees (KID 0.1001 against 0.1011, FID 121.6 against 123.5). We therefore recommend `f1cand_seed1`. The
-confirmed 00027 belt gain of E1.13 did not survive the re-render, because the render of 00027 itself changed. SAM in
-this run compares against the old renders and is not quoted.
+confirmed 00027 belt gain of E1.13 did not survive the re-render, because the render of 00027 itself changed. SAM against the
+new renders (E1.13c) agrees: matched IoU 0.684 for seed 1 against 0.665 for the rebuilt candidate (the old-render
+candidate scored 0.600 against its own renders). The old and new renders themselves agree at only 0.563, so a SAM number
+measured against the old renders says nothing about an image built from the new ones.
 
 ### 3.8.3 Other model families as judges
 
