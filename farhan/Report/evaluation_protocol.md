@@ -579,6 +579,17 @@ Three limits apply. The two sets differ in more than the teacher: the 0.35 set k
 without blur were not kept; blur alone moves SAM by only 0.014. Neither set uses the shirt-colour result of Section
 3.6.5 (black on belt scenes), which on scenes 0-29 would change only three belt scenes. And it is one training seed.
 
+On the re-rendered scenes 0-29 (scene_v4, 3.0) the choice was made a third time (E1.13b), between the candidate rebuilt
+on the new renders (`v3e_t015_e110_v4`) and the realism fine-tune of the student (F1 round 2, seed 1, `f1cand_seed1`),
+both judged against the old-render `v3e_t015_e110` in one Kaggle session. Both pass validity: the mask check (masks_v3,
+validity_v3) passes 26 and 27 of 30, and every flag is false by eye; the copy check stays at SSIM 0.44 or below (limit
+0.75); the belt gate (3.6.6) fails one scene for the rebuilt candidate (00026, ΔE 0.98 against the render's 2.46) and
+3 of 458 belt scenes for seed 1 (none of its 10 in 0-29). On Qwen2.5-VL-3B they tie (26 and 25 of 30; the reference 25), so criterion
+(2) decides: seed 1 has a confirmed net gain of +1 against −1, and 22 genuine / 3 anti-only failures against 19 / 7.
+Realism agrees (KID 0.1001 against 0.1011, FID 121.6 against 123.5). We therefore recommend `f1cand_seed1`. The
+confirmed 00027 belt gain of E1.13 did not survive the re-render, because the render of 00027 itself changed. SAM in
+this run compares against the old renders and is not quoted.
+
 ### 3.8.3 Other model families as judges
 
 Qwen at three sizes is still one family. To see whether our failures depend on it, Ishmam Tahmid scored the untouched
