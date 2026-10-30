@@ -21,8 +21,8 @@
    - I eyeballed the 12 weakest belts and the 13 scenes seed1 flags but the candidate doesn't. The weakest belts are the
      same scenes at the same value as the candidate: faint on a black shirt but visible. The 13 new flags show no
      structural change.
-   - **Your task 2 is now: just the eyeball of the flagged scenes you want to see** (I'll send the 1,000 seed1 images
-     and the per-scene json). The counts are done.
+   - **Your task 2 is now: just the eyeball of the flagged scenes you want to see** (the 1,000 seed1 images
+     and the per-scene json in `shared/f1cand_seed1_1000/`). The counts are done.
 3. **Your task 3 (the belt-visibility gate) is unchanged and still yours.** It's still needed before F2 can pick a
    setting.
 

@@ -116,3 +116,9 @@ Other files from the same session:
 - Official evaluator, Qwen-3B, all 1,060 labels: 0.900 (54/60), KID 0.115, FID 121.5, SAM 0.645 / 0.779, CLIP 0.102. Qwen-7B: 29/60. 1,060 images in 189 s (0.18 s/image).
 - Compared with `v3e_div_seed0_60/`, every image differs slightly (median 0.4 grey levels per pixel, max about 1.3 mean in a scene): it was built on a different machine, where bf16 rounding and the refitted camera model differ a little. Only 00031, 00048 and 00053 change by design (the shirt hem).
 - `vlm_3b_v3e_lap_2026-10-21.json` and `vlm_7b_v3e_lap_2026-10-21.json`: per-scene flips (Qwen-3B / 7B, no flip confirmation).
+
+## `f1cand_seed1_1000/`: F1 round 2, seed 1, all 1,000 scenes (2026-10-30)
+
+- Proposed new candidate: student `gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1`, same camera/LED as e110, scene_v4 renders, masks_v3. Scenes 30-59 are not here.
+- Official evaluator on 0-29 (Qwen fp32): 28/30, KID 0.1001, FID 121.6, SAM 0.680. 0.17 s/image.
+- `maskcheck_v3.json`: per-scene mask check (masks_v3 + validity_v3) for seed0, seed1 and the current candidate. Details in its README.
