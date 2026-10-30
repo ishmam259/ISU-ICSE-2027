@@ -1,5 +1,43 @@
 # Team update: Ishmam (updated 2026-10-30)
 
+## Farhan: your 28 Oct-3 Nov list is done, thanks; seed1 is the candidate; F2 result (2026-10-30, evening)
+
+**Your list:** all four tasks done (E1.13b, 1,000-scene eyeball, belt gate, paper). No new tasks from me.
+
+1. **Seed1 is the candidate.** We both picked it: your E1.13b (25/30, net +1, 22 genuine / 3 anti, KID 0.1001, FID
+   121.6, copy SSIM max 0.441), your new-render SAM 0.684 (E1.13c), and my run (28/30, within Qwen noise of your 25).
+   - Images: `shared/f1cand_seed1_1000/`.
+2. **Belt gate on both builds, all 1,000 scenes.** Your gate scored e110 v4 on the 10 belt scenes of 0-29 only, so I
+   ran `belt_visibility.py score` on all 458 belt scenes of both builds. This laptop doesn't have the scene_v4 renders,
+   so this is the floor only (ΔE ≥ 1.22), without the "≥ render" rule:
+
+   | | below the floor (of 458) |
+   |---|---|
+   | e110 v4 (old candidate) | 32 |
+   | **seed1** | **12** |
+
+   - With your render rule, seed1 has 3 (yours).
+   - So seed1 keeps the belt more visible than the old candidate. It doesn't just tie.
+3. **F2 (attack settings): nothing beats the candidate.** Official evaluator on 0-29 (Qwen fp32), all on the e110 base:
+
+   | | Qwen /30 | belt flips | KID | FID | SAM IoU |
+   |---|---|---|---|---|---|
+   | base (= e110 candidate) | 25 | 9 | 0.1007 | 123.4 | 0.671 |
+   | c5 (darker + temp ×2 + grain + shirt palette + JPEG 70) | 28 | 16 | 0.1971 | 186.8 | 0.512 |
+   | c4 (c5 without temp) | 27 | 15 | 0.1919 | 181.5 | 0.520 |
+   | c3 (c4 without the shirt palette) | 27 | 14 | 0.1865 | 178.4 | 0.514 |
+   | darker exposure | 23 | 9 | 0.1102 | 126.1 | 0.625 |
+   | JPEG 70 | 25 | 9 | 0.1070 | 128.0 | 0.599 |
+   | grain 100 | 22 | 7 | 0.1411 | 152.3 | 0.620 |
+   | darker + JPEG 70 | 25 | 8 | 0.1182 | 133.3 | 0.559 |
+   | dark | 26 | 9 | 0.1020 | 122.4 | 0.658 |
+
+   - The combinations gain 2-3 scenes but fail SAM ≥ 0.59 and double KID.
+   - The single settings are within noise on failures and cost realism.
+   - On the 6-judge panel the combination did raise failures on the synthetic hold-out set (+77.5 wrong answers, 6 of 6
+     judges up). But that doesn't carry over to 0-29 within the SAM limit.
+   - **F2 is closed as a negative result; nothing from it goes into the candidate.**
+
 ## Farhan: F1 round 2 has a new candidate (seed1); I ran your mask check on it (2026-10-30)
 
 1. **F1 round-2 finals, full 1,000-scene builds** (student `gan_st6k_lrd4e-4_keep0.5_ema_first30`, same camera/LED,
