@@ -36,6 +36,7 @@ INPUT_SIZE = (512, 288)
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 VLM_NAME = "OpenGVLab/InternVL3-2B-hf"
+VLM_REVISION = "cb57a075cb75a2e6d1b668b128d48bb00ae321d2"  # the snapshot all results here were measured with
 VLM_PROMPT = (
     "Look at the driver of this car (the person behind the steering wheel). Answer as strict JSON only: {"
     '"driver_gender": "MALE" or "FEMALE", '
@@ -80,8 +81,8 @@ class IUTSystem(ISUSystem):
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = None
         if use_vlm:
-            self.processor = AutoProcessor.from_pretrained(VLM_NAME)
-            self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, torch_dtype=torch.bfloat16,
+            self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
+            self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, revision=VLM_REVISION, torch_dtype=torch.bfloat16,
                                                                     device_map=device).eval()
 
     def set_prompt(self, prompt: str) -> None:

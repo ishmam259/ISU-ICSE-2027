@@ -156,8 +156,22 @@ With the routing, through the official release-fixes evaluator:
 
 The one error left on the renders is `driver_phone` on `sample_00022`. The withheld test is 500 synthetic images and
 the real photos 30-59, so most of it is renders: if they look like 60-1029, the routing takes the VLM's emotion and
-phone errors off them. The real-photo estimate stays 96.8% (leave one driver out). Not yet checked: the Docker image
-for Track B, and latency on the evaluation GPU (the 0.06 s is on a laptop GPU).
+phone errors off them. The real-photo estimate stays 96.8% (leave one driver out).
+
+**Submission folder and Docker (2026-10-31).** Source in `submission/` (`system.py` with `create_system(device)`, the
+`Dockerfile`, which downloads InternVL3-2B at the pinned revision into the image, and `build_folder.py`, which assembles
+`submissions/IUT_event_horizon/` and checks the three weight files' sha256; 56 MB):
+
+```
+python track_b/submission/build_folder.py --weights <folder with trackb_b16_ft30_fp16.pt, b1_space.json, garage_gate.json>
+docker build -t isu-track-b track_b/submissions/IUT_event_horizon
+```
+
+The kit's local test (`--network none --read-only --tmpfs /tmp --user 1000:1000 --memory 14g --cpus 4`,
+`HF_HUB_OFFLINE=1`) on renders 0-29 + 60-1029 and real 0-29 (1,030 images) on a laptop GPU: image 18.9 GB (limit 40),
+model loading 27 s, 0.11 s/image, 201 s in all; 99.97% feature accuracy, 16,483 of 16,488. All 5 errors are on real
+photos (the same 398/403 as above); no errors on the renders (`sample_00022` is right with the image's transformers
+4.57). Not yet checked: latency on the evaluation GPU.
 
 The leave-one-driver-out row is the honest estimate for real photos. Weakest features: `driver_emotion` (84-87%
 everywhere) and `suitcase_pose` (73% leave-one-driver-out).
