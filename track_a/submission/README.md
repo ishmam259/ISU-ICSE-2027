@@ -55,7 +55,20 @@ change in the generator; realism and SAM agree to the third decimal.
 
 (2026-10-26, old renders: 48.9 s; 1.3/255 against `shared/v3e_t015_e110_seed0_30/`.)
 
-Still to do:
-- the rest of Farhan's checklist (`farhan/Report/submission_checklist.md`).
+Farhan's checklist (`farhan/Report/submission_checklist.md`), checked 2026-10-31; the kit is unchanged since it was
+written (`main` `1c96d19`, `release-fixes` `5bf384f`):
+- folder: `translator.py` with a module-level `create_translator`, `Dockerfile` (`FROM isu-challenge-base`, no forbidden
+  directives), `sim2real/`, `seg_decode_rt.py`, `assets/`, `weights/`; 15 files, 94 MB; no outputs, masks, real photos,
+  caches or anything of scenes 30-59;
+- seeds: fixed, and every per-scene pick hashes the stem; renamed stems (`eval_00001`-`00003`, copies of 00060, 00500,
+  01000) translate without fallback and differ from the same scenes under their own names by 2-4/255 (the stem-seeded
+  shirt picks);
+- Docker, limits, offline, unprivileged, `/tmp` and memory: the 1,000-scene run above (959 s, so far inside 2 hours);
+- copy check on all 1,000 Docker outputs vs every real photo 0-29: max SSIM 0.458 (limit 0.75);
+- Farhan's mask check (masks_v3, validity_v3) on the Docker output: 108 of 1,000 flagged (0-29: 3/30), against 107
+  (3/30) for the build; the 5 scenes that differ cross a threshold.
+
+Left, all Ishmam's: the team id, installing `age`, encrypting, the PR (3 evaluations per track per 24 h), and the three
+organiser questions at the end of the checklist. Deadline 27 Nov 2026 AoE.
 
 Don't encrypt or submit; Ishmam does that.
