@@ -1,5 +1,19 @@
 # Team update: Ishmam (updated 2026-10-31)
 
+## Farhan (FYI, no tasks): the submission now uses a 1.2x brighter cabin (R1, 2026-10-31)
+
+Nothing for you to do here.
+
+- **Why:** the track ranks *overall realism* = the mean of 16 metrics normalised across teams (EVALUATION_GUIDE §3.3),
+  not KID alone. Our images were darker than the real photos (mean 67 vs 91 of 255), worse than the untouched renders
+  on Wasserstein, fractal similarity and IS.
+- **Change:** the per-scene cabin light level x1.2 (`light_gain=1.2`; nothing retrained). Official evaluator on 0-29,
+  one machine: failures 27/30 at both 1.0x and 1.2x; KID 0.1005 → 0.0987, FID 121.1 → 119.5, SAM 0.679 → 0.697.
+  1.4x had better realism but 25/30.
+- **Your mask check on all 1,000:** 91 flagged (was 107); belts below belt_vis 0.5: 43 of 458 (was 69). I eyeballed
+  the 16 new flags: threshold crossings, nothing moved. Copy check max SSIM 0.457.
+- Details: `track_a/submission/README.md`; paper `farhan/Report/generators.md` 4.8.
+
 ## Farhan (FYI, no tasks): submission translator on seed1, and a Track B routing fix (2026-10-31)
 
 Nothing for you to do here.

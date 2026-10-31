@@ -5,7 +5,7 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 
 | File | What |
 |---|---|
-| `translator.py` | Runs the candidate `f1cand_seed1` (student `gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt`, the F1 round-2 GAN fine-tune; `sim2real.pipeline2.pipeline2_v3d`, `shirt="v3e"`, `e110=True`, seed 0) from `auxiliary_data`. It reads no real photos and downloads nothing. Masks: exact legend colours (masks_v3, the format since 17 Oct); an image with more than 0.1% unmatched pixels is old-format and goes to `seg_decode_rt.py`. Any exception in a scene returns the render unchanged, so one scene can't stop the evaluation. |
+| `translator.py` | Runs the candidate `f1cand_seed1` (student `gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt`, the F1 round-2 GAN fine-tune; `sim2real.pipeline2.pipeline2_v3d`, `shirt="v3e"`, `e110=True`, `light_gain=1.2`, seed 0) from `auxiliary_data`. It reads no real photos and downloads nothing. Masks: exact legend colours (masks_v3, the format since 17 Oct); an image with more than 0.1% unmatched pixels is old-format and goes to `seg_decode_rt.py`. Any exception in a scene returns the render unchanged, so one scene can't stop the evaluation. |
 | `seg_decode_rt.py` | Copy of Farhan's masks_v2 decoder (`farhan/Scripts/seg_decode.py`) that takes the label and instance_seg image directly; only used for old-format PNGs |
 | `assets/` | The decoder's colour table, fitted model and class map (copied from masks_v2 and the dataset) |
 | `check_decoder.py` | Checks `seg_decode_rt.py` against masks_v2 (old-format PNGs): identical on scenes 0-29 of the old renders (2026-10-26) |
@@ -34,7 +34,26 @@ under `--network none --read-only --tmpfs /tmp --user 1000:1000 --memory 14g --c
   `translator.py` now clears both after every scene; the output is unchanged;
 - no real photos, scenes 30-59 or cache files in the image.
 
-2026-10-31, official evaluator (kit release-fixes `5bf384f`, Qwen fp32) on scenes 0-29, both on the same machine:
+2026-10-31, **R1: cabin light 1.2x** (`LIGHT_GAIN = 1.2` in `translator.py`; `pipeline2_v3d(..., light_gain=1.2)`,
+`make_submission --light-gain 1.2`). The track's overall realism is the mean of 16 metrics normalised across teams, not
+KID alone, and our images were darker than the real photos (mean 67 vs 91 of 255): worse than the untouched renders
+on Wasserstein, fractal similarity and Inception Score. Scaling the per-scene cabin level (capped at 1.0), scenes 0-29,
+official evaluator on one machine (session 44):
+
+| Light | Qwen failures /30 | belt flips | KID | FID | SAM IoU | 16-metric proxy | mask check flagged /30 |
+|---|---|---|---|---|---|---|---|
+| 1.0x (before) | 27 | 9 | 0.1005 | 121.1 | 0.679 | 0.65 | 3 |
+| **1.2x** | **27** | 11 | 0.0987 | 119.5 | **0.697** | 0.77 | 2 |
+| 1.4x | 25 | 10 | 0.0985 | 119.2 | 0.691 | 0.81 | 0 |
+
+The proxy is the kit's min-max over these variants only; a 2-fold check (choose on half of 0-29, measure on the other)
+picks 1.4x both ways, with 1.2x next. 1.2x was chosen because it keeps the failure count. Full 1,000-scene build
+(`ISU_artifacts_private/r1_build/`): mask check 91 flagged (was 107; low belts 43 of 458, was 69), the 16 new flags
+checked by eye (threshold crossings, nothing moved), copy check max SSIM 0.457. Docker offline run of all 1,000 scenes with the rebuilt image (same
+restrictions as below): 547.6 s to translate (0.55 s/scene), 799 s in all; no fallbacks; 0.30/255 from the build (worst
+0.43).
+
+Before R1, 2026-10-31, official evaluator (kit release-fixes `5bf384f`, Qwen fp32) on scenes 0-29, both on the same machine:
 
 | | Qwen failures /30 | belt flips | presence flips | KID | FID | SAM IoU |
 |---|---|---|---|---|---|---|

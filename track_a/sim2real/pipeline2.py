@@ -294,7 +294,8 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
 
 @torch.inference_mode()
-def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None, e110=False):
+def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None, e110=False,
+                  light_gain=1.0):
     """The v3d generator: per-scene shirt colour -> student -> restore protected regions
     -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
 
@@ -305,12 +306,15 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     grain > 0 adds low-light sensor grain before the camera model (attacks.sensor_grain; 0.5 = v3d_noise50),
     optionally only in the shadows (grain_shadow=(lo, hi)).
     e110=True applies Farhan's E1.10 shirt rule with shirt="v3e" (attacks.shirt_e110: black on belt scenes, no maroon).
+    light_gain scales the per-scene cabin light level (capped at 1.0): 1.2 is the R1 setting (2026-10-31), which brings
+    the image histogram closer to the real photos; 1.0 gives the builds before it.
     """
     from .camera_model import add_led_dots
     from .segmentation import protect_mask
 
     device = next(net.parameters()).device
     var = scene_variation(stem)
+    var["exposure"] = min(1.0, var["exposure"] * light_gain)
     classes = class_map(data_dir, stem)
     if shirt == "v3e":
         label = json.loads((Path(data_dir) / "labels" / f"{stem}.json").read_text())

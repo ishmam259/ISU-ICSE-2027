@@ -18,7 +18,8 @@ It was built in four layers, each added because the one below it fell short:
 4. a **realism fine-tune** of the student against the real photographs, after a differentiable copy of the camera
    model, with content-matched patches (after Richter et al., EPE).
 
-The submitted generator, `f1cand_seed1` (candidate since 2026-10-30), is the result of all four:
+The submitted generator, `f1cand_seed1` (candidate since 2026-10-30; cabin light 1.2x since 2026-10-31, 4.8), is the
+result of all four:
 
 ```
 render ──► shirt edit ──► student U-Net ──► restore protected ──► per-scene light ──► camera model ──► LED specks
@@ -30,7 +31,8 @@ render ──► shirt edit ──► student U-Net ──► restore protected 
 |---|---|---|---|---|---|
 | untouched render (new renders) | 26/30 | 0.134 | 135.2 | 1.000 | - |
 | previous candidate `v3e_t015_e110` (new renders) | 25/30 | 0.101 | 123.4 | 0.664 | - |
-| **`f1cand_seed1`** | **28/30** | **0.1001** | **121.6** | 0.680 | 0.17 s/image (build), 0.57 s/scene (Docker, all included) |
+| `f1cand_seed1` (cabin light 1.0x) | 28/30 | 0.1001 | 121.6 | 0.680 | 0.17 s/image (build), 0.57 s/scene (Docker, all included) |
+| **`f1cand_seed1`, cabin light 1.2x** (submitted since 2026-10-31, 4.8) | 27/30 (1.0x: 27/30 on the same machine) | **0.0987** | **119.5** | **0.697** | same |
 
 Sources: TEAM_UPDATE 2026-10-27 and 2026-10-30; official evaluator, kit `release-fixes` `5bf384f`, Qwen fp32, one run
 each, generated vs real photo. Farhan's own run on `f1cand_seed1` (E1.13b) gave 25/30 (net +1 confirmed flip: 22
@@ -208,9 +210,22 @@ the clearer gains are SAM (+0.016) and, on Farhan's belt gate, fewer belts below
 | `v3e_t015` | teacher strength 0.15, camera blur off | SAM 0.530 → 0.593, KID 0.114 → 0.108 (0-29) | `shared/v3e_t015_seed0_30/` |
 | `v3e_t015_e110` | Farhan's E1.10 shirt rule (black on belt scenes, no maroon) | 24/30, KID 0.108 | E1.10, E1.13 |
 | same, new renders | scene_v4 renders and masks_v3, no refit | 25/30, KID 0.101, SAM 0.664 | `shared/v3e_t015_e110_v4_seed0_30/` |
-| **`f1cand_seed1`** | F1 fine-tune (6k steps, lr_d 4e-4, keep 0.5, EMA) | 28/30, KID 0.1001, SAM 0.680 | `shared/f1cand_seed1_1000/`, E1.13b |
+| `f1cand_seed1` | F1 fine-tune (6k steps, lr_d 4e-4, keep 0.5, EMA) | 28/30, KID 0.1001, SAM 0.680 | `shared/f1cand_seed1_1000/`, E1.13b |
+| **`f1cand_seed1`, light 1.2x** | cabin light level x1.2 (R1, 4.8) | 27/30 (1.0x: 27 on the same machine), KID 0.0987, SAM 0.697 | `track_a/submission/README.md`, session 44 |
 
-## 4.8 Models, pins and licences
+## 4.8 Cabin brightness (R1, 2026-10-31)
+
+The track ranks *overall realism*: the mean of 16 generated-vs-real metrics (13 paired metrics averaged over scenes,
+plus FID, KID and Inception Score), each min-max normalised across teams. KID is one of the 16. Our images were darker
+than the real photos (mean grey level 67 vs 91; the real camera auto-exposes), because the per-scene low light (4.5)
+dims the cabin to 0.45-0.70, and the histogram metrics punished it: Wasserstein 26.4 against 22.1 for the untouched
+renders. Scaling the cabin level by 1.2 (capped at 1.0) keeps the failure count on one machine (27/30 and 27/30),
+improves KID (0.1005 to 0.0987), FID (121.1 to 119.5) and SAM IoU (0.679 to 0.697), and lowers the mask-check flags on
+all 1,000 scenes from 107 to 91. A factor of 1.4 scored the best realism (16-metric proxy 0.81 vs 0.77) but 25/30
+failures; a 2-fold check on the 30 photos chose 1.4 on both halves, so the choice of 1.2 trades a little realism for
+the attack. Details: `track_a/submission/README.md`.
+
+## 4.9 Models, pins and licences
 
 | Model | Role | Pin | Licence |
 |---|---|---|---|

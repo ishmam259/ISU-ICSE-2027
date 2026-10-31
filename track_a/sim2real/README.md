@@ -54,7 +54,17 @@ python -m sim2real.make_submission --data-dir ../data --method pipeline2 --stude
 Pipeline 2 has the v1 attacks built in. Pipeline 1 and student training need a CUDA GPU.
 The trained checkpoint is not in git (about 100 MB); ask Ishmam for it.
 
-## Current candidate: v3e_t015_e110 (2026-10-25)
+## Current candidate: f1cand_seed1 with cabin light 1.2x (2026-10-31)
+
+The F1 student (`gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt`) with `--light-gain 1.2` (R1); the rest as below. Results and
+the reason (overall realism is the mean of 16 metrics; our images were darker than the real photos) are in
+`track_a/submission/README.md`.
+
+```bash
+python -m sim2real.make_submission --data-dir ../data --method v3e --student gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt     --scenes all --fit-on first30 --camera-model camera_model_first30_blur0.npz --led-model led_model_first30.npz     --masks-v2 <masks_v3> --shirt-e110 --light-gain 1.2 --name f1cand_seed1_light12
+```
+
+## Earlier candidate: v3e_t015_e110 (2026-10-25)
 
 v3e with the student distilled from a teacher at strength **0.15**, camera blur off, and Farhan's E1.10 shirt rule
 (black shirt on driver-belt scenes, maroon replaced). Everything real-photo-based is fitted on real photos 0-29 only.

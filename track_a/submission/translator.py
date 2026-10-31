@@ -1,5 +1,5 @@
 """IUT_event_horizon Track A translator: F1 round-2 student (GAN fine-tune on real photos 0-29, seed 1), camera blur off,
-Farhan's E1.10 shirts.
+Farhan's E1.10 shirts, cabin light 1.2x (R1).
 
 The same generator as `make_submission --method v3e --shirt-e110` (track_a/sim2real/pipeline2.pipeline2_v3d).
 For every scene the inputs from auxiliary_data (label, canny, depth, instance_seg) are written to a scene folder
@@ -40,6 +40,7 @@ from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_m
 WEIGHTS = HERE / "weights"
 STUDENT = "gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt"  # the candidate since 2026-10-30 (shared/f1cand_seed1_1000/)
 SEED = 0
+LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
 
 
 class IUTTranslator(Translator):
@@ -103,7 +104,8 @@ class IUTTranslator(Translator):
         aux["depth"].save(self.data / "depth" / "png" / f"{stem}_depth.png")
         aux["segmentation"].save(self.data / "instance_seg" / f"{stem}_instance_seg.png")  # protect_mask reads it too
         Image.fromarray(self.decode(label, aux["segmentation"])).save(self.masks / f"{stem}_mask.png")
-        out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True)
+        out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True,
+                           light_gain=LIGHT_GAIN)
         return Image.fromarray(out)
 
 
