@@ -26,8 +26,8 @@ import torch.nn.functional as F
 import torchvision
 from PIL import Image
 
-from .attacks import (INPUT_ATTACKS, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light, belt_visibility,
-                      scene_variation, sensor_grain, shirt_e110, varied_light)
+from .attacks import (INPUT_ATTACKS, attack_babyseat_camo, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light,
+                      belt_visibility, recolour_class, scene_variation, sensor_grain, shirt_e110, varied_light)
 from .camera_model import apply_camera
 from .data import load_real, load_sim
 from .segmentation import class_map, class_mask, load_canny, load_depth
@@ -295,7 +295,7 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
 @torch.inference_mode()
 def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None, e110=False,
-                  light_gain=1.0, belt_guard=0.0):
+                  light_gain=1.0, belt_guard=0.0, babyseat=None):
     """The v3d generator: per-scene shirt colour -> student -> restore protected regions
     -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
 
@@ -312,6 +312,8 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     output (attacks.belt_visibility < 0.5, the threshold of Farhan's validity check), the scene is made again with
     light_gain=belt_guard. In 2026-10-31's build only drivers whose shirt is black in the render hit this (19 of 1,000
     scenes at light 1.2; 1.6 brings 18 of them back); scenes 0-29 never do.
+    babyseat (off by default; 2026-10-31 test): "camo" gives the baby seat the seat colour (attacks.attack_babyseat_camo),
+    an RGB tuple recolours it to that colour; either way its shading is kept and it is restored as a protected class.
     """
     from .camera_model import add_led_dots
     from .segmentation import protect_mask
@@ -327,6 +329,10 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
                                     tshirt=label.get("driver_tshirt_color"))
     else:
         inp = attack_dark_shirt(load_sim(data_dir, stem), classes, colour=var["shirt"])
+    if babyseat == "camo":
+        inp = attack_babyseat_camo(inp, classes)
+    elif babyseat is not None:
+        inp = recolour_class(inp, classes, "baby_seat", babyseat)
     five = np.concatenate([inp, load_canny(data_dir, stem)[..., None], load_depth(data_dir, stem)[..., None]], -1)
     x = torch.from_numpy(five).permute(2, 0, 1)[None].to(device).float() / 255
     h, w = x.shape[-2:]
@@ -345,7 +351,7 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
         belt = class_mask(classes, ["driver_belt"])
         if belt.sum() >= 150 and belt_visibility(gen, belt) < 0.5 <= belt_visibility(load_sim(data_dir, stem), belt):
             return pipeline2_v3d(net, camera, led, data_dir, stem, seed=seed, shirt=shirt, grain=grain,
-                                 grain_shadow=grain_shadow, e110=e110, light_gain=belt_guard)
+                                 grain_shadow=grain_shadow, e110=e110, light_gain=belt_guard, babyseat=babyseat)
     return gen
 
 

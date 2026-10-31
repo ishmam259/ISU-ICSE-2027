@@ -186,6 +186,12 @@ def attack_babyseat_camo(img, classes):
     return _recolour(img, baby_seat, np.median(img[seat], axis=0))
 
 
+def recolour_class(img, classes, name, colour):
+    """Give one class a new base colour, keeping its shading (e.g. a grey or navy baby seat)."""
+    region = class_mask(classes, [name])
+    return _recolour(img, region, colour) if region.any() else img
+
+
 def attack_low_light(img, classes, exposure=0.55):
     """Dim the cabin but not the windows: darker interior, same geometry."""
     inside = ~class_mask(classes, ["exterior"])

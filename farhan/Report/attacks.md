@@ -85,6 +85,7 @@ a borderline belt visible. Neither aims at a failure.
 |---|---|---|
 | Suitcase camouflage (seat colour) and blending | No effect on failures (3 of 27 suitcase scenes both ways); made a fixed feature blend into the seat. Dropped in v3d, the suitcase is protected | sim2real README, 2026-10-13 |
 | Baby-seat camouflage (seat colour) | Raised baby-seat feature failures from 26 to 35 of 45 scenes in the Pipeline 1 ablation, the only single attack with a clear effect; not carried into v3d, which protects the baby seat region as label-critical | sim2real README, 2026-10-13 |
+| Baby-seat recolouring on the submitted generator (seat colour, dark grey, navy; the seat stays visible, shading kept) | More baby and baby-seat flips (baby 14 to 16-19 of 30) but the same or fewer failing scenes (27, 26, 25 vs 27: those scenes already fail on other features), KID 0.0987 to 0.113-0.116, FID 119.5 to 126-128, CLIP diversity 0.097 to 0.086-0.090. Every real photo has the same red seat, so another colour moves the images away from the real distribution | session 47, 2026-10-31 |
 | Targeted shading, glare, fabric texture on the camera-model baseline | Shading and glare lost failures (best: shade 0.4, net -3 confirmed); fabric 0.4 gained 3 genuine baby/baby-seat flips (net +2, one short of the bar) | E1.0 |
 | Window relighting | Better realism, fewer failures (43 and 48 vs 50) | E1.1 |
 | The above stacked on v3c | No edit added failures; fabric 0.4's baby-seat gains did not carry over | E-v3c-4 |
@@ -127,8 +128,9 @@ Qwen-3B (27 vs 26 of 30), and over eight judge families the candidate of 2026-10
 168 for the renders (3.8.3). What they do is keep the failure rate while the generator removes most of the sim-to-real
 gap: the edits that made images more realistic without them (shading, relighting) lost failures, and the edits that
 added failures without care for realism (F2's combinations) broke realism and structure. Within that trade-off the dark
-shirt on belt scenes is the one attack that transfers across model families, and baby-seat camouflage, which we did not
-keep because the baby seat is protected, was the strongest single effect we measured.
+shirt on belt scenes is the one attack that transfers across model families, and baby-seat camouflage, the strongest single effect we
+measured on the diffusion pipeline, adds baby and baby-seat flips on the submitted generator but no failing scenes,
+at a clear cost in realism (session 47).
 
 ## References
 
