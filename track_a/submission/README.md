@@ -34,6 +34,18 @@ under `--network none --read-only --tmpfs /tmp --user 1000:1000 --memory 14g --c
   `translator.py` now clears both after every scene; the output is unchanged;
 - no real photos, scenes 30-59 or cache files in the image.
 
+2026-10-31, official evaluator (kit release-fixes `5bf384f`, Qwen fp32) on scenes 0-29, both on the same machine:
+
+| | Qwen failures /30 | belt flips | presence flips | KID | FID | SAM IoU |
+|---|---|---|---|---|---|---|
+| Docker output (above) | 25 | 8 | 0 | 0.1005 | 121.3 | 0.679 |
+| `shared/f1cand_seed1_1000/` (the build) | 28 | 9 | 1 | 0.1001 | 121.6 | 0.680 |
+
+The build reproduces its earlier score exactly (28/30, KID 0.1001). The three scenes that differ (00004, 00026, 00027)
+fail on the build through Qwen's `baby` answer and pass on the Docker output, whose pixels differ by 0.30/255 on
+average (different GPU numerics). That is Qwen's known brittleness (5-11 of 43 scenes flip on invisible edits), not a
+change in the generator; realism and SAM agree to the third decimal.
+
 2026-10-27, old candidate `v3e_t015_e110` (student `student_v3d_s15.pt`), on the re-rendered dataset (commit `e9a8eb3c`):
 - the CPU run translated scenes 0-29 in 30.4 s;
 - the output differs from `shared/v3e_t015_e110_v4_seed0_30/` by 0.44/255 on average (worst scene 0.51/255);
@@ -44,7 +56,6 @@ under `--network none --read-only --tmpfs /tmp --user 1000:1000 --memory 14g --c
 (2026-10-26, old renders: 48.9 s; 1.3/255 against `shared/v3e_t015_e110_seed0_30/`.)
 
 Still to do:
-- the official evaluator on the Docker output;
 - the rest of Farhan's checklist (`farhan/Report/submission_checklist.md`).
 
 Don't encrypt or submit; Ishmam does that.
