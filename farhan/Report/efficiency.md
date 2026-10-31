@@ -1,6 +1,6 @@
 # 8 Efficiency
 
-*Draft 1, 2026-10-31. Owner: Ishmam Tahmid. Measured on the submitted Track A generator (`f1cand_seed1`, cabin light
+*Draft 2, 2026-10-31. Owner: Ishmam Tahmid. Measured on the submitted Track A generator (`f1cand_seed1`, cabin light
 1.2x, section 4.8) unless stated. "Laptop GPU" is a 6 GB consumer laptop GPU; the organisers' leaderboard uses an
 NVIDIA L4 (24 GB) and the final timing a `g6e.2xlarge` (NVIDIA L40S), so our absolute numbers are indicative only.*
 
@@ -29,23 +29,25 @@ objectives (EVALUATION_GUIDE, "Generation time"). Three consequences shaped our 
 | Build script on a cloud GPU (`make_submission`, 1.0x light) | 1,000 | 166 s | - | 0.17 s (translate only) |
 | Docker, laptop GPU, official restrictions | 1 | 1.4 s | 9.7 s | 9.7 s |
 | Docker, laptop GPU, official restrictions | 30 | 16.1 s | 29.8 s | **0.99 s** |
-| Docker, laptop GPU, official restrictions | 1,000 | 547.6 s | 799 s | **0.80 s** |
+| Docker, laptop GPU, official restrictions | 1,000 | 547.6 s | 799 s | 0.80 s |
+| Same, inputs passed in memory (8.3, submitted version) | 1,000 | 216.5 s | 481 s | **0.48 s** |
 | In-process, laptop CPU only (no GPU) | 30 | 26.9 s | - | 0.90 s (translate only) |
 
 "Official restrictions": the kit's local test command, `--network none --read-only --tmpfs /tmp --user 1000:1000
---memory 14g --cpus 4`, `HF_HUB_OFFLINE=1` (`track_a/submission/README.md`, 2026-10-31). The 1-scene run puts the fixed
+--memory 14g --cpus 4`, `HF_HUB_OFFLINE=1` (`track_a/submission/README.md`, 2026-10-31). The 1- and 30-scene runs and the CPU run are before the in-memory fix (8.3). The 1-scene run puts the fixed
 cost (container start, Python imports, loading three model files of 98 MB) at about **8 s**; the rest scales with the
 scene count. The 1.0x light build in Docker took 959 s for 1,000 scenes; the 1.2x run 799 s. We did not investigate the
 difference; the light change itself is one multiplication per pixel.
 
 **Limits.** The run has 2 hours for all scenes including loading, 14 GB of RAM and 4 CPU cores. At the laptop's
-0.8 s/scene that is room for about 9,000 scenes. Container memory stays flat at about 1.0 GB over 1,000 scenes: the
+0.8 s/scene that is room for about 9,000 scenes (about 15,000 at 0.48 s). Container memory stays flat at about 1.0 GB over 1,000 scenes: the
 first full Docker run grew by 7.5 MB per scene (per-scene caches and scene files in `/tmp`, which is RAM in the
 container) and stopped at scene 927 on an 8 GB machine, so the translator now frees both after every scene (4.5).
 
 ## 8.3 Where the time goes
 
-Per-stage time inside `translate()`, scenes 60-89 after one warm-up scene, synchronised GPU timers:
+Per-stage time inside `translate()` before the in-memory fix below, scenes 60-89 after one warm-up scene, synchronised
+GPU timers:
 
 | Stage | Laptop GPU (ms) | Laptop CPU (ms) |
 |---|---|---|
@@ -62,11 +64,16 @@ Per-stage time inside `translate()`, scenes 60-89 after one warm-up scene, synch
 
 - **The network is a small part of the cost on a GPU** (45 of 503 ms). The ResNet-34 U-Net runs once at 960x544; on a
   CPU it becomes the largest stage (420 ms), which is why the CPU run is only 1.8x slower.
-- **The largest single cost is file I/O.** The generator was written for the dataset's folder layout, so the translator
-  writes each scene's render, label, canny, depth, segmentation and decoded mask into a scene folder in `/tmp` and the
-  generator reads them back: about 0.24 s per scene of PNG encoding and decoding. Passing the arrays directly (or
-  writing uncompressed PNGs) would remove most of it without changing the output. Not done (untested at the time of
-  writing).
+- **The largest single cost was file I/O.** The generator was written for the dataset's folder layout, so the
+  translator wrote each scene's render, canny, depth, segmentation and decoded mask as PNGs into a scene folder in `/tmp`
+  and the generator read them back. Measured on scenes 60-89: writing 108 ms (31 ms uncompressed), reading 70 ms
+  whatever the compression, decoding the kit's own inputs 19 ms (unavoidable).
+- **Fix: pass the arrays in memory.** The translator now puts each input array in `sim2real.data.MEMORY` under the path
+  the generator would read, and the loaders take it from there (only the label is still written). In-process on the
+  laptop GPU, scenes 0-29, 60-89, 500 and 1000: 0.461 → 0.268 s/scene (two runs each), output bit-identical on GPU and
+  CPU. In Docker on all 1,000 scenes: translate 547.6 → 216.5 s, wall clock 799 → 481 s (0.48 s/scene), every image
+  pixel-identical to the previous Docker run, memory flat at 0.95-0.97 GB. The rest of the wall clock (about 265 s) is
+  the kit's own reading of the inputs and writing of the outputs, plus container start.
 
 ## 8.4 Design choices made for speed
 

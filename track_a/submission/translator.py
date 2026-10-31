@@ -2,9 +2,11 @@
 Farhan's E1.10 shirts, cabin light 1.2x (R1).
 
 The same generator as `make_submission --method v3e --shirt-e110` (track_a/sim2real/pipeline2.pipeline2_v3d).
-For every scene the inputs from auxiliary_data (label, canny, depth, instance_seg) are written to a scene folder
-in /tmp, the class mask is decoded from the instance_seg image, and the generator runs on that folder. No real
-photos are read, nothing is downloaded, and every random choice is seeded by the scene name.
+For every scene the inputs from auxiliary_data (render, canny, depth, instance_seg) and the class mask decoded from
+the instance_seg image are put in sim2real.data.MEMORY under the paths the generator reads (only the label is written,
+to a scene folder in /tmp), and the generator runs on that folder. Same output as writing the PNGs, 0.46 -> 0.27 s/scene on a laptop
+GPU (2026-10-31). No real photos are read, nothing is downloaded, and every random choice is seeded by the scene
+name.
 
 Decoding: since 17 Oct the dataset's instance_seg PNGs carry exact legend colours, so each pixel is matched to its
 colour in instance_seg_class_map.json (masks_v3, Farhan's newseg_check.decode_new). An image where more than 0.1% of
@@ -34,6 +36,7 @@ sys.path.insert(0, str(HERE))
 
 import seg_decode_rt  # noqa: E402
 from sim2real.camera_model import load_camera_model, load_led_model  # noqa: E402
+from sim2real.data import MEMORY  # noqa: E402
 from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
 from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_masks_v2  # noqa: E402
 
@@ -55,9 +58,8 @@ class IUTTranslator(Translator):
         self.root = Path(tempfile.mkdtemp(prefix="iut_"))
         self.data = self.root / "data"
         self.masks = self.root / "masks_v2"
-        for sub in ("images", "labels", "canny", "depth/png", "instance_seg"):
+        for sub in ("labels", "instance_seg"):
             (self.data / sub).mkdir(parents=True, exist_ok=True)
-        self.masks.mkdir()
         shutil.copy(seg_decode_rt.OUT / "instance_seg_class_map.json", self.data / "instance_seg")
         use_masks_v2(self.masks)
 
@@ -87,23 +89,28 @@ class IUTTranslator(Translator):
         about 6 MB a scene, so 1,000 scenes used to fill 7.5 GB (2026-10-30). Output is unchanged."""
         _class_map_cached.cache_clear()
         _protect_mask_cached.cache_clear()
+        MEMORY.clear()
         if stem:
-            for p in (self.data / "images" / f"{stem}_sim.png", self.data / "labels" / f"{stem}.json",
-                      self.data / "canny" / f"{stem}_canny.png", self.data / "depth" / "png" / f"{stem}_depth.png",
-                      self.data / "instance_seg" / f"{stem}_instance_seg.png", self.masks / f"{stem}_mask.png"):
-                p.unlink(missing_ok=True)
+            (self.data / "labels" / f"{stem}.json").unlink(missing_ok=True)
+
+    def put(self, path, a):
+        """Hand the generator an input file without writing it (read-only, as the generator must not change it)."""
+        a = np.ascontiguousarray(a)
+        a.setflags(write=False)
+        MEMORY[str(path)] = a
 
     def _translate(self, image: Image.Image, auxiliary_data: Optional[dict] = None) -> Image.Image:
         aux = auxiliary_data or {}
         stem = aux["stem"]
         label = aux["label"]
-        image.convert("RGB").save(self.data / "images" / f"{stem}_sim.png")
         (self.data / "labels" / f"{stem}.json").write_text(json.dumps(label))
+        self.put(self.data / "images" / f"{stem}_sim.png", np.asarray(image.convert("RGB")))
         if aux.get("canny") is not None:  # without it, sim2real computes canny from the render
-            aux["canny"].save(self.data / "canny" / f"{stem}_canny.png")
-        aux["depth"].save(self.data / "depth" / "png" / f"{stem}_depth.png")
-        aux["segmentation"].save(self.data / "instance_seg" / f"{stem}_instance_seg.png")  # protect_mask reads it too
-        Image.fromarray(self.decode(label, aux["segmentation"])).save(self.masks / f"{stem}_mask.png")
+            self.put(self.data / "canny" / f"{stem}_canny.png", np.asarray(aux["canny"].convert("L")))
+        self.put(self.data / "depth" / "png" / f"{stem}_depth.png", np.asarray(aux["depth"]))
+        self.put(self.data / "instance_seg" / f"{stem}_instance_seg.png",  # protect_mask reads it too
+                 np.asarray(aux["segmentation"].convert("RGB")))
+        self.put(self.masks / f"{stem}_mask.png", self.decode(label, aux["segmentation"]))
         out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True,
                            light_gain=LIGHT_GAIN)
         return Image.fromarray(out)

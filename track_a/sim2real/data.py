@@ -50,8 +50,22 @@ def all_stems(data_dir):
     return sorted(s for s in stems if s not in WITHHELD)
 
 
+# Scene inputs held in memory, {str(file path): array exactly as read_png would return it}. The submission translator
+# fills it one scene at a time instead of writing PNGs to /tmp (2026-10-31, 0.46 -> 0.27 s/scene on a laptop GPU); empty everywhere else.
+MEMORY = {}
+
+
+def read_png(path, mode=None):
+    """np.asarray(Image.open(path)), converted to `mode` if given; from MEMORY when the file was put there."""
+    a = MEMORY.get(str(path))
+    if a is not None:
+        return a
+    img = Image.open(path)
+    return np.asarray(img.convert(mode) if mode else img)
+
+
 def load_sim(data_dir, stem):
-    return np.asarray(Image.open(Path(data_dir) / "images" / f"{stem}_sim.png").convert("RGB"))
+    return read_png(Path(data_dir) / "images" / f"{stem}_sim.png", "RGB")
 
 
 def load_real(data_dir, stem):

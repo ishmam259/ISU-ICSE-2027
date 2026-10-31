@@ -6,9 +6,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
 
-from .data import load_sim
+from .data import MEMORY, load_sim, read_png
 
 # The instance_seg PNGs use two palettes, neither matching readme_assets/instance_seg_legend.json.
 # These colours were matched against the scene labels (100% agreement on the 60 paired scenes).
@@ -67,19 +66,19 @@ PROTECTED_CLASSES = ("driver_belt", "baby_seat", "baby", "phone_codriver", "cola
 
 
 def _seg_image(data_dir, stem):
-    return np.asarray(Image.open(Path(data_dir) / "instance_seg" / f"{stem}_instance_seg.png").convert("RGB"))
+    return read_png(Path(data_dir) / "instance_seg" / f"{stem}_instance_seg.png", "RGB")
 
 
 def load_canny(data_dir, stem):
     path = Path(data_dir) / "canny" / f"{stem}_canny.png"
-    if path.exists():
-        return np.asarray(Image.open(path).convert("L"))
+    if str(path) in MEMORY or path.exists():
+        return read_png(path, "L")
     return cv2.Canny(cv2.cvtColor(load_sim(data_dir, stem), cv2.COLOR_RGB2GRAY), 100, 200)
 
 
 def load_depth(data_dir, stem):
     """Provided depth is distance (near = dark) with salt noise; ControlNet wants near = bright."""
-    d = np.asarray(Image.open(Path(data_dir) / "depth" / "png" / f"{stem}_depth.png")).astype(np.float32)
+    d = read_png(Path(data_dir) / "depth" / "png" / f"{stem}_depth.png").astype(np.float32)
     d = cv2.medianBlur(d, 5)
     lo, hi = np.percentile(d, [1, 95])
     d = np.clip((d - lo) / max(hi - lo, 1.0), 0, 1)
@@ -89,7 +88,7 @@ def load_depth(data_dir, stem):
 @functools.lru_cache(maxsize=2048)
 def _class_map_cached(data_dir, stem):
     if MASKS_V2_DIR is not None:
-        ids = np.asarray(Image.open(MASKS_V2_DIR / f"{stem}_mask.png"))
+        ids = read_png(MASKS_V2_DIR / f"{stem}_mask.png")
         out = _v2_lookup(data_dir)[ids]
         out.setflags(write=False)
         return out

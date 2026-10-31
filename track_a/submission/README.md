@@ -53,6 +53,12 @@ checked by eye (threshold crossings, nothing moved), copy check max SSIM 0.457. 
 restrictions as below): 547.6 s to translate (0.55 s/scene), 799 s in all; no fallbacks; 0.30/255 from the build (worst
 0.43).
 
+2026-10-31, **inputs in memory** (no output change): `translator.py` puts each scene's arrays in `sim2real.data.MEMORY`
+under the paths the generator reads instead of writing PNGs to `/tmp` (only the label is written). In-process, laptop
+GPU, 62 scenes: 0.461 → 0.268 s/scene, bit-identical on GPU and CPU. Docker offline run of all 1,000 scenes, same
+restrictions: 216.5 s to translate (0.22 s/scene, was 547.6 s), 481 s in all (was 799 s), all 1,000 images
+pixel-identical to the R1 Docker run, memory flat at 0.95-0.97 GB (`ISU_artifacts_private/docker_test_io/`).
+
 Before R1, 2026-10-31, official evaluator (kit release-fixes `5bf384f`, Qwen fp32) on scenes 0-29, both on the same machine:
 
 | | Qwen failures /30 | belt flips | presence flips | KID | FID | SAM IoU |
