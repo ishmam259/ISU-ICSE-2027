@@ -1,8 +1,8 @@
 # 1 Introduction
 
-*Draft 1, 2026-10-31. Owner: Ishmam Tahmid. Numbers are from the sections cited; failures are Qwen2.5-VL-3B (fp32,
-official evaluator) on the published real photographs 0-29 unless stated. `TODO` marks references not yet checked
-against the source.*
+*Draft 2, 2026-10-31 (related work added; references checked against their arXiv pages the same day). Owner: Ishmam
+Tahmid. Numbers are from the sections cited; failures are Qwen2.5-VL-3B (fp32, official evaluator) on the published real
+photographs 0-29 unless stated.*
 
 Cars now watch their own cabins. A camera above the windscreen tells the car whether the driver wears a belt or holds a
 phone, whether a child seat faces backwards, whether someone is in the back. Vision-language models (VLMs) are an
@@ -71,20 +71,71 @@ pixel changes, and the official structure score barely separates valid edits fro
 section 5 the attacks. Section 6 gives the results, section 7 the validity analysis and section 8 efficiency. Section 9
 discusses the limitations: 30 published photographs, a brittle 3B judge and an unseen industrial VLM at the end.
 
+## 1.1 Related work
+
+**Testing VLMs on in-cabin scenes.** ISU-Test (Sorokin et al.) generates in-car scenes in a renderer and searches over
+scene parameters (passengers, objects, clothing, light) for configurations that make VLMs answer wrongly, reaching up to
+ten times the failure rate of random generation on an industrial prototype and open VLMs. The challenge's scenes come
+from that pipeline. Track A changes the question: the scene parameters are fixed by the labels, and only appearance may
+change, so the search space is the image, not the scene. Public in-cabin datasets exist, synthetic rear-seat occupancy
+scenes (SVIRO, Dias Da Cruz et al.) and time-of-flight cabin recordings with a synthetic part for domain adaptation
+(TICaM, Katrolia et al.), but they are built for training detectors, not for testing a VLM's answers against a label.
+
+**Closing the reality gap for testing.** Lambertenghi and Stocco study image-to-image translation (pix2pix, CycleGAN)
+for testing driving systems and find that its benefit varies between tasks and that standard image-quality metrics do
+not consistently follow the tested system's behaviour. That is a caution for us too: the challenge ranks realism by such
+metrics, and we report them, but they are proxies (sections 3 and 6). Enhancing Photorealism Enhancement (Richter et
+al.) makes rendered frames realistic with a network fed by the renderer's intermediate buffers, an adversarial objective
+and patch sampling matched by scene layout; our fine-tune borrows the matched patches and the perceptual discriminator,
+and replaces the buffers with the render, its canny and depth maps and a differentiable copy of the real camera
+(section 4.4). One-step translators built on text-to-image models (pix2pix-Turbo, Parmar et al.) are an alternative to
+our distilled student. Cosmos-Transfer1 (NVIDIA) generates driving scenes under several spatial controls at once and is
+evaluated for sim-to-real transfer; it is far heavier than our time objective allows, and ISU-Test reports that Cosmos
+did not keep the cabin's geometry. Our teacher is Stable Diffusion, a latent diffusion model (Rombach et al.), under
+ControlNet structure control (Zhang et al.).
+
+**Diffusion models as test generators, and validity.** Baresi et al. use diffusion editing (instruction editing,
+inpainting, inpainting with refinement) to create new driving conditions for system-level tests, with a
+semantic-segmentation validator that rejects invalid images; this is the closest design to ours, where a mask-based
+check against the scene's instance segmentation plays the validator (section 7). Maryam et al. benchmark VAEs, GANs and
+diffusion models as test-input generators and find that diffusion models give more valid, failure-inducing inputs on
+feature-rich data. Riccio and Tonella show why validity cannot be assumed: in their study automated validators judged
+most generated inputs valid, yet expected labels were not always preserved and validators agreed with human assessors
+only 78% of the time. This is why we do not take the official structure score, or our own check, as proof of validity,
+and look at flagged and borderline images by eye (sections 3.6 and 7). Röhrich et al. apply the same principle we use
+for the label-critical regions in a training setting: keep the original pixels where they matter and let a diffusion
+model regenerate only the context.
+
+In our searches (2026-10-13 and 2026-10-28) we found no diffusion-based sim-to-real work for in-cabin scenes.
+
 ## References
 
-- Sorokin, Yang, Friedl, Stocco. *Search-based Testing of Vision-Language Models for In-Car Scene Understanding*
-  (ISU-Test), ASE 2026 Industry, arXiv:2607.02300.
-- Richter, AlHaija, Koltun. *Enhancing Photorealism Enhancement*, IEEE TPAMI 45(2):1700-1715, 2023,
-  doi:10.1109/TPAMI.2022.3166687 (verified 2026-10-31, section 4).
-- Baresi, Hu, Stocco, Tonella. *Efficient Domain Augmentation for Autonomous Driving Testing Using Diffusion Models*,
-  ICSE 2025, arXiv:2409.13661. `TODO` verify; cite in related work (diffusion domain augmentation with a
-  segmentation-based validator, the closest design to ours).
-- Riccio, Tonella. *When and Why Test Generators for Deep Learning Produce Invalid Inputs: an Empirical Study*, ICSE 2023,
-  arXiv:2212.11368. `TODO` verify; cite for validity of generated test inputs.
-- Lambertenghi, Stocco. *Assessing Quality Metrics for Neural Reality Gap Input Mitigation in Autonomous Driving
-  Testing*, ICST 2024, arXiv:2404.18577 (realism metrics; see section 3).
-- Zhang, Rao, Agrawala. *Adding Conditional Control to Text-to-Image Diffusion Models* (ControlNet), ICCV 2023. `TODO`
-  verify.
-- Rombach et al. *High-Resolution Image Synthesis with Latent Diffusion Models*, CVPR 2022 (Stable Diffusion). `TODO`
-  verify.
+Checked on 2026-10-31 against the arXiv abstract pages (title, authors, venue as stated there) unless noted.
+
+- Sorokin, Yang, Friedl, Stocco. *Search-based Testing of Vision Language Models for In-Car Scene Understanding*
+  (ISU-Test). ASE 2026, Industry Track. arXiv:2607.02300.
+- Dias Da Cruz, Wasenmüller, Beise, Stifter, Stricker. *SVIRO: Synthetic Vehicle Interior Rear Seat Occupancy Dataset and
+  Benchmark*. WACV 2020. arXiv:2001.03483.
+- Katrolia, Mirbach, El-Sherif, Feld, Rambach, Stricker. *TICaM: A Time-of-flight In-car Cabin Monitoring Dataset*.
+  arXiv:2103.11719, 2021 (no venue on the arXiv page).
+- Lambertenghi, Stocco. *Assessing Quality Metrics for Neural Reality Gap Input Mitigation in Autonomous Driving Testing*.
+  ICST 2024 (Research Papers track; listed on the ICST 2024 programme, conf.researchr.org, checked 2026-10-31).
+  arXiv:2404.18577.
+- Richter, AlHaija, Koltun. *Enhancing Photorealism Enhancement*. IEEE TPAMI 45(2):1700-1715, 2023,
+  doi:10.1109/TPAMI.2022.3166687; arXiv:2105.04619 (venue checked 2026-10-31, section 4).
+- Parmar, Park, Narasimhan, Zhu. *One-Step Image Translation with Text-to-Image Models*. arXiv:2403.12036, 2024 (no venue
+  on the arXiv page).
+- NVIDIA (Abu Alhaija et al.). *Cosmos-Transfer1: Conditional World Generation with Adaptive Multimodal Control*.
+  arXiv:2503.14492, 2025.
+- Rombach, Blattmann, Lorenz, Esser, Ommer. *High-Resolution Image Synthesis with Latent Diffusion Models*. CVPR 2022.
+  arXiv:2112.10752.
+- Zhang, Rao, Agrawala. *Adding Conditional Control to Text-to-Image Diffusion Models* (ControlNet). ICCV 2023,
+  pp. 3836-3847 (CVF open access page, checked 2026-10-31). arXiv:2302.05543.
+- Baresi, Hu, Stocco, Tonella. *Efficient Domain Augmentation for Autonomous Driving Testing Using Diffusion Models*.
+  ICSE 2025. arXiv:2409.13661.
+- Maryam, Biagiola, Stocco, Riccio. *Benchmarking Generative AI Models for Deep Learning Test Input Generation*. ICST 2025.
+  arXiv:2412.17652.
+- Riccio, Tonella. *When and Why Test Generators for Deep Learning Produce Invalid Inputs: an Empirical Study*. ICSE 2023.
+  arXiv:2212.11368.
+- Röhrich, Gleißner, Ibrahim, Mertes, Huber. *Preserve the Hard, Regenerate the Rest: Uncertainty-Guided Synthetic
+  Training Data Augmentation with Diffusion Models*. arXiv:2606.31603, 2026.
