@@ -151,8 +151,10 @@ With the routing, through the official release-fixes evaluator:
 
 | | Feature acc. | Exact match | Latency |
 |---|---|---|---|
-| Synthetic 0-29 + 60-1029 (1,000 scored; the gate was fitted on these, see above for held-out driver) | 99.99% | 99.9% | 0.06 s/image |
-| Real 0-29 (unchanged: every real photo still goes to the VLM) | 98.8% | 83.3% | |
+| Synthetic 0-29 + 60-1029 (1,000 scored; the gate was fitted on these, see above for held-out driver) | 99.99% | 99.9% | 0.06 s/image (laptop GPU) |
+| Real 0-29 (unchanged: every real photo still goes to the VLM) | 98.8% | 83.3% | 2.72 s/image (laptop GPU) |
+
+The latencies here are on a laptop GPU and the 0.44 s/image above on a cloud GPU, so they are not comparable.
 
 The one error left on the renders is `driver_phone` on `sample_00022`. The withheld test is 500 synthetic images and
 the real photos 30-59, so most of it is renders: if they look like 60-1029, the routing takes the VLM's emotion and
