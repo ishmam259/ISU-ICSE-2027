@@ -3,16 +3,18 @@
 - Classifier (`TrackBNet`): ImageNet ConvNeXt-T backbone, one linear head per feature (the label space in
   `b1_space.json`), input 512x288 RGB. Trained on the 4,000 extended synthetic scenes (renders and their v3e
   sim2real translations) and fine-tuned with the real photos 0-29 (30-59 are evaluation data, never used).
-- VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt; the classifier
-  answers everything else. On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
+- VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt on real photos (any
+  image that isn't the 960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the
+  classifier's pooled features); the classifier answers everything else, and everything on the other renders.
+  On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
   accuracy and 60.0% scene exact match on the 23 scored TRACK_B_FEATURES, against 92.1% / 26.7% for the classifier alone.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
-Weights are not in git: `trackb_b16_ft30_fp16.pt` and `b1_space.json` (see README.md, "Our system").
+Weights are not in git: `trackb_b16_ft30_fp16.pt`, `b1_space.json` and `garage_gate.json` (see README.md, "Our system").
 
 Usage:
-    python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json --image-kind real
+    python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json         --garage-gate garage_gate.json --image-kind real
 """
 from __future__ import annotations
 
@@ -41,6 +43,7 @@ VLM_PROMPT = (
     '"driver_emotion": "HAPPY" if the driver is smiling, else "SERIOUS"}'
 )
 VLM_FEATURES = ("driver_gender", "driver_phone", "driver_emotion")
+RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
 
 
 class TrackBNet(nn.Module):
@@ -50,9 +53,10 @@ class TrackBNet(nn.Module):
         self.norm = nn.LayerNorm(768)
         self.heads = nn.ModuleList([nn.Linear(768, len(v)) for v in space.values()])
 
-    def forward(self, x):
+    def forward(self, x, with_features=False):
         f = self.norm(self.features(x).mean((2, 3)))  # backbone once, shared by every head
-        return [h(f) for h in self.heads]
+        outs = [h(f) for h in self.heads]
+        return (outs, f) if with_features else outs
 
 
 def _json_object(text: str) -> dict:
@@ -64,13 +68,15 @@ def _json_object(text: str) -> dict:
 
 
 class IUTSystem(ISUSystem):
-    def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True):
+    def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True,
+                 garage_gate: str | Path | None = None):
         self.device = device
         self.space = json.loads(Path(space).read_text())
         self.net = TrackBNet(self.space)
         state = torch.load(weights, map_location="cpu")
         self.net.load_state_dict({k: v.float() for k, v in state.items()})
         self.net.to(device).eval()
+        self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = None
         if use_vlm:
@@ -84,13 +90,18 @@ class IUTSystem(ISUSystem):
         self.vocabulary = {k: {normalize(v) for v in vals} for k, vals in json.loads(schema).items()}
 
     @torch.inference_mode()
-    def _classify(self, image: Image.Image) -> dict[str, str]:
+    def _classify(self, image: Image.Image) -> tuple[dict[str, str], bool]:
+        """The classifier's answers, and whether the scene looks like a garage (the gate's probability >= threshold)."""
         rgb = np.asarray(image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.BILINEAR))
         x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
-            outs = self.net(x)
-        return {k: self.space[k][int(o.argmax(1))] for k, o in zip(self.space, outs)}
+            outs, f = self.net(x, with_features=True)
+        garage = False
+        if self.gate is not None:
+            logit = float(f.float()[0].cpu().numpy() @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
+            garage = 1 / (1 + np.exp(-logit)) >= self.gate["threshold"]
+        return {k: self.space[k][int(o.argmax(1))] for k, o in zip(self.space, outs)}, garage
 
     @torch.inference_mode()
     def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
@@ -106,8 +117,11 @@ class IUTSystem(ISUSystem):
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
             raise RuntimeError("Prompt not set. Call set_prompt() first.")
-        pred = self._classify(image)
-        if self.vlm is not None:
+        pred, garage = self._classify(image)
+        # The VLM helps on the garage scenes and hurts on the others (2026-10-31, driver_phone / driver_emotion right):
+        # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
+        # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
+        if self.vlm is not None and (image.size != RENDER_SIZE or garage):
             for k, v in self._ask_vlm(image).items():
                 if normalize(v) in self.vocabulary.get(k, ()):  # an answer outside the options keeps the classifier's
                     pred[k] = v

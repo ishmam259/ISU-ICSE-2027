@@ -112,14 +112,19 @@ supported for a functional smoke test but is considerably slower.
   synthetic scenes, half of them as v3e sim2real translations, then fine-tuned with the real photos `sample_00000`-`00029`
   only. Photos 30-59 are evaluation data (starter-kit PR 9) and are never used.
 - **VLM:** InternVL3-2B (`OpenGVLab/InternVL3-2B-hf`) answers `driver_phone` and `driver_emotion` (and `driver_gender`,
-  which is no longer scored) from one short prompt; the classifier answers the rest. Answers are restricted to the
-  options in the evaluator's prompt.
-- **Weights (not in git):** `trackb_b16_ft30_fp16.pt` (classifier state dict, fine-tuned on photos 0-29) and
-  `b1_space.json` (head label space). Ask Ishmam. The older `trackb_b13_ft60_fp16.pt` saw photos 30-59 and must not
+  which is no longer scored) from one short prompt, on real photos and garage renders only; the classifier answers the
+  rest, and everything on the other renders. Answers are restricted to the options in the evaluator's prompt.
+- **Routing (2026-10-31):** an image goes to the VLM if it isn't the 960x540 render size (real photos are 1920x1080) or
+  if the garage gate says garage. The gate (`garage_gate.json`) is a logistic regression on the classifier's pooled
+  features, fitted on garage = renders and real photos 0-29 against renders 60-1029, threshold 0.25. Leaving one driver
+  out it caught 28 of 30 garage renders and flagged none of 1,455 other renders. A false garage only means the VLM
+  answers, as it did for every image before.
+- **Weights (not in git):** `trackb_b16_ft30_fp16.pt` (classifier state dict, fine-tuned on photos 0-29),
+  `b1_space.json` (head label space) and `garage_gate.json` (the gate). Ask Ishmam. The older `trackb_b13_ft60_fp16.pt` saw photos 30-59 and must not
   be used.
 
 ```
-python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json --image-kind real
+python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json     --garage-gate garage_gate.json --image-kind real
 ```
 
 The release-fixes evaluator (`5bf384f`) scores the 23 `TRACK_B_FEATURES`, so no `--ignore-feature` flags are needed.
@@ -133,6 +138,26 @@ Results on the 23 features (2026-10-28):
 | Real 0-29, leave-one-driver-out classifier only | 92.1% | 26.7% | |
 | Synthetic 60-1059 through `run_iut.py` (never trained on; 970 scored) | 98.9% | 83.0% | 0.44 s/image |
 | Real 0-29 through `run_iut.py` (classifier fine-tuned on these photos, so optimistic) | 98.8% | 83.3% | 0.53 s/image |
+
+Why the routing (2026-10-31), `driver_phone` / `driver_emotion` right:
+
+| | VLM | Classifier |
+|---|---|---|
+| Garage renders 0-29 | 29/30, 30/30 | 16/30, 26/30 |
+| Real photos 0-29 | 29/30, 26/30 | (fine-tuned on them) |
+| Renders 60-1029 (1,000 scenes with 0-29; earlier the 970 of 60-1059) | 98.2%, 84.4% | 100%, 100% |
+
+With the routing, through the official release-fixes evaluator:
+
+| | Feature acc. | Exact match | Latency |
+|---|---|---|---|
+| Synthetic 0-29 + 60-1029 (1,000 scored; the gate was fitted on these, see above for held-out driver) | 99.99% | 99.9% | 0.06 s/image |
+| Real 0-29 (unchanged: every real photo still goes to the VLM) | 98.8% | 83.3% | |
+
+The one error left on the renders is `driver_phone` on `sample_00022`. The withheld test is 500 synthetic images and
+the real photos 30-59, so most of it is renders: if they look like 60-1029, the routing takes the VLM's emotion and
+phone errors off them. The real-photo estimate stays 96.8% (leave one driver out). Not yet checked: the Docker image
+for Track B, and latency on the evaluation GPU (the 0.06 s is on a laptop GPU).
 
 The leave-one-driver-out row is the honest estimate for real photos. Weakest features: `driver_emotion` (84-87%
 everywhere) and `suitcase_pose` (73% leave-one-driver-out).
