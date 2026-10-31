@@ -11,6 +11,7 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 | `check_decoder.py` | Checks `seg_decode_rt.py` against masks_v2 (old-format PNGs): identical on scenes 0-29 of the old renders (2026-10-26) |
 | `build_folder.py` | Assembles the folder (adds `sim2real/` and `weights/`, checks the weights' sha256) into `track_a/submissions/IUT_event_horizon/` (gitignored) |
 | `Dockerfile` | Adds `opencv-python-headless` to the base image |
+| `recheck.py` | Re-checks the built folder on a new dataset release: what changed, render shift on 0-29 (refit the camera/LED models?), masks, translation (Docker or in-process), mask check, copy check, and a `dev30/` folder for the official evaluator. Dry run on the current data (2026-10-31): nothing changed, 1,000 translated without fallback, 74 flagged (0-29: 2), max SSIM 0.457 |
 
 Build and test (from the repo root):
 
@@ -114,7 +115,9 @@ written (`main` `1c96d19`, `release-fixes` `5bf384f`):
 Organiser answers (Discord, 2026-10-31): at most 100 hidden images, the 2-hour limit is only a safety cap, the hidden
 scenes have the same channels (new segmentation format), and scenes 0-29 will be re-rendered again soon. When that
 lands, re-run on the new 0-29: the official evaluator, the mask check, the copy check and the Docker test, and check
-that the camera and LED models (fitted on 0-29 pairs) still match (`ORGANISER_QUESTIONS.md`).
+that the camera and LED models (fitted on 0-29 pairs) still match (`ORGANISER_QUESTIONS.md`). All of it, except the official
+evaluator (Qwen fp32 needs about 16 GB of GPU memory), is one command:
+`python track_a/submission/recheck.py --new-data data_new --download --docker --kit <starter kit> --out <dir>`.
 
 Left, all Ishmam's: the team id, installing `age`, encrypting, the PR (3 evaluations per track per 24 h). Deadline
 27 Nov 2026 AoE.
