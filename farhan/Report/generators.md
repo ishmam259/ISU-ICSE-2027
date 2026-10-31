@@ -214,12 +214,18 @@ the clearer gains are SAM (+0.016) and, on Farhan's belt gate, fewer belts below
 
 | Model | Role | Pin | Licence |
 |---|---|---|---|
-| ResNet-34, ImageNet (torchvision) | student encoder | torchvision weights `IMAGENET1K_V1` TODO confirm | BSD-3-Clause (torchvision) TODO verify weights terms |
-| VGG-16, ImageNet (torchvision) | perceptual loss, discriminator features (training only) | torchvision | as above |
-| `SG161222/Realistic_Vision_V5.1_noVAE` | teacher base (training only) | TODO revision | CreativeML OpenRAIL-M TODO verify |
-| `stabilityai/sd-vae-ft-mse` | teacher VAE (training only) | TODO revision | TODO verify |
-| `lllyasviel/control_v11p_sd15_canny`, `control_v11f1p_sd15_depth` | teacher ControlNets (training only) | TODO revision | CreativeML OpenRAIL-M TODO verify |
+| ResNet-34 (torchvision) | student encoder initialisation | `ResNet34_Weights.IMAGENET1K_V1` | torchvision BSD-3-Clause; weights trained on ImageNet-1k |
+| VGG-16 (torchvision) | perceptual loss, discriminator features, patch matching (training only) | `VGG16_Weights.IMAGENET1K_V1` | as above |
+| `SG161222/Realistic_Vision_V5.1_noVAE` | teacher base (training only) | `1e9f017a7b1eaefb63a1900ea6c5953d2739fd21` | CreativeML OpenRAIL-M |
+| `stabilityai/sd-vae-ft-mse` | teacher VAE (training only) | `31f26fdeee1355a5c34592e401dd41e45d25a493` | MIT |
+| `lllyasviel/control_v11p_sd15_canny` | teacher canny ControlNet (training only) | `115a470d547982438f70198e353a921996e2e819` | OpenRAIL |
+| `lllyasviel/control_v11f1p_sd15_depth` | teacher depth ControlNet (training only) | `539f99181d33db39cf1af2e517cd8056785f0a87` | OpenRAIL |
 | DINOv2-S/14 | F1 round-2 arm only, not in the final model | - | Apache 2.0 |
+
+The code loaded the Hugging Face models from `main` without a pinned revision. The revisions above are the current
+`main` of each repository, checked 2026-10-31; none has changed since before our first use (last modified 2025-10-30,
+2023-06-06, 2023-05-04 and 2023-05-04), so they are the weights we used. Licences are the repositories' licence tags,
+read the same day.
 
 Only the student, the camera model and the LED model ship with the submission; none of the diffusion models runs at
 inference. Submission weights (sha256, checked by `track_a/submission/build_folder.py`):
@@ -235,7 +241,8 @@ downloaded. Real photos used for fitting: `sample_00000`-`00029`.
 
 ## References
 
-- S. R. Richter, H. A. AlHaija, V. Koltun. Enhancing Photorealism Enhancement. IEEE TPAMI 45(2), 2023. TODO verify
+- S. R. Richter, H. A. AlHaija, V. Koltun. Enhancing Photorealism Enhancement. IEEE TPAMI 45(2):1700-1715, 2023.
+  doi:10.1109/TPAMI.2022.3166687, arXiv:2105.04619. (Checked against Crossref, 2026-10-31.)
 - L. Zhang, A. Rao, M. Agrawala. Adding Conditional Control to Text-to-Image Diffusion Models (ControlNet). ICCV 2023.
 - R. Rombach et al. High-Resolution Image Synthesis with Latent Diffusion Models. CVPR 2022.
 - O. Ronneberger, P. Fischer, T. Brox. U-Net. MICCAI 2015.
@@ -243,4 +250,5 @@ downloaded. Real photos used for fitting: `sample_00000`-`00029`.
 - J. Johnson, A. Alahi, L. Fei-Fei. Perceptual Losses for Real-Time Style Transfer and Super-Resolution. ECCV 2016.
 - S. Zhao et al. Differentiable Augmentation for Data-Efficient GAN Training. NeurIPS 2020.
 - M. Oquab et al. DINOv2: Learning Robust Visual Features without Supervision. TMLR 2024.
-- The ISU-Test paper (organisers' baseline). TODO full reference, see `evaluation_protocol.md` References.
+- Sorokin, Yang, Friedl, Stocco. Search-based Testing of Vision-Language Models for In-Car Scene Understanding
+  (ISU-Test), ASE 2026 Industry, arXiv:2607.02300 (as in `evaluation_protocol.md`; TODO verify there).
