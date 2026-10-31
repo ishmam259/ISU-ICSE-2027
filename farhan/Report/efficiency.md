@@ -11,7 +11,8 @@ model loading, all scenes) divided by the number of scenes**, lower is better, a
 objectives (EVALUATION_GUIDE, "Generation time"). Three consequences shaped our design:
 
 - **Fixed costs count.** Container start and model loading are paid once and divided by the scene count, which is the
-  30 withheld scenes plus an unknown number of "additional unpublished images". With few scenes the fixed part
+  30 withheld scenes plus "additional unpublished images", at most 100 images in all (organisers, Discord,
+  2026-10-31). With so few scenes the fixed part
   dominates, so a small model that loads in seconds matters as much as a fast forward pass.
 - **Everything in the image runs on the clock.** A VLM, a diffusion model or a per-scene optimisation inside the
   translator would be timed; anything done once offline (training, camera fits) is not.
@@ -40,8 +41,11 @@ cost (container start, Python imports, loading three model files of 98 MB) at ab
 scene count. The 1.0x light build in Docker took 959 s for 1,000 scenes; the 1.2x run 799 s. We did not investigate the
 difference; the light change itself is one multiplication per pixel.
 
-**Limits.** The run has 2 hours for all scenes including loading, 14 GB of RAM and 4 CPU cores. At the laptop's
-0.8 s/scene that is room for about 9,000 scenes (about 16,000 at 0.43 s). Container memory stays flat at about 1.0 GB over 1,000 scenes: the
+**Limits.** The run has 2 hours for all scenes including loading (a safety cap that may change, organisers
+2026-10-31), 14 GB of RAM and 4 CPU cores; the hidden set has at most 100 images. **At that size**, Docker on the laptop
+GPU with the submitted version: 48-50 s in all for 100 scenes (two runs), **0.49 s/scene**, of which 16.4 s is
+`translate()`, about 25 s the kit's own reading and writing of files, and about 8 s container start and model loading.
+The fixed part is about 16%; Python imports and loading leave at most 2-3 s to gain, so we stopped there. Container memory stays flat at about 1.0 GB over 1,000 scenes: the
 first full Docker run grew by 7.5 MB per scene (per-scene caches and scene files in `/tmp`, which is RAM in the
 container) and stopped at scene 927 on an 8 GB machine, so the translator now frees both after every scene (4.5).
 

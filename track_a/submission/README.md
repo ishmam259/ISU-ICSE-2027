@@ -111,7 +111,12 @@ written (`main` `1c96d19`, `release-fixes` `5bf384f`):
 - Farhan's mask check (masks_v3, validity_v3) on the Docker output: 108 of 1,000 flagged (0-29: 3/30), against 107
   (3/30) for the build; the 5 scenes that differ cross a threshold.
 
-Left, all Ishmam's: the team id, installing `age`, encrypting, the PR (3 evaluations per track per 24 h), and the three
-organiser questions at the end of the checklist. Deadline 27 Nov 2026 AoE.
+Organiser answers (Discord, 2026-10-31): at most 100 hidden images, the 2-hour limit is only a safety cap, the hidden
+scenes have the same channels (new segmentation format), and scenes 0-29 will be re-rendered again soon. When that
+lands, re-run on the new 0-29: the official evaluator, the mask check, the copy check and the Docker test, and check
+that the camera and LED models (fitted on 0-29 pairs) still match (`ORGANISER_QUESTIONS.md`).
+
+Left, all Ishmam's: the team id, installing `age`, encrypting, the PR (3 evaluations per track per 24 h). Deadline
+27 Nov 2026 AoE.
 
 Don't encrypt or submit; Ishmam does that.

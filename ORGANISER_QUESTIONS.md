@@ -24,6 +24,15 @@ The FAQ call didn't happen. These questions, plus the unanswered ones from the 2
 5. **Ranking.**
    - **Question:** how are accuracy and latency combined (Pareto, weights, or a latency cap), and is latency measured per image including model load?
 
+## Answered 2026-10-31 (Discord, track-a-forum, Rifaath)
+
+- **How many hidden images, and the 2-hour limit:** at most 100 images. The 2-hour limit can change; it is a safety
+  cap for the evaluation runner and there will be ample time.
+- **Do the hidden scenes have the same channels** (label, canny, depth, instance segmentation in the exact-legend-colour
+  format)? Yes.
+- **Is the 26/27 Oct re-render of scenes 00000-00029 final?** No: "those will be updated soon". Everything measured or
+  fitted on 0-29 (official evaluator, mask check, camera/LED models, fine-tune) has to be re-checked when it lands.
+
 ## Already answered (2026-10-14, Lev)
 
 - SAM is an optimisation objective plus manual review, with no fixed threshold.
