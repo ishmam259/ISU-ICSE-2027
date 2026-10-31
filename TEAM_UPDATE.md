@@ -1,4 +1,21 @@
-# Team update: Ishmam (updated 2026-10-30)
+# Team update: Ishmam (updated 2026-10-31)
+
+## Farhan (FYI, no tasks): submission translator on seed1, and a Track B routing fix (2026-10-31)
+
+Nothing for you to do here.
+
+1. **Track A submission folder now runs seed1** (`42d9e6e`, `track_a/submission/README.md`). Docker offline run of all
+   1,000 scenes (kit `translate_cli.py`, `--network none --read-only`): 0.57 s/scene, 0.30/255 from
+   `shared/f1cand_seed1_1000/`, no fallbacks. The first full run stopped at scene 927: the translator kept about
+   7.5 MB per scene (sim2real's `lru_cache`s and the scene files in `/tmp`, which is RAM in the container). It now
+   frees them after every scene; the output is unchanged.
+2. **Track B: the VLM now only answers on real photos and garage renders** (`dad453d`, `track_b/README.md`). On renders
+   60-1029 the classifier alone gets driver emotion and phone 100% right; InternVL3-2B got 84.4% and 98.2%. On the garage
+   renders 0-29 it's the other way round (classifier phone 16/30, VLM 29/30), so a small garage gate on the
+   classifier's features sends those to the VLM. Official evaluator, 1,000 synthetic scenes: 98.9% → 99.99% feature
+   accuracy, 0.44 → 0.06 s/image. Real 0-29 unchanged (96.8% leave one driver out). The withheld Track B test is 500
+   synthetic images + real 30-59, so this is most of the score.
+3. **Next (mine):** the Track B Docker image.
 
 ## Farhan: your 28 Oct-3 Nov list is done, thanks; seed1 is the candidate; F2 result (2026-10-30, evening)
 
