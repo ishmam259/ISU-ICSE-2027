@@ -1,6 +1,6 @@
 # 8 Efficiency
 
-*Draft 2, 2026-10-31. Owner: Ishmam Tahmid. Measured on the submitted Track A generator (`f1cand_seed1`, cabin light
+*Draft 3, 2026-10-31. Owner: Ishmam Tahmid. Measured on the submitted Track A generator (`f1cand_seed1`, cabin light
 1.2x, section 4.8) unless stated. "Laptop GPU" is a 6 GB consumer laptop GPU; the organisers' leaderboard uses an
 NVIDIA L4 (24 GB) and the final timing a `g6e.2xlarge` (NVIDIA L40S), so our absolute numbers are indicative only.*
 
@@ -30,7 +30,8 @@ objectives (EVALUATION_GUIDE, "Generation time"). Three consequences shaped our 
 | Docker, laptop GPU, official restrictions | 1 | 1.4 s | 9.7 s | 9.7 s |
 | Docker, laptop GPU, official restrictions | 30 | 16.1 s | 29.8 s | **0.99 s** |
 | Docker, laptop GPU, official restrictions | 1,000 | 547.6 s | 799 s | 0.80 s |
-| Same, inputs passed in memory (8.3, submitted version) | 1,000 | 216.5 s | 481 s | **0.48 s** |
+| Same, inputs passed in memory (8.3) | 1,000 | 216.5 s | 481 s | 0.48 s |
+| Same, plus cached camera noise/vignette and faster lookups (8.3, submitted version) | 1,000 | 169.0 s | 430 s | **0.43 s** |
 | In-process, laptop CPU only (no GPU) | 30 | 26.9 s | - | 0.90 s (translate only) |
 
 "Official restrictions": the kit's local test command, `--network none --read-only --tmpfs /tmp --user 1000:1000
@@ -40,7 +41,7 @@ scene count. The 1.0x light build in Docker took 959 s for 1,000 scenes; the 1.2
 difference; the light change itself is one multiplication per pixel.
 
 **Limits.** The run has 2 hours for all scenes including loading, 14 GB of RAM and 4 CPU cores. At the laptop's
-0.8 s/scene that is room for about 9,000 scenes (about 15,000 at 0.48 s). Container memory stays flat at about 1.0 GB over 1,000 scenes: the
+0.8 s/scene that is room for about 9,000 scenes (about 16,000 at 0.43 s). Container memory stays flat at about 1.0 GB over 1,000 scenes: the
 first full Docker run grew by 7.5 MB per scene (per-scene caches and scene files in `/tmp`, which is RAM in the
 container) and stopped at scene 927 on an 8 GB machine, so the translator now frees both after every scene (4.5).
 
@@ -74,6 +75,12 @@ GPU timers:
   CPU. In Docker on all 1,000 scenes: translate 547.6 → 216.5 s, wall clock 799 → 481 s (0.48 s/scene), every image
   pixel-identical to the previous Docker run, memory flat at 0.95-0.97 GB. The rest of the wall clock (about 265 s) is
   the kit's own reading of the inputs and writing of the outputs, plus container start.
+- **Then the stages themselves, all exact.** The camera model drew its sensor noise (fixed seed) and computed its
+  vignette for every scene although both are the same for every image of a size; they are now computed once (62 -> 21
+  ms per scene). The legend lookup uses `searchsorted` instead of `np.unique` and the protection mask `bincount`.
+  In-process on the laptop GPU: 0.268 -> 0.193 s/scene, outputs bit-identical on 62 scenes (GPU and CPU). In Docker on
+  all 1,000 scenes (with the belt guard of 4.8, which remakes 19 scenes): translate 169.0 s, wall clock 430 s
+  (0.43 s/scene). The kit's own I/O and container start are now about 60% of the wall clock.
 
 ## 8.4 Design choices made for speed
 

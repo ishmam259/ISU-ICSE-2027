@@ -14,6 +14,8 @@ appearance only, never geometry.
                  fitted with fit_led_model and painted with add_led_dots
 """
 
+import functools
+
 import cv2
 import numpy as np
 
@@ -80,16 +82,28 @@ def fit_camera_model(data_dir, stems, n_bins=16):
     return {"lut": lut, "vignette": vignette, "blur_sigma": blur_sigma, "noise": noise, "jpeg_quality": 85}
 
 
+@functools.lru_cache(maxsize=4)
+def _vignette_gain(shape, vignette):
+    return np.clip(np.polyval(np.frombuffer(vignette), radial_grid(shape) ** 2), 0.3, 1.3)[..., None]
+
+
+@functools.lru_cache(maxsize=2)
+def _sensor_noise(shape, seed, noise, dtype):
+    """The same for every image of a size, model and seed, so it is drawn once (2026-10-31: 44 ms/scene saved)."""
+    out = np.random.default_rng(seed).normal(0, 1, shape).astype(np.float32) * np.frombuffer(noise, dtype)
+    out.setflags(write=False)
+    return out
+
+
 def apply_camera(img, cam, seed=0):
     out = np.stack([cam["lut"][c][img[..., c]] for c in range(3)], -1).astype(np.float32)
-    gain = np.polyval(cam["vignette"], radial_grid(img.shape) ** 2)
-    out *= np.clip(gain, 0.3, 1.3)[..., None]
+    out *= _vignette_gain(img.shape, np.asarray(cam["vignette"], np.float64).tobytes())
     if cam["blur_sigma"]:
         out = cv2.GaussianBlur(out, (0, 0), cam["blur_sigma"])
     if cam.get("sharpen"):
         out += cam["sharpen"] * (out - cv2.GaussianBlur(out, (0, 0), 1.0))
-    rng = np.random.default_rng(seed)
-    out += rng.normal(0, 1, out.shape).astype(np.float32) * cam["noise"]
+    noise = np.asarray(cam["noise"])
+    out += _sensor_noise(out.shape, seed, noise.tobytes(), noise.dtype.str)
     out = np.clip(out, 0, 255).astype(np.uint8)
     _, buf = cv2.imencode(".jpg", out[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, cam["jpeg_quality"]])
     return cv2.imdecode(buf, cv2.IMREAD_COLOR)[..., ::-1].copy()

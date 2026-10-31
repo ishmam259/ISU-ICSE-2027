@@ -127,10 +127,10 @@ def class_mask(classes, names):
 def _protect_mask_cached(data_dir, stem, max_area, min_pixels, feather):
     seg = _seg_image(data_dir, stem)
     q = seg.astype(np.int32) // 6
-    packed = ((q[..., 0] << 16) | (q[..., 1] << 8) | q[..., 2]).ravel()  # 1-D unique is much faster
-    _, inv, counts = np.unique(packed, return_inverse=True, return_counts=True)
+    packed = ((q[..., 0] << 16) | (q[..., 1] << 8) | q[..., 2]).ravel()
+    counts = np.bincount(packed)[packed]  # pixels sharing each pixel's colour (as np.unique's counts, faster)
     small = (counts >= min_pixels) & (counts <= max_area * packed.shape[0])
-    mask = small[inv].reshape(seg.shape[:2]) | class_mask(class_map(data_dir, stem), PROTECTED_CLASSES)
+    mask = small.reshape(seg.shape[:2]) | class_mask(class_map(data_dir, stem), PROTECTED_CLASSES)
     mask = cv2.dilate(mask.astype(np.uint8), np.ones((5, 5), np.uint8))
     out = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), feather)
     out.setflags(write=False)

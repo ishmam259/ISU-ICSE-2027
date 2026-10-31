@@ -1,5 +1,5 @@
 """IUT_event_horizon Track A translator: F1 round-2 student (GAN fine-tune on real photos 0-29, seed 1), camera blur off,
-Farhan's E1.10 shirts, cabin light 1.2x (R1).
+Farhan's E1.10 shirts, cabin light 1.2x (R1), belt guard.
 
 The same generator as `make_submission --method v3e --shirt-e110` (track_a/sim2real/pipeline2.pipeline2_v3d).
 For every scene the inputs from auxiliary_data (render, canny, depth, instance_seg) and the class mask decoded from
@@ -44,6 +44,7 @@ WEIGHTS = HERE / "weights"
 STUDENT = "gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt"  # the candidate since 2026-10-30 (shared/f1cand_seed1_1000/)
 SEED = 0
 LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
+BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is made again at this light; never in 0-29
 
 
 class IUTTranslator(Translator):
@@ -54,7 +55,9 @@ class IUTTranslator(Translator):
         self.led = load_led_model(WEIGHTS / "led_model_first30.npz")
         self.seg_model = json.loads((seg_decode_rt.OUT / "seg_model.json").read_text())
         legend = json.loads((seg_decode_rt.OUT / "instance_seg_class_map.json").read_text())
-        self.legend = {(c["color_rgb"][0] << 16) | (c["color_rgb"][1] << 8) | c["color_rgb"][2]: c["id"] for c in legend}
+        keys = {(c["color_rgb"][0] << 16) | (c["color_rgb"][1] << 8) | c["color_rgb"][2]: c["id"] for c in legend}
+        self.legend_keys = np.array(sorted(keys), np.int64)
+        self.legend_ids = np.array([keys[k] for k in self.legend_keys], np.uint8)
         self.root = Path(tempfile.mkdtemp(prefix="iut_"))
         self.data = self.root / "data"
         self.masks = self.root / "masks_v2"
@@ -67,8 +70,8 @@ class IUTTranslator(Translator):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
         a = np.asarray(segmentation.convert("RGB")).astype(np.int64)
         key = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
-        uniq, inv = np.unique(key.ravel(), return_inverse=True)
-        ids = np.array([self.legend.get(int(k), 255) for k in uniq], np.uint8)[inv].reshape(key.shape)
+        pos = np.searchsorted(self.legend_keys, key).clip(0, len(self.legend_keys) - 1)  # faster than np.unique, same ids
+        ids = np.where(self.legend_keys[pos] == key, self.legend_ids[pos], 255).astype(np.uint8)
         if (ids == 255).mean() <= 0.001:
             ids[ids == 255] = 0  # background, as in masks_v3
             return ids
@@ -112,7 +115,7 @@ class IUTTranslator(Translator):
                  np.asarray(aux["segmentation"].convert("RGB")))
         self.put(self.masks / f"{stem}_mask.png", self.decode(label, aux["segmentation"]))
         out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True,
-                           light_gain=LIGHT_GAIN)
+                           light_gain=LIGHT_GAIN, belt_guard=BELT_GUARD)
         return Image.fromarray(out)
 
 

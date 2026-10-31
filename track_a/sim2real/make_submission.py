@@ -93,6 +93,8 @@ def main():
                         help="v3e: Farhan's E1.10 shirt rule (black shirt on belt scenes, maroon dropped)")
     parser.add_argument("--light-gain", type=float, default=1.0,
                         help="v3d/v3e: scale the per-scene cabin light level (capped at 1.0); 1.2 = R1, 2026-10-31")
+    parser.add_argument("--belt-guard", type=float, default=0.0,
+                        help="v3e: remake a scene whose belt turns invisible at this light gain (1.6; 0 = off), 2026-10-31")
     parser.add_argument("--hardware", default="gpu", help="label written to generation_times.json")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
@@ -151,7 +153,7 @@ def main():
         shadow = tuple(float(v) for v in args.grain_shadow.split(",")) if args.grain_shadow else None
         translate = lambda stem: pipeline2_v3d(  # noqa: E731
             net, camera, led, data_dir, stem, seed=args.seed, shirt=args.method, grain=args.grain, grain_shadow=shadow,
-            e110=args.shirt_e110, light_gain=args.light_gain,
+            e110=args.shirt_e110, light_gain=args.light_gain, belt_guard=args.belt_guard,
         )
     else:
         from .pipeline1 import load_sd_pipeline, pipeline1

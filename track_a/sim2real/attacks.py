@@ -216,6 +216,43 @@ def shirt_e110(stem, colour, belt):
     return colour
 
 
+def belt_visibility(img, belt, band=24, px_dist=20.0, ring_frac=0.25):
+    """Fraction of 24-row bands of the belt that stand out from a thin ring around it: Farhan's validity check
+    (farhan/Scripts/validity_check.py, _belt_visibility, lev2026 thresholds), which flags a belt below 0.5.
+    Each ring pixel is compared with the colour of the nearest belt pixel; a band is visible when >= 25% of its ring
+    differs by >= 20 (RGB distance)."""
+    from scipy import ndimage as ndi
+
+    ys, xs = np.nonzero(belt)
+    if not len(ys):
+        return 1.0
+    # Work in the belt's bounding box (+8 px): the ring and every belt pixel are inside it, so the result is the same
+    y0, y1, x0, x1 = max(ys.min() - 8, 0), ys.max() + 9, max(xs.min() - 8, 0), xs.max() + 9
+    img, belt = img[y0:y1, x0:x1], belt[y0:y1, x0:x1]
+    band_off = y0  # bands stay aligned to the full image's rows
+
+    def grow(m, r):
+        return cv2.dilate(m.astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)) > 0
+
+    def shrink(m, r):
+        return ~grow(~m, r)
+
+    core = shrink(belt, 2)
+    core = core if core.sum() >= 30 else (shrink(belt, 1) if shrink(belt, 1).sum() >= 30 else belt)
+    ring = grow(belt, 4) & ~grow(belt, 1) & ~belt
+    if not ring.any() or not core.any():
+        return 1.0
+    a = img.astype(np.float32)
+    idx = ndi.distance_transform_edt(~core, return_distances=False, return_indices=True)
+    ys, xs = np.nonzero(ring)
+    d = np.linalg.norm(a[ys, xs] - a[idx[0][ys, xs], idx[1][ys, xs]], axis=1)
+    rows = (ys + band_off) // band
+    vis = [float((d[rows == b] >= px_dist).mean()) >= ring_frac for b in np.unique(rows) if (rows == b).sum() >= 30]
+    if not vis:
+        return float(float((d >= px_dist).mean()) >= ring_frac)
+    return float(np.mean(vis))
+
+
 def scene_variation(stem):
     """Shirt colour, cabin light level, left/right falloff and colour temperature for one scene."""
     rng = np.random.default_rng(zlib.crc32(stem.encode()))

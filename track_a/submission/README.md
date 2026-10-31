@@ -5,7 +5,7 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 
 | File | What |
 |---|---|
-| `translator.py` | Runs the candidate `f1cand_seed1` (student `gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt`, the F1 round-2 GAN fine-tune; `sim2real.pipeline2.pipeline2_v3d`, `shirt="v3e"`, `e110=True`, `light_gain=1.2`, seed 0) from `auxiliary_data`. It reads no real photos and downloads nothing. Masks: exact legend colours (masks_v3, the format since 17 Oct); an image with more than 0.1% unmatched pixels is old-format and goes to `seg_decode_rt.py`. Any exception in a scene returns the render unchanged, so one scene can't stop the evaluation. |
+| `translator.py` | Runs the candidate `f1cand_seed1` (student `gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt`, the F1 round-2 GAN fine-tune; `sim2real.pipeline2.pipeline2_v3d`, `shirt="v3e"`, `e110=True`, `light_gain=1.2`, `belt_guard=1.6`, seed 0) from `auxiliary_data`. It reads no real photos and downloads nothing. Masks: exact legend colours (masks_v3, the format since 17 Oct); an image with more than 0.1% unmatched pixels is old-format and goes to `seg_decode_rt.py`. Any exception in a scene returns the render unchanged, so one scene can't stop the evaluation. |
 | `seg_decode_rt.py` | Copy of Farhan's masks_v2 decoder (`farhan/Scripts/seg_decode.py`) that takes the label and instance_seg image directly; only used for old-format PNGs |
 | `assets/` | The decoder's colour table, fitted model and class map (copied from masks_v2 and the dataset) |
 | `check_decoder.py` | Checks `seg_decode_rt.py` against masks_v2 (old-format PNGs): identical on scenes 0-29 of the old renders (2026-10-26) |
@@ -58,6 +58,24 @@ under the paths the generator reads instead of writing PNGs to `/tmp` (only the 
 GPU, 62 scenes: 0.461 → 0.268 s/scene, bit-identical on GPU and CPU. Docker offline run of all 1,000 scenes, same
 restrictions: 216.5 s to translate (0.22 s/scene, was 547.6 s), 481 s in all (was 799 s), all 1,000 images
 pixel-identical to the R1 Docker run, memory flat at 0.95-0.97 GB (`ISU_artifacts_private/docker_test_io/`).
+
+2026-10-31, **belt guard and faster stages**:
+- belt guard (`BELT_GUARD = 1.6`; `pipeline2_v3d(..., belt_guard=1.6)`, `make_submission --belt-guard 1.6`): Farhan's mask
+  check flagged 43 driver belts, all on drivers whose shirt is already black in the render (we never repaint those);
+  24 of them are flagged on the untouched render too. In the other 19 our low light took a borderline belt under the
+  check's threshold, so when the generated belt is invisible (`attacks.belt_visibility`, a port of the check's test,
+  identical on all 458 belt scenes) but the render's is not, the scene is made again at light 1.6. It fires on 19 of
+  1,000 scenes and on none of 0-29, so the scored scenes are unchanged. Mask check: 74 flagged (was 91), low belts 25
+  (the untouched renders: 26). The other flags fail only contrast_keep (edges 0.85-0.98): the low light lowers an
+  object's contrast, an appearance change;
+- exact speed-ups: the camera model's vignette and sensor noise are the same for every scene (fixed seed) and are now
+  computed once (62 -> 21 ms), the legend lookup uses `searchsorted` and the protection mask `bincount`;
+- Docker offline, all 1,000 scenes, same restrictions: 169.0 s to translate (was 216.5 s), 430 s in all (0.43 s/scene,
+  was 481 s); only the 19 guarded scenes differ from the previous run, every other image is pixel-identical; memory
+  flat at about 1.0 GB (`ISU_artifacts_private/docker_test_v2/`);
+- odd inputs (15 cases: no canny/depth/segmentation/label/auxiliary data, label missing keys, RGBA, grayscale, JPEG,
+  1280x720, a 1920x1080 render with 960x540 channels, renamed and odd stems, an all-black render): no exception, always
+  an RGB image of the input's size; missing depth/segmentation/label or mismatched channel sizes return the render.
 
 Before R1, 2026-10-31, official evaluator (kit release-fixes `5bf384f`, Qwen fp32) on scenes 0-29, both on the same machine:
 

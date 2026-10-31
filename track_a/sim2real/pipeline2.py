@@ -26,11 +26,11 @@ import torch.nn.functional as F
 import torchvision
 from PIL import Image
 
-from .attacks import (INPUT_ATTACKS, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light, scene_variation,
-                      sensor_grain, shirt_e110, varied_light)
+from .attacks import (INPUT_ATTACKS, attack_dark_shirt, attack_dark_shirt_v3e, attack_low_light, belt_visibility,
+                      scene_variation, sensor_grain, shirt_e110, varied_light)
 from .camera_model import apply_camera
 from .data import load_real, load_sim
-from .segmentation import class_map, load_canny, load_depth
+from .segmentation import class_map, class_mask, load_canny, load_depth
 
 # v3d: dark shirt only. v1/v3c also used suitcase_camo, which made a fixed feature hard to see
 TEACHER_INPUT_ATTACKS = ["dark_shirt"]
@@ -295,7 +295,7 @@ def pipeline2(net, camera, data_dir, stem, seed=0, use_camera=True, led=None, pr
 
 @torch.inference_mode()
 def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0.0, grain_shadow=None, e110=False,
-                  light_gain=1.0):
+                  light_gain=1.0, belt_guard=0.0):
     """The v3d generator: per-scene shirt colour -> student -> restore protected regions
     -> per-scene low light (level, falloff, colour temperature) -> camera model -> LED specks.
 
@@ -308,6 +308,10 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     e110=True applies Farhan's E1.10 shirt rule with shirt="v3e" (attacks.shirt_e110: black on belt scenes, no maroon).
     light_gain scales the per-scene cabin light level (capped at 1.0): 1.2 is the R1 setting (2026-10-31), which brings
     the image histogram closer to the real photos; 1.0 gives the builds before it.
+    belt_guard > 0 (off by default): when the driver wears a belt that stays visible in the render but not in the
+    output (attacks.belt_visibility < 0.5, the threshold of Farhan's validity check), the scene is made again with
+    light_gain=belt_guard. In 2026-10-31's build only drivers whose shirt is black in the render hit this (19 of 1,000
+    scenes at light 1.2; 1.6 brings 18 of them back); scenes 0-29 never do.
     """
     from .camera_model import add_led_dots
     from .segmentation import protect_mask
@@ -336,7 +340,13 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     if grain > 0:
         gen = sensor_grain(gen, var["exposure"], grain, seed, grain_shadow)
     gen = apply_camera(gen, camera, seed)
-    return add_led_dots(gen, led, seed)
+    gen = add_led_dots(gen, led, seed)
+    if belt_guard and shirt == "v3e" and label.get("driver_safety_belt") == "YES":
+        belt = class_mask(classes, ["driver_belt"])
+        if belt.sum() >= 150 and belt_visibility(gen, belt) < 0.5 <= belt_visibility(load_sim(data_dir, stem), belt):
+            return pipeline2_v3d(net, camera, led, data_dir, stem, seed=seed, shirt=shirt, grain=grain,
+                                 grain_shadow=grain_shadow, e110=e110, light_gain=belt_guard)
+    return gen
 
 
 # --- student v3 / v3b: EPE-style adversarial fine-tuning -------------------------
@@ -505,7 +515,7 @@ def _redness(x):
 
 def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path, out_path, clean_real=True,
                      steps=3000, batch=12, lr_g=5e-5, lr_d=2e-4, lambda_perc=0.5, lambda_adv=0.02, lambda_red=10.0,
-                     log=print, seed=0, keep=0.5, disc_kind="vgg", diffaug=False, r1=0.0, ema=0.0):
+                     log=print, seed=0, keep=0.5, disc_kind="vgg", diffaug=False, r1=0.0, ema=0.0, light_gain=0.0):
     """EPE-style fine-tune of a student.
 
     Defaults give v3c: clean_real=True removes LED specks from real photos (v3b) and lambda_red=10
@@ -516,6 +526,9 @@ def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path
     F1 round 2 (off by default, so the defaults are unchanged): disc_kind "dino" or "both" (DINOv2 heads, alone or
     with the VGG heads), diffaug (shift + cutout on real and fake patches, diff_augment), r1 (gamma of an R1 penalty
     on real patches) and ema (decay of an EMA copy of the student, which is then what gets saved).
+    light_gain > 0 (off by default): the cabin gain in front of the camera model is each scene's inference level and
+    left/right falloff (attacks.scene_variation, exposure x light_gain capped at 1.0, as in pipeline2_v3d) instead of
+    a fixed 0.55, so the discriminator sees the light the submission uses (1.2 since R1, 2026-10-31).
 
     Keep `real_stems` disjoint from the scenes used to compare methods (we trained the discriminator
     on 0-29 and compared on 30-59), since the realism metrics use the same real photos.
@@ -531,9 +544,16 @@ def train_student_v3(data_dir, teacher_dir, stems, real_stems, camera, init_path
     if clean_real:
         reals = [remove_red_specks(r) for r in reals]
     real = torch.from_numpy(np.stack(reals)).permute(0, 3, 1, 2).contiguous().cuda()
-    gain = torch.from_numpy(np.stack([
-        cv2.GaussianBlur(np.where(~class_mask(class_map(data_dir, s), ["exterior"]), 0.55, 1.0).astype(np.float32), (0, 0), 8)
-        for s in stems])).cuda()[:, None].half()
+    def cabin(s):
+        inside = ~class_mask(class_map(data_dir, s), ["exterior"])
+        if not light_gain:
+            return np.where(inside, 0.55, 1.0)
+        var = scene_variation(s)
+        side = 1.0 + var["side_light"] * np.linspace(-1, 1, inside.shape[1])[None, :]
+        return np.where(inside, min(1.0, var["exposure"] * light_gain) * side, 1.0)
+
+    gain = torch.from_numpy(np.stack([cv2.GaussianBlur(cabin(s).astype(np.float32), (0, 0), 8)
+                                      for s in stems])).cuda()[:, None].half()
     cam = DiffCamera(camera).cuda()
     # Matching uses the teacher target after the camera model, the closest proxy for the student output
     proxy = torch.stack([(cam(y[i:i + 1].float() / 255, gain[i:i + 1].float(), cam.vignette) * 255).round().byte()[0]

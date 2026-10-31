@@ -195,6 +195,16 @@ the clearer gains are SAM (+0.016) and, on Farhan's belt gate, fewer belts below
   fixed feature blend into the seat, so v3d dropped them (section 5).
 - **A bigger student or a cleaner teacher** (F3 in the fine-tune plan): not run; F1 showed realism gains had become
   small.
+- **GAN fine-tune with the submission's cabin light** (R2, 2026-10-31, session 45). Since R1 the cabin is lit at each
+  scene's level x1.2, but the fine-tune put a fixed 0.55 cabin gain in front of the camera model, so we trained with the
+  inference light instead (`train_student --light-gain 1.2`). Same 2-fold protocol, all builds at 1.2: held-out KID
+  0.1064 and 25/30 failures, against 0.1025 and 27/30 for the current recipe. Worse on both; not used.
+- **Wider per-scene variation for visual diversity** (2026-10-31, session 46), scenes 0-29, official evaluator: colour
+  temperature x1.6, light level 0.40-0.80 instead of 0.45-0.70, ten shirt colours instead of five, and all three
+  together. The combination kept the failures (28/30), raised CLIP diversity from 0.098 to 0.102 and KID from 0.0988 to
+  0.0968, but was worse on 10 of the 15 other realism metrics (FID 119.6 to 119.9, SAM IoU 0.695 to 0.689); the single
+  changes lost 1-3 failures. All differences are small, the variants were chosen on the same 30 images, and realism
+  weighs more than diversity in the tie-break, so the variation stays as it was.
 
 ## 4.7 Version history
 
@@ -224,6 +234,18 @@ improves KID (0.1005 to 0.0987), FID (121.1 to 119.5) and SAM IoU (0.679 to 0.69
 all 1,000 scenes from 107 to 91. A factor of 1.4 scored the best realism (16-metric proxy 0.81 vs 0.77) but 25/30
 failures; a 2-fold check on the 30 photos chose 1.4 on both halves, so the choice of 1.2 trades a little realism for
 the attack. Details: `track_a/submission/README.md`.
+
+### Belt guard (2026-10-31)
+
+Farhan's mask check (validity_v3) flagged 43 driver belts in the 1.2x build. All 43 are drivers whose shirt is already
+black in the render, which the shirt edit never repaints, and 24 of them are flagged on the untouched render as well:
+a black belt on a black shirt is nearly invisible, as in the real photos (section 2). In the other 19 our low light took
+a borderline belt under the check's threshold. The generator now measures the belt with the check's own test
+(`attacks.belt_visibility`, identical to `validity_check._belt_visibility` on all 458 belt scenes, 2 ms) and, when the
+generated belt is invisible but the render's is not, makes the scene again at light 1.6. This fires on 19 of 1,000
+scenes and on none of 0-29, so the scored scenes are unchanged; flags fall from 91 to 74 and low belts from 43 to 25
+(the untouched renders: 26). The remaining flags fail only the contrast test (edge correlation 0.85-0.98): the low
+light lowers an object's contrast against its surroundings, an appearance change the rules allow.
 
 ## 4.9 Models, pins and licences
 

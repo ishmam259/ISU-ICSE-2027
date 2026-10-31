@@ -46,6 +46,8 @@ def main():
     parser.add_argument("--diffaug", action="store_true", help="GAN fine-tune: shift + cutout on real and fake patches")
     parser.add_argument("--r1", type=float, default=0.0, help="GAN fine-tune: R1 penalty gamma on real patches (0 = off)")
     parser.add_argument("--ema", type=float, default=0.0, help="GAN fine-tune: save an EMA of the student with this decay (0 = off)")
+    parser.add_argument("--light-gain", type=float, default=0.0,
+                        help="GAN fine-tune: per-scene inference cabin light x this (1.2 = R1) instead of a fixed 0.55 (0 = off)")
     parser.add_argument("--v3c-from", metavar="CHECKPOINT",
                         help="instead of distilling, fine-tune this student into v3c (EPE-style GAN)")
     args = parser.parse_args()
@@ -79,7 +81,7 @@ def main():
         train_student_v3(data_dir, args.teacher_dir, train_stems, real_stems, camera, args.v3c_from, args.out,
                          steps=args.steps or 3000, seed=args.seed, lr_d=args.lr_d,
                          lambda_adv=args.lambda_adv, keep=args.keep, disc_kind=args.disc, diffaug=args.diffaug,
-                         r1=args.r1, ema=args.ema)
+                         r1=args.r1, ema=args.ema, light_gain=args.light_gain)
     else:
         print(f"Training the student on {len(train_stems)} scenes ({len(held_out)} paired scenes held out)")
         train_student(data_dir, args.teacher_dir, train_stems, args.out, steps=args.steps or 4000, seed=args.seed)
