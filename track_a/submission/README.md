@@ -107,19 +107,26 @@ written (`main` `1c96d19`, `release-fixes` `5bf384f`):
 - seeds: fixed, and every per-scene pick hashes the stem; renamed stems (`eval_00001`-`00003`, copies of 00060, 00500,
   01000) translate without fallback and differ from the same scenes under their own names by 2-4/255 (the stem-seeded
   shirt picks);
-- Docker, limits, offline, unprivileged, `/tmp` and memory: the 1,000-scene run above (959 s, so far inside 2 hours);
+- Docker, limits, offline, unprivileged, `/tmp` and memory: the 1,000-scene run above (959 s; per-scene limits below);
 - copy check on all 1,000 Docker outputs vs every real photo 0-29: max SSIM 0.458 (limit 0.75);
 - Farhan's mask check (masks_v3, validity_v3) on the Docker output: 108 of 1,000 flagged (0-29: 3/30), against 107
   (3/30) for the build; the 5 scenes that differ cross a threshold.
 
-Organiser answers (Discord, 2026-10-31): at most 100 hidden images, the 2-hour limit is only a safety cap, the hidden
+Time limits (kit main `7039980`, 2026-11-03, replacing the 2-hour limit for the whole run): 15 minutes to load the
+model, then at most 2 minutes per `translate()` call, timed by the runner from outside the container, one scene at a
+time; a call that raises or runs over keeps the simulated image, and after 3 restarts the rest stay untranslated. The
+preflight on `sample_00000` runs under the same limits and a rejection there uses up no evaluation. Ours: about 40 s to
+load, 0.25 s per scene in Docker on the laptop GPU (2026-11-04).
+
+Organiser answers (Discord, 2026-10-31): at most 100 hidden images, the 2-hour limit is only a safety cap (since replaced, above), the hidden
 scenes have the same channels (new segmentation format), and scenes 0-29 will be re-rendered again soon. When that
 lands, re-run on the new 0-29: the official evaluator, the mask check, the copy check and the Docker test, and check
 that the camera and LED models (fitted on 0-29 pairs) still match (`ORGANISER_QUESTIONS.md`). All of it, except the official
 evaluator (Qwen fp32 needs about 16 GB of GPU memory), is one command:
 `python track_a/submission/recheck.py --new-data data_new --download --docker --kit <starter kit> --out <dir>`.
 
-Left, all Ishmam's: the team id, installing `age`, encrypting, the PR (3 evaluations per track per 24 h). Deadline
+Submitted 2026-11-05 as team `team-3`: encrypted with the kit's `tools/encrypt_submission.py` (15 files, 93.8 MB, 2 parts)
+in the fork `ishmam259/Starterkit-ICSE-2027`, branch `team-3-track-a`, on kit main `5b304e5`; pull request isu-challenge/Starterkit-ICSE-2027#19. Deadline for the final
 27 Nov 2026 AoE.
 
 Don't encrypt or submit; Ishmam does that.

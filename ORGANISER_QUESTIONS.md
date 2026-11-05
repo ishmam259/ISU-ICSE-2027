@@ -27,7 +27,8 @@ The FAQ call didn't happen. These questions, plus the unanswered ones from the 2
 ## Answered 2026-10-31 (Discord, track-a-forum, Rifaath)
 
 - **How many hidden images, and the 2-hour limit:** at most 100 images. The 2-hour limit can change; it is a safety
-  cap for the evaluation runner and there will be ample time.
+  cap for the evaluation runner and there will be ample time. Replaced on 2026-11-03 by per-scene limits
+  (15 min loading, 2 min per Track A scene, 30 s per Track B image).
 - **Do the hidden scenes have the same channels** (label, canny, depth, instance segmentation in the exact-legend-colour
   format)? Yes.
 - **Is the 26/27 Oct re-render of scenes 00000-00029 final?** No: "those will be updated soon". Everything measured or

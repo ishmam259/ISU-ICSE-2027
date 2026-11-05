@@ -41,8 +41,9 @@ cost (container start, Python imports, loading three model files of 98 MB) at ab
 scene count. The 1.0x light build in Docker took 959 s for 1,000 scenes; the 1.2x run 799 s. We did not investigate the
 difference; the light change itself is one multiplication per pixel.
 
-**Limits.** The run has 2 hours for all scenes including loading (a safety cap that may change, organisers
-2026-10-31), 14 GB of RAM and 4 CPU cores; the hidden set has at most 100 images. **At that size**, Docker on the laptop
+**Limits.** Since 2026-11-03 the runner allows 15 minutes to load the model and then at most 2 minutes per
+`translate()` call, timed from outside the container one scene at a time (before: 2 hours for the whole run); 14 GB of
+RAM and 4 CPU cores; the hidden set has at most 100 images (organisers, 2026-10-31). We are far inside both limits. **At that size**, Docker on the laptop
 GPU with the submitted version: 48-50 s in all for 100 scenes (two runs), **0.49 s/scene**, of which 16.4 s is
 `translate()`, about 25 s the kit's own reading and writing of files, and about 8 s container start and model loading.
 The fixed part is about 16%; Python imports and loading leave at most 2-3 s to gain, so we stopped there. Container memory stays flat at about 1.0 GB over 1,000 scenes: the
