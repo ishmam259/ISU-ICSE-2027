@@ -175,5 +175,10 @@ model loading 27 s, 0.11 s/image, 201 s in all; 99.97% feature accuracy, 16,483 
 photos (the same 398/403 as above); no errors on the renders (`sample_00022` is right with the image's transformers
 4.57). Not yet checked: latency on the evaluation GPU.
 
+**Official result (2026-11-05, isu-challenge/Starterkit-ICSE-2027#20, team `iut-event-horizon`, NVIDIA L4, evaluator
+`7039980`):** 530 withheld images (30 real photos 30-59, 500 synthetic): feature accuracy 99.98% (10,747 of 10,749),
+exact match 99.62%; real 99.58% / exact 28 of 30; synthetic 100% / 100%; latency 0.094 s/image, runner 0.122 s/image,
+64.7 s in all; 0 timeouts, errors or missing answers.
+
 The leave-one-driver-out row is the honest estimate for real photos. Weakest features: `driver_emotion` (84-87%
 everywhere) and `suitcase_pose` (73% leave-one-driver-out).

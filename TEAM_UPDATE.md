@@ -1,4 +1,19 @@
-# Team update: Ishmam (updated 2026-10-31)
+# Team update: Ishmam (updated 2026-11-05)
+
+## Farhan (FYI, no tasks): both tracks submitted and scored (2026-11-05)
+
+Nothing for you to do here.
+
+- **Team id on the runner:** `iut-event-horizon` (PR folders `submissions/iut-event-horizon/track_a|track_b` in the
+  fork `ishmam259/Starterkit-ICSE-2027`). A first push under `team-3` was rejected for the path, before any evaluation.
+- **Track A** (PR 19, withheld 30-59): failures 23/30, KID 0.113, FID 129.8, SAM 0.719, CLIP 0.090, 0.53 s/scene.
+  The organisers' dry run with the untouched renders: 23/30, KID 0.131, FID 132.6, CLIP 0.071, 0.31 s/scene.
+- **Track B** (PR 20, 530 withheld images): feature accuracy 99.98%, real photos 99.58% (exact 28/30), synthetic
+  100%, 0.094 s/image.
+- **Kit changes (2026-11-03/04):** per-scene time limits (15 min loading, 2 min per Track A scene, 30 s per Track B
+  image, timed by the runner) replace the 2-hour limit; early rejections no longer use up an evaluation; fixed answer
+  options in the failure prompt; `evaluator_cli.py --data-dir`. Every push to a PR re-evaluates (3 per track per 24 h).
+- Details: `track_a/submission/README.md`, `track_b/README.md`.
 
 ## Farhan (FYI, no tasks): the submission now uses a 1.2x brighter cabin (R1, 2026-10-31)
 

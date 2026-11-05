@@ -125,8 +125,14 @@ that the camera and LED models (fitted on 0-29 pairs) still match (`ORGANISER_QU
 evaluator (Qwen fp32 needs about 16 GB of GPU memory), is one command:
 `python track_a/submission/recheck.py --new-data data_new --download --docker --kit <starter kit> --out <dir>`.
 
-Submitted 2026-11-05 as team `team-3`: encrypted with the kit's `tools/encrypt_submission.py` (15 files, 93.8 MB, 2 parts)
+Submitted 2026-11-05 as team `iut-event-horizon` (the id the runner uses; folder `submissions/iut-event-horizon/track_a`): encrypted with the kit's `tools/encrypt_submission.py` (15 files, 93.8 MB, 2 parts)
 in the fork `ishmam259/Starterkit-ICSE-2027`, branch `team-3-track-a`, on kit main `5b304e5`; pull request isu-challenge/Starterkit-ICSE-2027#19. Deadline for the final
 27 Nov 2026 AoE.
+
+**Official result (2026-11-05, withheld scenes 30-59, NVIDIA L4, evaluator `7039980`):** failures 23/30 (0.767),
+KID 0.1132, FID 129.8, SAM IoU 0.719, CLIP diversity 0.090, feature diversity 0.233, 0.53 s/scene (runner-timed, incl.
+loading), 0 untranslated, 0 timeouts. The organisers' dry run (untouched renders, SAM 1.0): 23/30, KID 0.1307, FID 132.6,
+CLIP 0.071, feature diversity 0.226, 0.31 s/scene. Same failures, better realism and diversity, slower. The realism gain
+is smaller than on 0-29 (KID 0.134 -> 0.099 there, 0.131 -> 0.113 here): the generator is fitted on 30 photos.
 
 Don't encrypt or submit; Ishmam does that.
