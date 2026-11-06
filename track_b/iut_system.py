@@ -5,7 +5,8 @@
   sim2real translations) and fine-tuned with the real photos 0-29 (30-59 are evaluation data, never used).
 - VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt on real photos (any
   image that isn't the 960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the
-  classifier's pooled features); the classifier answers everything else, and everything on the other renders.
+  classifier's pooled features); the classifier answers everything else, and everything on the other renders. On the
+  same images Qwen3-VL-4B then answers driver_emotion (2026-11-06).
   On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
   accuracy and 60.0% scene exact match on the 23 scored TRACK_B_FEATURES, against 92.1% / 26.7% for the classifier alone.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
@@ -44,6 +45,13 @@ VLM_PROMPT = (
     '"driver_emotion": "HAPPY" if the driver is smiling, else "SERIOUS"}'
 )
 VLM_FEATURES = ("driver_gender", "driver_phone", "driver_emotion")
+# driver_emotion on the VLM path comes from Qwen3-VL-4B (2026-11-06, session 49, real photos 0-29: 29/30 vs 26/30 for
+# InternVL3-2B's answer; garage renders 30/30 both): HAPPY when logit(HAPPY) - logit(SERIOUS) > 0 at the first answer
+# token. 2B + 4B peak at 12.7 GB on the GPU.
+EMO_NAME = "Qwen/Qwen3-VL-4B-Instruct"
+EMO_REVISION = "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+EMO_PROMPT = ("Is the driver (the person behind the steering wheel) smiling? Answer with one word: HAPPY if smiling, "
+              "SERIOUS if not.")
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
 
 
@@ -70,7 +78,7 @@ def _json_object(text: str) -> dict:
 
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True,
-                 garage_gate: str | Path | None = None):
+                 garage_gate: str | Path | None = None, emotion_vlm: bool = True):
         self.device = device
         self.space = json.loads(Path(space).read_text())
         self.net = TrackBNet(self.space)
@@ -79,11 +87,17 @@ class IUTSystem(ISUSystem):
         self.net.to(device).eval()
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
         self.vocabulary: dict[str, set] | None = None
-        self.vlm = self.processor = None
+        self.vlm = self.processor = self.emo_vlm = self.emo_processor = None
         if use_vlm:
             self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
             self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, revision=VLM_REVISION, torch_dtype=torch.bfloat16,
                                                                     device_map=device).eval()
+            if emotion_vlm:
+                self.emo_processor = AutoProcessor.from_pretrained(EMO_NAME, revision=EMO_REVISION)
+                self.emo_vlm = AutoModelForImageTextToText.from_pretrained(EMO_NAME, revision=EMO_REVISION,
+                                                                           torch_dtype=torch.bfloat16, device_map=device).eval()
+                tok = self.emo_processor.tokenizer
+                self.emo_ids = [tok.encode(w, add_special_tokens=False)[0] for w in ("HAPPY", "SERIOUS")]
 
     def set_prompt(self, prompt: str) -> None:
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
@@ -115,6 +129,16 @@ class IUTSystem(ISUSystem):
         answer = _json_object(self.processor.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True))
         return {k: str(answer[k]) for k in VLM_FEATURES if k in answer}
 
+    @torch.inference_mode()
+    def _emotion(self, image: Image.Image) -> str:
+        messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": EMO_PROMPT}]}]
+        inputs = self.emo_processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
+                                                        return_dict=True, return_tensors="pt").to(self.device)
+        if "pixel_values" in inputs:
+            inputs["pixel_values"] = inputs["pixel_values"].to(torch.bfloat16)
+        logits = self.emo_vlm(**inputs, logits_to_keep=1).logits[0, -1].float()
+        return "HAPPY" if float(logits[self.emo_ids[0]] - logits[self.emo_ids[1]]) > 0 else "SERIOUS"
+
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
             raise RuntimeError("Prompt not set. Call set_prompt() first.")
@@ -126,7 +150,13 @@ class IUTSystem(ISUSystem):
             for k, v in self._ask_vlm(image).items():
                 if normalize(v) in self.vocabulary.get(k, ()):  # an answer outside the options keeps the classifier's
                     pred[k] = v
+            if self.emo_vlm is not None and "driver_emotion" in self.vocabulary:
+                try:
+                    pred["driver_emotion"] = self._emotion(image)
+                except Exception:  # noqa: BLE001 - e.g. out of memory: keep InternVL3-2B's answer
+                    pass
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:
-        return "IUT_event_horizon: ConvNeXt-T multi-head + " + (VLM_NAME if self.vlm is not None else "no VLM")
+        name = "IUT_event_horizon: ConvNeXt-T multi-head + " + (VLM_NAME if self.vlm is not None else "no VLM")
+        return name + (" + " + EMO_NAME if self.emo_vlm is not None else "")

@@ -1,8 +1,8 @@
 """IUT_event_horizon Track B submission: `create_system(device)` for the official evaluation.
 
 The system is `iut_system.IUTSystem` (copied next to this file by build_folder.py): a ConvNeXt-T multi-head classifier,
-plus InternVL3-2B for driver phone and emotion on real photos and garage renders. Files next to this one:
-iut_system.py, weights/ (trackb_b16_ft30_fp16.pt, b1_space.json, garage_gate.json). InternVL3-2B is downloaded
+plus InternVL3-2B for driver phone and Qwen3-VL-4B for driver emotion on real photos and garage renders. Files next to this one:
+iut_system.py, weights/ (trackb_b16_ft30_fp16.pt, b1_space.json, garage_gate.json). Both VLMs are downloaded
 into the image by the Dockerfile; nothing is downloaded at run time.
 """
 
