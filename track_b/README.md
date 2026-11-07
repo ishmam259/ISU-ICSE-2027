@@ -182,3 +182,13 @@ exact match 99.62%; real 99.58% / exact 28 of 30; synthetic 100% / 100%; latency
 
 The leave-one-driver-out row is the honest estimate for real photos. Weakest features: `driver_emotion` (84-87%
 everywhere) and `suitcase_pose` (73% leave-one-driver-out).
+
+**Resubmissions (PR 20).** 2026-11-06: Qwen3-VL-4B (rev `ebb281ec`) answers `driver_emotion` on the VLM path from the
+first-token logit HAPPY − SERIOUS (real 0-29 emotion 26/30 → 29/30; peak GPU 12.8 GB). 2026-11-07: three belt-only
+ConvNeXt-Ts (seeds 0-2, ImageNet init, 6 epochs) on the crop (0.40, 0.15, 1.0, 1.0) of the image at 448×352 answer
+`driver_safety_belt` on the VLM path, YES when their mean logit > 0. Real 0-29 leave one driver out: 28/30 (seeds 28, 27,
+28) vs 26/30 for the classifier; renders 0-29 and 510 held-out renders all right. The deployed weights are trained on
+all renders and real 0-29 (`belt_crop_s{0,1,2}_fp16.pt`, sha256 in `submission/build_folder.py`). Leave-one-driver-out
+understates the deployed models (it predicts ~8 wrong features on 30 photos; the official run had 2), so the gain on
+the withheld photos may be small. Tried and dropped: crop models for `suitcase_pose` (10/15 vs 11/15) and
+`driver_phone` (25/30 vs the VLM's 29/30); InternVL3-2B asked about the belt (margins too small).

@@ -1,6 +1,6 @@
 """Assemble the Track B submission folder from the repo and the weight files, and check the weight files' sha256.
 
-    python track_b/submission/build_folder.py --weights <folder with the three weight files> \
+    python track_b/submission/build_folder.py --weights <folder with the weight files> \
         [--out track_b/submissions/IUT_event_horizon]
 
 The output folder (gitignored) is what gets built with Docker, tested with the starter kit's EvaluatorTrackB and
@@ -16,6 +16,10 @@ WEIGHTS = {
     "trackb_b16_ft30_fp16.pt": "a5ee277d6af9df71c29449926bf4ceba75678a79442b2b1a51d6d0bcb6c5cc89",  # fine-tuned on real 0-29
     "b1_space.json": "788a232ed91df794b79aa461e03cda0fcb2339057bc09acabab63bf1eb622b11",
     "garage_gate.json": "6c1055917a59d732cbb558ba50ea43e4465e5694698621624e29384a05541356",  # 2026-10-31
+    # belt-only ConvNeXt-Ts on the driver-torso crop, seeds 0-2, trained on all renders + real 0-29 (2026-11-07)
+    "belt_crop_s0_fp16.pt": "4872282624259faef589858436bf9f5576d686b12438aff8ddaac8a8202c4ba0",
+    "belt_crop_s1_fp16.pt": "ab1e24008197a8ed9d6feb5c972e020e0273dc9cafa3069f5660745f8919056f",
+    "belt_crop_s2_fp16.pt": "3f55edf382b7854ed9cb519d85ff1f6b87678d6122ba1b6890a2442bb845feaa",
 }
 
 

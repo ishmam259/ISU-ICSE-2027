@@ -1,4 +1,15 @@
-# Team update: Ishmam (updated 2026-11-05)
+# Team update: Ishmam (updated 2026-11-07)
+
+## Farhan (FYI, no tasks): Track B resubmitted twice (2026-11-06/07)
+
+Nothing for you to do here.
+
+- **2026-11-06:** Qwen3-VL-4B answers `driver_emotion` on the VLM path (real photos, garage renders). Real 0-29:
+  emotion 26/30 → 29/30.
+- **2026-11-07:** three belt-only ConvNeXt-Ts on a fixed driver-torso crop answer `driver_safety_belt` on the same path.
+  Real 0-29 leave one driver out: 28/30 vs 26/30 for the classifier (its errors were all black shirts). Renders unchanged.
+  Docker offline test passed; weights are 3 × 56 MB in the submission folder (223 MB).
+- Both pushed to PR 20; the result will be posted on the PR. Details: `track_b/README.md`.
 
 ## Farhan (FYI, no tasks): both tracks submitted and scored (2026-11-05)
 

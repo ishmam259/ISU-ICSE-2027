@@ -53,6 +53,11 @@ EMO_REVISION = "ebb281ec70b05090aa6165b016eac8ec08e71b17"
 EMO_PROMPT = ("Is the driver (the person behind the steering wheel) smiling? Answer with one word: HAPPY if smiling, "
               "SERIOUS if not.")
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
+# driver_safety_belt on the VLM path comes from belt-only ConvNeXt-Ts on a fixed driver-torso crop (2026-11-07, session 55):
+# real photos 0-29 leave-one-driver-out 28/30 (seeds 28, 27, 28; mean of 3 seeds 28/30) vs 26/30 for the classifier;
+# renders 0-29 and 510 held-out renders all right. Answer: YES when the mean logit of the seeds > 0.
+BELT_TORSO = (0.40, 0.15, 1.0, 1.0)  # x0, y0, x1, y1 as fractions of the image
+BELT_SIZE = (448, 352)
 
 
 class TrackBNet(nn.Module):
@@ -68,6 +73,12 @@ class TrackBNet(nn.Module):
         return (outs, f) if with_features else outs
 
 
+def _belt_net() -> nn.Module:
+    m = torchvision.models.convnext_tiny()
+    m.classifier[2] = nn.Linear(768, 1)
+    return m
+
+
 def _json_object(text: str) -> dict:
     try:
         out = json.loads(text[text.index("{"):text.rindex("}") + 1])
@@ -78,7 +89,8 @@ def _json_object(text: str) -> dict:
 
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True,
-                 garage_gate: str | Path | None = None, emotion_vlm: bool = True):
+                 garage_gate: str | Path | None = None, emotion_vlm: bool = True,
+                 belt_weights: list[str | Path] | tuple = ()):
         self.device = device
         self.space = json.loads(Path(space).read_text())
         self.net = TrackBNet(self.space)
@@ -87,6 +99,11 @@ class IUTSystem(ISUSystem):
         self.net.to(device).eval()
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
         self.vocabulary: dict[str, set] | None = None
+        self.belt_nets = []
+        for path in belt_weights:
+            m = _belt_net()
+            m.load_state_dict({k: v.float() for k, v in torch.load(path, map_location="cpu").items()})
+            self.belt_nets.append(m.to(device).eval())
         self.vlm = self.processor = self.emo_vlm = self.emo_processor = None
         if use_vlm:
             self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
@@ -117,6 +134,17 @@ class IUTSystem(ISUSystem):
             logit = float(f.float()[0].cpu().numpy() @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
             garage = 1 / (1 + np.exp(-logit)) >= self.gate["threshold"]
         return {k: self.space[k][int(o.argmax(1))] for k, o in zip(self.space, outs)}, garage
+
+    @torch.inference_mode()
+    def _belt(self, image: Image.Image) -> str:
+        w, h = image.size
+        box = (int(BELT_TORSO[0] * w), int(BELT_TORSO[1] * h), int(BELT_TORSO[2] * w), int(BELT_TORSO[3] * h))
+        rgb = np.asarray(image.convert("RGB").crop(box).resize(BELT_SIZE, Image.Resampling.BILINEAR))
+        x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
+        x = (x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)
+        with torch.autocast("cuda", dtype=torch.float16, enabled=x.is_cuda):
+            logit = sum(float(m(x).float()) for m in self.belt_nets) / len(self.belt_nets)
+        return "YES" if logit > 0 else "NO"
 
     @torch.inference_mode()
     def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
@@ -155,8 +183,14 @@ class IUTSystem(ISUSystem):
                     pred["driver_emotion"] = self._emotion(image)
                 except Exception:  # noqa: BLE001 - e.g. out of memory: keep InternVL3-2B's answer
                     pass
+            if self.belt_nets and "driver_safety_belt" in self.vocabulary:
+                try:
+                    pred["driver_safety_belt"] = self._belt(image)
+                except Exception:  # noqa: BLE001 - keep the classifier's answer
+                    pass
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:
         name = "IUT_event_horizon: ConvNeXt-T multi-head + " + (VLM_NAME if self.vlm is not None else "no VLM")
-        return name + (" + " + EMO_NAME if self.emo_vlm is not None else "")
+        name += " + " + EMO_NAME if self.emo_vlm is not None else ""
+        return name + (f" + belt-crop ConvNeXt-T x{len(self.belt_nets)}" if self.belt_nets else "")
