@@ -1,8 +1,15 @@
 # Team update: Ishmam (updated 2026-11-07)
 
-## Farhan (FYI, no tasks): Track B resubmitted twice (2026-11-06/07)
+## Farhan (FYI, no tasks): Track B resubmitted three times (2026-11-06/07)
 
 Nothing for you to do here.
+
+- **2026-11-07, third push:** the belt crop below scored worse officially (99.97%, real exact 27/30 vs 28/30), so it is
+  removed again. New: Qwen3-VL-4B also answers `driver_phone` on the VLM path, YES when its first-token logit YES − NO
+  is above −13. Same 29/30 as InternVL3-2B on real 0-29 (only 01 wrong: the phone is below the frame), but with an
+  8.6-logit gap instead of a fraction of a logit; InternVL's phone answer even flipped on a garage render between two
+  torch builds. End to end with the evaluation image's transformers 4.57.6: real 0-29 476/478, garage renders 478/478,
+  outdoor renders 2061/2061, peak GPU 12.8 GB. Submission folder 56 MB.
 
 - **2026-11-06:** Qwen3-VL-4B answers `driver_emotion` on the VLM path (real photos, garage renders). Real 0-29:
   emotion 26/30 → 29/30.

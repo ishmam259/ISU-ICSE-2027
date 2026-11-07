@@ -6,7 +6,8 @@
 - VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt on real photos (any
   image that isn't the 960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the
   classifier's pooled features); the classifier answers everything else, and everything on the other renders. On the
-  same images Qwen3-VL-4B then answers driver_emotion (2026-11-06).
+  same images Qwen3-VL-4B then answers driver_emotion (2026-11-06) and driver_phone (2026-11-07), from its first-token
+  logits; InternVL3-2B's answer is kept for driver_gender.
   On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
   accuracy and 60.0% scene exact match on the 23 scored TRACK_B_FEATURES, against 92.1% / 26.7% for the classifier alone.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
@@ -52,12 +53,18 @@ EMO_NAME = "Qwen/Qwen3-VL-4B-Instruct"
 EMO_REVISION = "ebb281ec70b05090aa6165b016eac8ec08e71b17"
 EMO_PROMPT = ("Is the driver (the person behind the steering wheel) smiling? Answer with one word: HAPPY if smiling, "
               "SERIOUS if not.")
+# driver_phone on the VLM path from Qwen3-VL-4B too (2026-11-07): YES when logit(YES) - logit(NO) > PHONE_THRESHOLD.
+# Real photos 0-29: phones in view score +3.9 to +17.5, phones held low and half hidden about -8 (scenes 02, 24), no
+# phone -17.1 to -21.9; -13 sits in the middle of that gap (8.6 logits wide). Same 29/30 as InternVL3-2B's answer (only
+# scene 01 wrong, the phone is below the frame) but with a wide margin instead of a fraction of a logit. Garage renders
+# 0-29: phones >= +6.5, no phone <= -19.2. Again with this image's transformers 4.57.6 (identical processor output):
+# real 02 -7.2, 24 -8.8, no phone <= -17.0; garage renders phones >= +6.2, no phone <= -19.4; real 0-29 476/478 and
+# garage renders 478/478 features end to end, peak 12.8 GiB. InternVL3-2B's phone answer on garage render 22 flips with
+# the torch build (YES on one, NO on another), the margin problem this replaces.
+PHONE_PROMPT = ("Is the driver (the person behind the steering wheel) holding or using a mobile phone? Answer with one "
+                "word: YES or NO.")
+PHONE_THRESHOLD = -13.0
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
-# driver_safety_belt on the VLM path comes from belt-only ConvNeXt-Ts on a fixed driver-torso crop (2026-11-07, session 55):
-# real photos 0-29 leave-one-driver-out 28/30 (seeds 28, 27, 28; mean of 3 seeds 28/30) vs 26/30 for the classifier;
-# renders 0-29 and 510 held-out renders all right. Answer: YES when the mean logit of the seeds > 0.
-BELT_TORSO = (0.40, 0.15, 1.0, 1.0)  # x0, y0, x1, y1 as fractions of the image
-BELT_SIZE = (448, 352)
 
 
 class TrackBNet(nn.Module):
@@ -73,12 +80,6 @@ class TrackBNet(nn.Module):
         return (outs, f) if with_features else outs
 
 
-def _belt_net() -> nn.Module:
-    m = torchvision.models.convnext_tiny()
-    m.classifier[2] = nn.Linear(768, 1)
-    return m
-
-
 def _json_object(text: str) -> dict:
     try:
         out = json.loads(text[text.index("{"):text.rindex("}") + 1])
@@ -89,8 +90,7 @@ def _json_object(text: str) -> dict:
 
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True,
-                 garage_gate: str | Path | None = None, emotion_vlm: bool = True,
-                 belt_weights: list[str | Path] | tuple = ()):
+                 garage_gate: str | Path | None = None, emotion_vlm: bool = True):
         self.device = device
         self.space = json.loads(Path(space).read_text())
         self.net = TrackBNet(self.space)
@@ -99,11 +99,6 @@ class IUTSystem(ISUSystem):
         self.net.to(device).eval()
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
         self.vocabulary: dict[str, set] | None = None
-        self.belt_nets = []
-        for path in belt_weights:
-            m = _belt_net()
-            m.load_state_dict({k: v.float() for k, v in torch.load(path, map_location="cpu").items()})
-            self.belt_nets.append(m.to(device).eval())
         self.vlm = self.processor = self.emo_vlm = self.emo_processor = None
         if use_vlm:
             self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
@@ -115,6 +110,7 @@ class IUTSystem(ISUSystem):
                                                                            torch_dtype=torch.bfloat16, device_map=device).eval()
                 tok = self.emo_processor.tokenizer
                 self.emo_ids = [tok.encode(w, add_special_tokens=False)[0] for w in ("HAPPY", "SERIOUS")]
+                self.phone_ids = [tok.encode(w, add_special_tokens=False)[0] for w in ("YES", "NO")]
 
     def set_prompt(self, prompt: str) -> None:
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
@@ -136,17 +132,6 @@ class IUTSystem(ISUSystem):
         return {k: self.space[k][int(o.argmax(1))] for k, o in zip(self.space, outs)}, garage
 
     @torch.inference_mode()
-    def _belt(self, image: Image.Image) -> str:
-        w, h = image.size
-        box = (int(BELT_TORSO[0] * w), int(BELT_TORSO[1] * h), int(BELT_TORSO[2] * w), int(BELT_TORSO[3] * h))
-        rgb = np.asarray(image.convert("RGB").crop(box).resize(BELT_SIZE, Image.Resampling.BILINEAR))
-        x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
-        x = (x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)
-        with torch.autocast("cuda", dtype=torch.float16, enabled=x.is_cuda):
-            logit = sum(float(m(x).float()) for m in self.belt_nets) / len(self.belt_nets)
-        return "YES" if logit > 0 else "NO"
-
-    @torch.inference_mode()
     def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
         messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": VLM_PROMPT}]}]
         inputs = self.processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
@@ -158,14 +143,21 @@ class IUTSystem(ISUSystem):
         return {k: str(answer[k]) for k in VLM_FEATURES if k in answer}
 
     @torch.inference_mode()
-    def _emotion(self, image: Image.Image) -> str:
-        messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": EMO_PROMPT}]}]
+    def _qwen_margin(self, image: Image.Image, prompt: str, ids: list[int]) -> float:
+        """Qwen3-VL-4B: logit of the first answer word minus the second's, at the first answer token."""
+        messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": prompt}]}]
         inputs = self.emo_processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
                                                         return_dict=True, return_tensors="pt").to(self.device)
         if "pixel_values" in inputs:
             inputs["pixel_values"] = inputs["pixel_values"].to(torch.bfloat16)
         logits = self.emo_vlm(**inputs, logits_to_keep=1).logits[0, -1].float()
-        return "HAPPY" if float(logits[self.emo_ids[0]] - logits[self.emo_ids[1]]) > 0 else "SERIOUS"
+        return float(logits[ids[0]] - logits[ids[1]])
+
+    def _emotion(self, image: Image.Image) -> str:
+        return "HAPPY" if self._qwen_margin(image, EMO_PROMPT, self.emo_ids) > 0 else "SERIOUS"
+
+    def _phone(self, image: Image.Image) -> str:
+        return "YES" if self._qwen_margin(image, PHONE_PROMPT, self.phone_ids) > PHONE_THRESHOLD else "NO"
 
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
@@ -178,19 +170,14 @@ class IUTSystem(ISUSystem):
             for k, v in self._ask_vlm(image).items():
                 if normalize(v) in self.vocabulary.get(k, ()):  # an answer outside the options keeps the classifier's
                     pred[k] = v
-            if self.emo_vlm is not None and "driver_emotion" in self.vocabulary:
-                try:
-                    pred["driver_emotion"] = self._emotion(image)
-                except Exception:  # noqa: BLE001 - e.g. out of memory: keep InternVL3-2B's answer
-                    pass
-            if self.belt_nets and "driver_safety_belt" in self.vocabulary:
-                try:
-                    pred["driver_safety_belt"] = self._belt(image)
-                except Exception:  # noqa: BLE001 - keep the classifier's answer
-                    pass
+            for k, ask in (("driver_emotion", self._emotion), ("driver_phone", self._phone)):
+                if self.emo_vlm is not None and k in self.vocabulary:
+                    try:
+                        pred[k] = ask(image)
+                    except Exception:  # noqa: BLE001 - e.g. out of memory: keep InternVL3-2B's answer
+                        pass
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:
         name = "IUT_event_horizon: ConvNeXt-T multi-head + " + (VLM_NAME if self.vlm is not None else "no VLM")
-        name += " + " + EMO_NAME if self.emo_vlm is not None else ""
-        return name + (f" + belt-crop ConvNeXt-T x{len(self.belt_nets)}" if self.belt_nets else "")
+        return name + (" + " + EMO_NAME if self.emo_vlm is not None else "")

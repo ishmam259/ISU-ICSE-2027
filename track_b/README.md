@@ -191,4 +191,14 @@ ConvNeXt-Ts (seeds 0-2, ImageNet init, 6 epochs) on the crop (0.40, 0.15, 1.0, 1
 all renders and real 0-29 (`belt_crop_s{0,1,2}_fp16.pt`, sha256 in `submission/build_folder.py`). Leave-one-driver-out
 understates the deployed models (it predicts ~8 wrong features on 30 photos; the official run had 2), so the gain on
 the withheld photos may be small. Tried and dropped: crop models for `suitcase_pose` (10/15 vs 11/15) and
-`driver_phone` (25/30 vs the VLM's 29/30); InternVL3-2B asked about the belt (margins too small).
+`driver_phone` (25/30 vs the VLM's 29/30); InternVL3-2B asked about the belt (margins too small). Official result of
+the belt crop: 99.97% (real 99.37%, exact 27/30), one feature worse than without it, so it was removed again. Holding
+out scenes (6 folds of 5, stratified by driver) instead of drivers matches the withheld set (same three drivers and
+garage); with it, our classifier recipe gets `driver_phone` 25/30 and `driver_emotion` 27/30 on real 0-29 against 29/30
+for Qwen3-VL-4B, so both stay with the VLM. 2026-11-07 (third push): Qwen3-VL-4B also answers `driver_phone`, YES when
+the first-token logit YES − NO > −13 (`PHONE_THRESHOLD`). Its logits on real 0-29 fall into three groups: phone in view
++3.9 to +17.5, phone held low and half hidden about −8 (02, 24), no phone −17.0 to −21.9; −13 is the middle of the
+gap. Same 29/30 as InternVL3-2B's answer (01 wrong for every model: the phone is below the frame), but InternVL's
+margins are fractions of a logit and its answer on garage render 22 changes with the torch build. End to end with
+transformers 4.57.6: real 0-29 476/478 (01 phone, 04 emotion: the face is turned down), garage renders 0-29 478/478,
+renders 60-159 2061/2061, peak GPU 12.8 GB.
