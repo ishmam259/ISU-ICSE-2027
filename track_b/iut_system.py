@@ -21,11 +21,18 @@
   fine-tuned with real photos 0-29; their averaged answer replaces the classifiers' suitcase_pose on real photos and
   garage renders (the VLM path). Real 0-29 with scene folds: all 15 suitcases right, each p < 0.001 or > 0.999 (the six
   classifiers: right, but 16 at 0.40 and 01 at 0.31); garage renders 0-29 and renders 60-1029 (484 poses): 0 errors.
+- Phone specialists (`PhoneNet`, since C8): three SigLIP2-so400m-patch16-512 vision towers (seeds 0-2), fully
+  fine-tuned with a phone and an emotion head on renders 0-29 and 60-1029 plus real photos 0-29, input the whole image
+  at 512x512. Their averaged P(phone) > 0.7 answers driver_phone on real photos only (Qwen's phone question is then not
+  asked; garage renders keep Qwen's answer). Real 0-29 with scene folds (5 x 6 photos held out, their renders too): 0
+  errors, phone-YES >= 0.908, phone-NO <= 0.53; Qwen gets 01 wrong (phone held low, out of view). Weights are stored
+  int8 per output channel for the large matrices (max |dP| 0.0004 against fp16, no answer changed).
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
 Weights are not in git: `trackb_b17_512_s{0,1,2}_ft30_fp16.pt`, `trackb_b18_512_s{0,1,2}_ft30_fp16.pt`,
-`b1_space.json` and `garage_gate.json` (see README.md, "Our system").
+`b1_space.json`, `garage_gate.json`, `trackb_suitpose_s{0,1,2}_ft30_fp16.pt`, `trackb_phone_siglip2_s{0,1,2}_int8.pt`
+and `siglip2_vision_config.json` (see README.md, "Our system").
 
 Usage:
     python run_iut.py --data-dir ../data --weights trackb_b17_512_s0_ft30_fp16.pt trackb_b17_512_s1_ft30_fp16.pt \
@@ -45,7 +52,7 @@ import torch
 import torch.nn as nn
 import torchvision
 from PIL import Image
-from transformers import AutoModelForImageTextToText, AutoProcessor
+from transformers import AutoModelForImageTextToText, AutoProcessor, SiglipVisionConfig, SiglipVisionModel
 
 from evaluator_cli import ISUSystem
 from track_b_evaluator import normalize
@@ -104,6 +111,12 @@ VIEWS = {"driver_safety_belt": belt_band}  # feature: what the VLM sees instead 
 # Suitcase pose specialists: crop box (fractions of width, height) and input size, as trained (s77, 2026-11-08).
 SUIT_BOX, SUIT_SIZE, SUIT_CLASSES = (0.15, 0.0, 0.62, 0.55), (256, 176), ("FLAT", "UPWARDS")
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
+# Phone specialists (C8): SigLIP2-so400m-512 vision tower, fine-tuned whole with phone + emotion heads on renders 0-29 and
+# 60-1029 plus real 0-29. Input: the image at 960x540 (bilinear), then 512x512 (bicubic), scaled to [-1, 1]. On real
+# 0-29 with scene folds (6 x 5 photos held out, the held-out scenes' renders left out too), five seeds averaged: phone
+# right on all 30 for any threshold in 0.5-0.7 (phone >= 0.945, no phone <= 0.449, real 01 with the phone below the frame
+# 0.999); Qwen gets 01 wrong. Their emotion head is not used (5 seeds: 03, 07 wrong vs Qwen's 04).
+PHONE_THRESHOLD = 0.7  # inside the 3-seed held-out gap (phone >= 0.908, no phone <= 0.53)
 
 
 class TrackBNet(nn.Module):
@@ -131,10 +144,23 @@ class CropNet(nn.Module):
         return self.net(x)
 
 
+class PhoneNet(nn.Module):
+    """SigLIP2 vision tower + a 4-logit head (phone NO/YES, emotion SERIOUS/HAPPY); key names as trained (v.*, h.*)."""
+
+    def __init__(self, config: SiglipVisionConfig):
+        super().__init__()
+        self.v = SiglipVisionModel(config).vision_model
+        self.h = nn.Linear(config.hidden_size, 4)
+
+    def forward(self, x):
+        return self.h(self.v(pixel_values=x).pooler_output).view(-1, 2, 2)
+
+
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
-                 suitcase_pose: list[str | Path] | None = None):
+                 suitcase_pose: list[str | Path] | None = None,
+                 phone: list[str | Path] | None = None, phone_config: str | Path | None = None):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -157,6 +183,17 @@ class IUTSystem(ISUSystem):
             net = CropNet()
             net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
             self.suit_nets.append(net.to(device).eval())
+        self.phone_nets = []
+        if phone:
+            config = SiglipVisionConfig.from_dict(json.loads(Path(phone_config).read_text()))
+            for w in phone:
+                net = PhoneNet(config)
+                # int8 per output channel ({"q", "s"}) for the large 2-D weights, fp16 for the rest (to fit the 2 GB
+                # folder; P(phone) within 0.0004 of the fp16 weights on real 0-29, garage renders and renders 60-1029)
+                sd = torch.load(w, map_location="cpu")
+                net.load_state_dict({k: (v["q"].float() * v["s"].float()).half() if isinstance(v, dict) else v
+                                     for k, v in sd.items()})
+                self.phone_nets.append(net.to(device).half().eval())
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = None
         if use_vlm:
@@ -207,6 +244,16 @@ class IUTSystem(ISUSystem):
         return SUIT_CLASSES[int(float(p) / len(self.suit_nets) > 0.5)]
 
     @torch.inference_mode()
+    def _phone(self, image: Image.Image) -> str:
+        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD."""
+        rgb = np.asarray(image.convert("RGB").resize(RENDER_SIZE, Image.Resampling.BILINEAR))
+        rgb = np.asarray(Image.fromarray(rgb).resize((512, 512), Image.Resampling.BICUBIC))
+        x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
+        x = ((x - 0.5) / 0.5).half()
+        p = sum(float(net(x).float().softmax(-1)[0, 0, 1]) for net in self.phone_nets) / len(self.phone_nets)
+        return "YES" if p > PHONE_THRESHOLD else "NO"
+
+    @torch.inference_mode()
     def _margin(self, image: Image.Image, feature: str) -> float:
         """logit(first answer word) - logit(second) at the first answer token."""
         image = VIEWS[feature](image) if feature in VIEWS else image
@@ -220,10 +267,10 @@ class IUTSystem(ISUSystem):
         first, second = self.answer_ids[feature]
         return float(logits[first] - logits[second])
 
-    def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
+    def _ask_vlm(self, image: Image.Image, skip: set[str] = frozenset()) -> dict[str, str]:
         out = {}
         for k, (_, words, threshold) in QUESTIONS.items():
-            if k in self.vocabulary:
+            if k in self.vocabulary and k not in skip:
                 try:
                     out[k] = words[0] if self._margin(image, k) > threshold else words[1]
                 except Exception:  # noqa: BLE001 - e.g. out of memory: keep the classifier's answer
@@ -240,8 +287,12 @@ class IUTSystem(ISUSystem):
         if image.size != RENDER_SIZE or garage:
             if self.suit_nets:
                 pred["suitcase_pose"] = self._suitcase_pose(image)
+            skip = set()
+            if self.phone_nets and image.size != RENDER_SIZE:  # real photos only; garage renders keep Qwen's phone
+                pred["driver_phone"] = self._phone(image)
+                skip.add("driver_phone")
             if self.vlm is not None:
-                pred.update(self._ask_vlm(image))
+                pred.update(self._ask_vlm(image, skip))
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:

@@ -25,6 +25,11 @@ WEIGHTS = {
     "trackb_suitpose_s0_ft30_fp16.pt": "d830fcc6d2c2985f81b189fa79f1827db7ed4811098ce5c38990c00eedcb9d07",
     "trackb_suitpose_s1_ft30_fp16.pt": "8d9d1d8e86d33b7b69073a87de72055bbf0717a1b66feb2325b9c1ebe3f5f836",
     "trackb_suitpose_s2_ft30_fp16.pt": "1a6066d1302c0b4d74fcd24183eb117f9191e8980e95459c1db313c5fbc515b9",
+    # phone specialists: SigLIP2-so400m-512 vision tower fine-tuned with phone + emotion heads, three seeds, int8 (2026-11-08)
+    "trackb_phone_siglip2_s0_int8.pt": "0c9be18b721b4b562108161c1661e8976346283303ee19561d881b6d873ac19a",
+    "trackb_phone_siglip2_s1_int8.pt": "7431f4156e6d29ec5a569acbb2f9826ea8f75680f32a6b3b30a8f2ca213e600b",
+    "trackb_phone_siglip2_s2_int8.pt": "4cc1509aef07da6c6e7c1c60f6b5a76826a90646c16f4d8da8a4b45f105991d0",
+    "siglip2_vision_config.json": "943579728da536148ea6744a4bca2f78611031cf73e58dc1b7b957ae03aa159b",
     "b1_space.json": "788a232ed91df794b79aa461e03cda0fcb2339057bc09acabab63bf1eb622b11",
     "garage_gate.json": "e69384ab40539c27ad76fe309a17963071886d4fd96717ae2daafa9d259410a4",  # on the b17 three, 2026-11-07
 }

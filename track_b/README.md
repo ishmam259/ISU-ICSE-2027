@@ -312,3 +312,27 @@ close-up 0. Qwen3-VL-4B cannot read suitcases (says lying / no suitcase for ever
 4.57.6 on a cloud GPU: real 0-29 476/478 (01 phone, 04 emotion), garage 478/478, renders 60-1029 20,090/20,090, shifts
 as C5; 0.97 s per real photo. Docker offline test (kit flags, classifiers + gate + specialists, no VLM): real 0-29
 358/358, garage 358/358, renders 60-1029 20,090/20,090 (suitcase pose 15/15, 15/15, 484/484). Submission folder 502 MB.
+
+**C8: driver_phone on real photos from three fine-tuned SigLIP2 vision towers (2026-11-08).** C7's official result
+(kit `d6ad3e9`): 10,748 of 10,749 again, real exact 29 of 30, latency 0.229 s/image, so the withheld error is not the
+suitcase pose either. On real 0-29 the one
+answer Qwen3-VL-4B gets wrong besides 04's emotion is 01's phone: the phone is held low, out of view, and Qwen says NO
+(the classifiers too). Three SigLIP2-so400m-patch16-512 vision towers (`google/siglip2-so400m-patch16-512`, seeds 0-2)
+were fully fine-tuned with a phone and an emotion head on the whole image at 512x512 (renders 0-29 and 60-1029 plus
+real photos 0-29 x 20, 4 epochs, lr 1e-5 backbone / 1e-3 heads, batch 16). Their averaged P(phone) > 0.7 answers
+driver_phone on real photos only; Qwen is then not asked the phone question there. Garage renders keep Qwen's answer.
+
+| Real 0-29, scene folds (5 x 6 photos held out, their renders too) | Phone errors | Phone-YES min | Phone-NO max |
+|---|---|---|---|
+| Qwen3-VL-4B (C7) | 1 (01) | | |
+| One SigLIP2 tower, threshold 0.5 | 0-1 per seed (28 or 29; seeds 0-4) | | |
+| **Seeds 0-2 averaged (C8), threshold 0.7** | **0** | **0.908** | **0.53** |
+| Seeds 0-4 averaged | 0 (thresholds 0.5-0.7) | 0.945 (03) | 0.449 (29) |
+
+Their emotion head was worse than Qwen's (03 and 07 wrong vs 04 only), so Qwen keeps driver_emotion. Frozen
+backbones (SigLIP2-so400m, DINOv2-L, CLIP-L/14-336) with logistic regression made 3 phone errors, and Qwen on a
+close-up of the lower driver region did not separate phone from no phone. The weights are stored int8 per output channel for matrices with at least 65,536 values (fp16 for the rest),
+431 MB per tower: max |dP(phone)| 0.0004 against fp16, no answer changed. End to end with transformers 4.57.6 on a
+cloud GPU: real 0-29 477/478 (04 emotion), garage 478/478, renders 60-1029 20,090/20,090; 0.63 s per real photo
+(0.97 for C7, the phone question is no longer asked), peak GPU 12.2 GB. Docker offline test (kit flags, no VLM): real
+0-29 388/388, garage 358/358, renders 60-1029 20,090/20,090. Submission folder 1,795 MB (limit 2,000).

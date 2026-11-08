@@ -23,8 +23,10 @@ WEIGHTS = HERE / "weights"
 # the garage gate reads the first three (b17 s0, s1, s2, in this order)
 CLASSIFIERS = [WEIGHTS / f"trackb_{r}_512_s{s}_ft30_fp16.pt" for r in ("b17", "b18") for s in (0, 1, 2)]
 SUITCASE_POSE = [WEIGHTS / f"trackb_suitpose_s{s}_ft30_fp16.pt" for s in (0, 1, 2)]
+PHONE = [WEIGHTS / f"trackb_phone_siglip2_s{s}_int8.pt" for s in (0, 1, 2)]
 
 
 def create_system(device: str) -> IUTSystem:
     return IUTSystem(CLASSIFIERS, WEIGHTS / "b1_space.json", device, use_vlm=True,
-                     garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE)
+                     garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE,
+                     phone=PHONE, phone_config=WEIGHTS / "siglip2_vision_config.json")

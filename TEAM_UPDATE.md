@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-08)
 
+## Farhan (FYI, no tasks): Track B driver phone on real photos from fine-tuned SigLIP2 towers (2026-11-08)
+
+Nothing for you to do here.
+
+- **Official result of C7** (`d6ad3e9`): 10,748 of 10,749 again; the last withheld error is not the suitcase pose.
+- **Change (C8):** on real photos, `driver_phone` now comes from three SigLIP2-so400m vision towers fine-tuned on the
+  whole image, not from Qwen. With real 0-29 photos held out they make 0 phone errors; Qwen gets 01 wrong (phone held
+  low, out of view). Qwen still answers emotion, gender and belt; garage renders and the other renders are unchanged.
+- End to end: real 0-29 477 of 478 (only 04's emotion wrong; C7 476), 0.63 s per real photo (C7 0.97). The weights are
+  stored int8 so the submission folder stays under 2 GB (1,795 MB).
+- Details in `track_b/README.md` ("C8").
+
 ## Farhan (FYI, no tasks): Track B suitcase pose from a rear-seat close-up classifier (2026-11-08)
 
 Nothing for you to do here.
