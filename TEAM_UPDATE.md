@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-08)
 
+## Farhan (FYI, no tasks): Track B driver belt now read by Qwen on a close-up of the belt (2026-11-08)
+
+Nothing for you to do here.
+
+- **Official result of C5** (`a1be13e`): 10,748 of 10,749 again (real 29 of 30 exact), latency 0.210 s/image.
+- **Change (C6):** the driver's seat belt on real photos and garage renders is now answered by Qwen3-VL-4B looking at a
+  close-up of the strip from the shoulder anchor to the buckle, where a black belt on a black shirt still shows. Real
+  0-29 with the threshold set on the other 29 photos: 0 wrong, vs 2 for the classifiers with photos held out. Everything
+  else is C5; renders unchanged.
+- Pushed to PR 20 (kit `078cb41`); the result will be posted on the PR. Details in `track_b/README.md` ("C6").
+
 ## Farhan (FYI, no tasks): Track B now six classifiers, robust to small framing shifts (2026-11-08)
 
 Nothing for you to do here.

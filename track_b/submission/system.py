@@ -1,8 +1,9 @@
 """IUT_event_horizon Track B submission: `create_system(device)` for the official evaluation.
 
 The system is `iut_system.IUTSystem` (copied next to this file by build_folder.py): six ConvNeXt-T multi-head
-classifiers (b17 and b18, seeds 0-2 each, probabilities averaged), plus Qwen3-VL-4B for driver gender, phone and emotion
-on real photos and garage renders (the garage gate reads the b17 three). Files next to this one: iut_system.py, weights/
+classifiers (b17 and b18, seeds 0-2 each, probabilities averaged), plus Qwen3-VL-4B for driver gender, phone, emotion
+and seat belt (the belt on a close-up of the shoulder-to-buckle band) on real photos and garage renders (the garage
+gate reads the b17 three). Files next to this one: iut_system.py, weights/
 (trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt, b1_space.json, garage_gate.json). The VLM
 is downloaded into the image by the Dockerfile; nothing is downloaded at run time.
 """

@@ -1,4 +1,4 @@
-"""IUT_event_horizon Track B system: multi-head ConvNeXt-T classifiers plus Qwen3-VL-4B for three driver questions.
+"""IUT_event_horizon Track B system: multi-head ConvNeXt-T classifiers plus Qwen3-VL-4B for four driver questions.
 
 - Classifier (`TrackBNet`): ImageNet ConvNeXt-T backbone, one linear head per feature (the label space in
   `b1_space.json`), input 512x288 RGB. Trained on the 4,000 extended synthetic scenes (renders and their v3e
@@ -8,12 +8,14 @@
   1-5% the b17 three make 21-242 errors per condition (of 20,090 answers), the six 1-16; clean, both 0. On real 0-29
   with scene folds (6 x 5 photos held out) the six make 2 errors on the classifier's features, the b17 recipe's three
   2 when retrained (2026-11-08; 1 in the run that produced the b17 weights), one alone 2-4.
-- VLM: Qwen3-VL-4B answers driver_gender, driver_phone and driver_emotion on real photos (any image that isn't the
-  960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the b17 three's pooled
-  features, concatenated), each from one short question and the first answer token's logits (first answer word minus
-  second, against a threshold inside the gap seen on real photos 0-29); the classifiers answer everything
-  else, and everything on the other renders. (Until 2026-11-08 InternVL3-2B answered driver_gender: same answers on
-  0-29, half the margin.)
+- VLM: Qwen3-VL-4B answers driver_gender, driver_phone, driver_emotion and driver_safety_belt on real photos (any
+  image that isn't the 960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the
+  b17 three's pooled features, concatenated), each from one short question and the first answer token's logits (first
+  answer word minus second, against a threshold inside the gap seen on real photos 0-29). The belt question is asked
+  on a close-up of the band between the driver's shoulder anchor and the buckle (fixed camera, so a fixed ellipse in
+  image fractions, as the anchor ellipse of Hu et al., arXiv 2203.00810), where a dark belt on a dark shirt shows. The
+  classifiers answer everything else, and everything on the other renders. (Until 2026-11-08 InternVL3-2B answered
+  driver_gender: same answers on 0-29, half the margin.)
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
@@ -29,6 +31,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +69,33 @@ QUESTIONS = {
     "driver_emotion": ("Is the driver (the person behind the steering wheel) smiling? Answer with one word: HAPPY if smiling, "
                        "SERIOUS if not.", ("HAPPY", "SERIOUS"), 0.0),
 }
+# driver_safety_belt, on the belt-band close-up (2026-11-08, transformers 4.57.6): belted >= +4.75, not belted <= +3.0
+# (real 08) on real photos 0-29, belted >= +5.75, not belted <= +0.75 on garage renders 0-29: +4. On the full image the
+# real-photo gap was +0.25; on real 0-29 with scene folds the six classifiers get real 11 and 20 (black shirts) wrong,
+# the close-up none.
+BELT_THRESHOLD = 4.0
+QUESTIONS["driver_safety_belt"] = (
+    "This is a close-up of a car driver's chest. Is the person wearing a seat belt across the chest? A dark belt on a dark "
+    "shirt can be hard to see. Answer with one word: YES or NO.", ("YES", "NO"), BELT_THRESHOLD)
+# The belt band: an ellipse whose long axis joins the shoulder anchor and the buckle (fractions of width and height),
+# minor axis a fraction of the width. Its bounding box is cropped and scaled to 1024 pixels on the long side.
+BELT_ANCHOR, BELT_BUCKLE, BELT_MINOR, BELT_SIDE = (0.83, 0.36), (0.47, 0.85), 0.16, 1024
+
+
+def belt_band(image: Image.Image) -> Image.Image:
+    w, h = image.size
+    ax, ay, bx, by = BELT_ANCHOR[0] * w, BELT_ANCHOR[1] * h, BELT_BUCKLE[0] * w, BELT_BUCKLE[1] * h
+    cx, cy, t = (ax + bx) / 2, (ay + by) / 2, math.atan2(by - ay, bx - ax)
+    a, b = math.hypot(bx - ax, by - ay) / 2, BELT_MINOR * w / 2
+    u = [2 * math.pi * k / 72 for k in range(72)]
+    xs = [cx + a * math.cos(v) * math.cos(t) - b * math.sin(v) * math.sin(t) for v in u]
+    ys = [cy + a * math.cos(v) * math.sin(t) + b * math.sin(v) * math.cos(t) for v in u]
+    c = image.crop((int(max(0, min(xs))), int(max(0, min(ys))), int(min(w, max(xs))), int(min(h, max(ys)))))
+    s = BELT_SIDE / max(c.size)
+    return c.resize((round(c.width * s), round(c.height * s)), Image.Resampling.BICUBIC)
+
+
+VIEWS = {"driver_safety_belt": belt_band}  # feature: what the VLM sees instead of the full image
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
 
 
@@ -140,6 +170,7 @@ class IUTSystem(ISUSystem):
     @torch.inference_mode()
     def _margin(self, image: Image.Image, feature: str) -> float:
         """logit(first answer word) - logit(second) at the first answer token."""
+        image = VIEWS[feature](image) if feature in VIEWS else image
         messages = [{"role": "user", "content": [{"type": "image", "image": image},
                                                  {"type": "text", "text": QUESTIONS[feature][0]}]}]
         inputs = self.processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,

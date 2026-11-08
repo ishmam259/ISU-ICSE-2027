@@ -113,9 +113,9 @@ supported for a functional smoke test but is considerably slower.
   only. Photos 30-59 are evaluation data (starter-kit PR 9) and are never used. Since 2026-11-07 (b17) three such
   classifiers (seeds 0-2) answer together, their softmax probabilities averaged (see "b17" below); since 2026-11-08
   six: the b17 three and three b18 (the b17 recipe with random shifts and zooms of the training images, see "C5").
-- **VLM:** Qwen3-VL-4B (`Qwen/Qwen3-VL-4B-Instruct`, rev `ebb281ec`) answers `driver_phone`, `driver_emotion` and
-  `driver_gender` (no longer scored), each from one short question and the first answer token's logits, on real photos
-  and garage renders only; the classifiers answer the rest, and everything on the other renders. Answers are restricted
+- **VLM:** Qwen3-VL-4B (`Qwen/Qwen3-VL-4B-Instruct`, rev `ebb281ec`) answers `driver_phone`, `driver_emotion`,
+  `driver_gender` (no longer scored) and, since C6, `driver_safety_belt` (on a close-up of the shoulder-to-buckle band),
+  each from one short question and the first answer token's logits, on real photos and garage renders only; the classifiers answer the rest, and everything on the other renders. Answers are restricted
   to the options in the evaluator's prompt. (Until 2026-11-08 InternVL3-2B answered `driver_gender`, before 2026-11-07
   also phone and emotion.)
 - **Routing (2026-10-31):** an image goes to the VLM if it isn't the 960x540 render size (real photos are 1920x1080) or
@@ -266,3 +266,27 @@ real, 0/970 others; renders 60-1029 shifted right 1% 5 errors (C3 140), down 2% 
 peak GPU 9.4 GB, 0.75 s per real photo (three questions), 0.03 s per outdoor render. Docker offline test (kit flags,
 classifier part): the six right on every scored classifier feature of renders 0-29 and 60-1029 and real 0-29, gate as
 above. Submission folder 335 MB.
+
+**C6: the driver's belt from Qwen3-VL-4B on a close-up of the belt band (2026-11-08).** The organisers' paper
+(arXiv 2607.02300) and our scene folds agree on the weak spot: a black belt on a black shirt. With 5 real photos held out
+at a time the six classifiers get real 11 and 20 wrong (both black shirts; 29 right only just), and Qwen asked about the
+full image barely separates the two answers (smallest belted margin minus largest not-belted, real 0-29: +0.25). With
+a fixed camera the belt must lie in an ellipse from the shoulder anchor (0.83, 0.36 of width, height) to the buckle
+(0.47, 0.85), minor axis 0.16 of the width (the anchor-ellipse prior of Hu et al., arXiv 2203.00810). Its bounding box,
+scaled to 1,024 pixels, is the only image for the belt question. Margins (transformers 4.57.6):
+
+| Belt question on | Real 0-29 gap | Garage renders 0-29 gap | Real 0-29 wrong, threshold from the other 29 |
+|---|---|---|---|
+| Six classifiers (scene folds) | | | 2 (11, 20) |
+| Qwen, full image | +0.25 | +3.0 | |
+| Qwen, full image with a red ellipse on the band | +0.0 | -0.75 | |
+| Qwen, full image + close-up | +1.75 | +4.25 | |
+| **Qwen, close-up only (C6)** | **+1.75** (belted >= +4.75, not <= +3.0) | **+5.0** (>= +5.75, <= +0.75) | **0** |
+
+(The first four rows were measured with transformers 5.14.1, the close-up with both.) Threshold +4, inside both gaps.
+Adding the classifiers' log-odds to the close-up margin did not widen the gap. End to end with transformers 4.57.6 on a
+cloud GPU: real 0-29 476/478 (01 phone, 04 emotion, as C5), garage renders 0-29 478/478, renders 60-1029 20,090/20,090,
+gate 30/30/0; shifted right 1% 5, down 2% 3, zoomed in 5% 4 errors (as C5); peak GPU 9.4 GB, 0.90 s per real photo
+(0.75 for C5; the belt call 0.15 s), outdoor renders unchanged. The classifier part and the weights are C5's. C5's
+official result (kit `a1be13e`): 10,748 of 10,749, real exact 29 of 30, latency 0.210 s/image. C6 submitted as kit
+`078cb41` (PR 20).
