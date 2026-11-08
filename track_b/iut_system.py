@@ -1,22 +1,26 @@
-"""IUT_event_horizon Track B system: a multi-head ConvNeXt-T classifier plus InternVL3-2B for three driver questions.
+"""IUT_event_horizon Track B system: multi-head ConvNeXt-T classifiers plus InternVL3-2B for three driver questions.
 
 - Classifier (`TrackBNet`): ImageNet ConvNeXt-T backbone, one linear head per feature (the label space in
   `b1_space.json`), input 512x288 RGB. Trained on the 4,000 extended synthetic scenes (renders and their v3e
   sim2real translations) and fine-tuned with the real photos 0-29 (30-59 are evaluation data, never used).
+  Since 2026-11-07 three of them (b17, seeds 0-2) with their softmax probabilities averaged: on real 0-29 with scene
+  folds (6 x 5 photos held out) the three make 1 error on the classifier's features, one alone 3-4.
 - VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt on real photos (any
   image that isn't the 960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the
-  classifier's pooled features); the classifier answers everything else, and everything on the other renders. On the
-  same images Qwen3-VL-4B then answers driver_emotion (2026-11-06) and driver_phone (2026-11-07), from its first-token
-  logits; InternVL3-2B's answer is kept for driver_gender.
+  classifiers' pooled features, concatenated); the classifiers answer everything else, and everything on the other
+  renders. On the same images Qwen3-VL-4B then answers driver_emotion (2026-11-06) and driver_phone (2026-11-07),
+  from its first-token logits; InternVL3-2B's answer is kept for driver_gender.
   On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
   accuracy and 60.0% scene exact match on the 23 scored TRACK_B_FEATURES, against 92.1% / 26.7% for the classifier alone.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
-Weights are not in git: `trackb_b16_ft30_fp16.pt`, `b1_space.json` and `garage_gate.json` (see README.md, "Our system").
+Weights are not in git: `trackb_b17_512_s{0,1,2}_ft30_fp16.pt`, `b1_space.json` and `garage_gate.json` (see
+README.md, "Our system").
 
 Usage:
-    python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json         --garage-gate garage_gate.json --image-kind real
+    python run_iut.py --data-dir ../data --weights trackb_b17_512_s0_ft30_fp16.pt trackb_b17_512_s1_ft30_fp16.pt \
+        trackb_b17_512_s2_ft30_fp16.pt --space b1_space.json --garage-gate garage_gate.json --image-kind real
 """
 from __future__ import annotations
 
@@ -89,15 +93,21 @@ def _json_object(text: str) -> dict:
 
 
 class IUTSystem(ISUSystem):
-    def __init__(self, weights: str | Path, space: str | Path, device: str = "cuda", use_vlm: bool = True,
-                 garage_gate: str | Path | None = None, emotion_vlm: bool = True):
+    def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
+                 use_vlm: bool = True, garage_gate: str | Path | None = None, emotion_vlm: bool = True):
+        """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
+        averaged, and the garage gate reads the members' pooled features concatenated in list order)."""
         self.device = device
         self.space = json.loads(Path(space).read_text())
-        self.net = TrackBNet(self.space)
-        state = torch.load(weights, map_location="cpu")
-        self.net.load_state_dict({k: v.float() for k, v in state.items()})
-        self.net.to(device).eval()
+        self.nets = []
+        for w in weights if isinstance(weights, (list, tuple)) else [weights]:
+            net = TrackBNet(self.space)
+            net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
+            self.nets.append(net.to(device).eval())
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
+        if self.gate is not None and len(self.gate["coef"]) != 768 * len(self.nets):
+            raise ValueError(f"garage gate has {len(self.gate['coef'])} weights, "
+                             f"the classifier(s) give {768 * len(self.nets)} features")
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = self.emo_vlm = self.emo_processor = None
         if use_vlm:
@@ -123,13 +133,18 @@ class IUTSystem(ISUSystem):
         rgb = np.asarray(image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.BILINEAR))
         x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
-        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
-            outs, f = self.net(x, with_features=True)
+        probs, feats = None, []
+        for net in self.nets:
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
+                outs, f = net(x, with_features=True)
+            p = [o.float().softmax(1) for o in outs]
+            probs = p if probs is None else [a + b for a, b in zip(probs, p)]
+            feats.append(f.float()[0].cpu().numpy())
         garage = False
         if self.gate is not None:
-            logit = float(f.float()[0].cpu().numpy() @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
+            logit = float(np.concatenate(feats) @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
             garage = 1 / (1 + np.exp(-logit)) >= self.gate["threshold"]
-        return {k: self.space[k][int(o.argmax(1))] for k, o in zip(self.space, outs)}, garage
+        return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage
 
     @torch.inference_mode()
     def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
@@ -179,5 +194,7 @@ class IUTSystem(ISUSystem):
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:
-        name = "IUT_event_horizon: ConvNeXt-T multi-head + " + (VLM_NAME if self.vlm is not None else "no VLM")
+        n = len(self.nets)
+        name = (f"IUT_event_horizon: {n}x " if n > 1 else "IUT_event_horizon: ") + "ConvNeXt-T multi-head + " + \
+            (VLM_NAME if self.vlm is not None else "no VLM")
         return name + (" + " + EMO_NAME if self.emo_vlm is not None else "")

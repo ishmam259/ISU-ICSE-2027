@@ -1,6 +1,18 @@
 # Team update: Ishmam (updated 2026-11-07)
 
-## Farhan (FYI, no tasks): Track B resubmitted three times (2026-11-06/07)
+## Farhan (FYI, no tasks): Track B scored 10,748 of 10,749; now three classifiers instead of one (2026-11-07)
+
+Nothing for you to do here.
+
+- **Official result of the third push** (Qwen3-VL-4B answers `driver_phone`): 10,748 of 10,749 features (99.99%), real
+  99.79% with 29 of 30 photos exact, synthetic 100%. One withheld feature is still wrong. The leader has 10,749.
+- **Change (b17):** the classifier recipe rerun from scratch, three seeds, probabilities averaged. Real 0-29 with 5 photos
+  held out at a time: 1 error on the classifier's features for the three together, 3-4 for any one alone. The 768x432
+  version was no better (4 averaged), so it was dropped. Renders unchanged (all right end to end); garage gate refitted
+  on the three (30 of 30 garage renders leaving one driver out, no false garage on 4,970 other renders).
+- **Dataset finding:** extended scenes 4000-4999 are pixel copies of base renders 60-1059 (same labels), so anything
+  trained on the extended set and checked on base renders must drop them.
+- Pushed to PR 20 (kit `b432aa6`); the result will be posted on the PR. Details in `track_b/README.md` ("b17").
 
 Nothing for you to do here.
 

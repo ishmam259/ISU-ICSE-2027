@@ -110,7 +110,8 @@ supported for a functional smoke test but is considerably slower.
 
 - **Classifier:** ConvNeXt-T (ImageNet) with one linear head per feature, input 512x288. Trained on the 4,000 extended
   synthetic scenes, half of them as v3e sim2real translations, then fine-tuned with the real photos `sample_00000`-`00029`
-  only. Photos 30-59 are evaluation data (starter-kit PR 9) and are never used.
+  only. Photos 30-59 are evaluation data (starter-kit PR 9) and are never used. Since 2026-11-07 (b17) three such
+  classifiers (seeds 0-2) answer together, their softmax probabilities averaged (see "b17" below).
 - **VLM:** InternVL3-2B (`OpenGVLab/InternVL3-2B-hf`) answers `driver_phone` and `driver_emotion` (and `driver_gender`,
   which is no longer scored) from one short prompt, on real photos and garage renders only; the classifier answers the
   rest, and everything on the other renders. Answers are restricted to the options in the evaluator's prompt.
@@ -119,12 +120,14 @@ supported for a functional smoke test but is considerably slower.
   features, fitted on garage = renders and real photos 0-29 against renders 60-1029, threshold 0.25. Leaving one driver
   out it caught 28 of 30 garage renders and flagged none of 1,455 other renders. A false garage only means the VLM
   answers, as it did for every image before.
-- **Weights (not in git):** `trackb_b16_ft30_fp16.pt` (classifier state dict, fine-tuned on photos 0-29),
-  `b1_space.json` (head label space) and `garage_gate.json` (the gate). Ask Ishmam. The older `trackb_b13_ft60_fp16.pt` saw photos 30-59 and must not
-  be used.
+- **Weights (not in git):** `trackb_b17_512_s{0,1,2}_ft30_fp16.pt` (classifier state dicts, fine-tuned on photos
+  0-29), `b1_space.json` (head label space) and `garage_gate.json` (the gate, on the three classifiers' pooled features
+  concatenated). Ask Ishmam. Before b17: `trackb_b16_ft30_fp16.pt` with its own gate. The older
+  `trackb_b13_ft60_fp16.pt` saw photos 30-59 and must not be used.
 
 ```
-python run_iut.py --data-dir ../data --weights trackb_b16_ft30_fp16.pt --space b1_space.json     --garage-gate garage_gate.json --image-kind real
+python run_iut.py --data-dir ../data --weights trackb_b17_512_s0_ft30_fp16.pt trackb_b17_512_s1_ft30_fp16.pt \
+    trackb_b17_512_s2_ft30_fp16.pt --space b1_space.json --garage-gate garage_gate.json --image-kind real
 ```
 
 The release-fixes evaluator (`5bf384f`) scores the 23 `TRACK_B_FEATURES`, so no `--ignore-feature` flags are needed.
@@ -201,4 +204,35 @@ the first-token logit YES − NO > −13 (`PHONE_THRESHOLD`). Its logits on real
 gap. Same 29/30 as InternVL3-2B's answer (01 wrong for every model: the phone is below the frame), but InternVL's
 margins are fractions of a logit and its answer on garage render 22 changes with the torch build. End to end with
 transformers 4.57.6: real 0-29 476/478 (01 phone, 04 emotion: the face is turned down), garage renders 0-29 478/478,
-renders 60-159 2061/2061, peak GPU 12.8 GB.
+renders 60-159 2061/2061, peak GPU 12.8 GB. **Official result (2026-11-07, kit `4be472b`, evaluator `5b304e5`, NVIDIA
+L4):** 10,748 of 10,749 features (99.99%), exact match 99.81%; real 99.79% / exact 29 of 30; synthetic 100% / 100%;
+latency 0.191 s/image, runner 0.391 s/scene; 0 timeouts, errors or missing answers. One withheld feature is still wrong.
+
+**b17: three classifiers instead of one (2026-11-07).** b16's training data (the extended v3e translations) was lost, so
+its recipe was rerun from scratch as b17: the extended renders re-translated with our Track A translator, then the same
+base training (10 epochs) and fine-tune (600 steps, 24 synthetic + 8 real per batch). Extended scenes 4000-4999 are pixel
+copies of base renders 60-1059 with identical labels (4000-4059 = 1000-1059, 4060-4999 = 60-999; none of the garage
+scenes 0-59), so b17 trains on extended 0-3999 only, as b16 did, and renders 60-1029 stay held out. Real 0-29 with
+scene folds (6 × 5 photos held out, stratified by driver), errors on the classifier's 388 features (all but phone,
+emotion and gender):
+
+| | Errors |
+|---|---|
+| b17 512x288, one seed (0, 1, 2) | 4, 3, 4 |
+| **b17 512x288, three seeds averaged** | **1** (belt on 20, which every model gets wrong) |
+| b17 768x432, one seed (0, 1, 2) | 5, 3, 4 |
+| b17 768x432, three seeds averaged | 4 |
+
+At 768x432, `suitcase_pose` on 10 is right for every seed, but `driver_safety_belt` on 29 is wrong for every seed (right
+at 512), so the higher resolution was dropped. Also tried on the same folds in a smaller sweep (900 synthetic scenes)
+and dropped: linear probe then fine-tune, layer-wise learning-rate decay, stronger augmentation, 16 real photos per
+batch of 32, 1,500 fine-tune steps, an EMA of the weights, WiSE-FT with the base, and test-time augmentation (zoom,
+gamma). The three 512 seeds, each fine-tuned on all of 0-29,
+are deployed together (`trackb_b17_512_s{0,1,2}_ft30_fp16.pt`), with the garage gate refitted on their concatenated
+pooled features: leaving one driver out it catches 30 of 30 garage renders (b16's gate 28), and flags none of the 970
+renders 60-1029 or the 4,000 extended renders. Held-out renders 60-1029: 20,090/20,090 (b16 20,087). End to end with
+transformers 4.57.6 on a cloud GPU: real 0-29 476/478 (the same two VLM errors as above), garage renders 0-29 478/478,
+renders 60-1029 20,090/20,090, peak GPU 13.0 GB, no answer different from the C1 submission on the 160 images both were
+run on. Docker offline test (kit flags, no VLM: the laptop GPU can't hold both): in the image the three classifiers are
+right on every scored classifier feature of renders 0-29 and 60-1029 and real 0-29, and the gate flags the 30 garage
+renders and none of the 970 others (0.08 s/image on the laptop GPU). Submission folder 168 MB.
