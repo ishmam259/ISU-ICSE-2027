@@ -3,8 +3,9 @@
 The system is `iut_system.IUTSystem` (copied next to this file by build_folder.py): six ConvNeXt-T multi-head
 classifiers (b17 and b18, seeds 0-2 each, probabilities averaged), plus Qwen3-VL-4B for driver gender, phone, emotion
 and seat belt (the belt on a close-up of the shoulder-to-buckle band) on real photos and garage renders (the garage
-gate reads the b17 three). Files next to this one: iut_system.py, weights/
-(trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt, b1_space.json, garage_gate.json). The VLM
+gate reads the b17 three), and three suitcase-pose specialists on the rear-seat crop for those images too. Files next
+to this one: iut_system.py, weights/ (trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt,
+trackb_suitpose_s0/s1/s2_ft30_fp16.pt, b1_space.json, garage_gate.json). The VLM
 is downloaded into the image by the Dockerfile; nothing is downloaded at run time.
 """
 
@@ -21,8 +22,9 @@ from iut_system import IUTSystem  # noqa: E402
 WEIGHTS = HERE / "weights"
 # the garage gate reads the first three (b17 s0, s1, s2, in this order)
 CLASSIFIERS = [WEIGHTS / f"trackb_{r}_512_s{s}_ft30_fp16.pt" for r in ("b17", "b18") for s in (0, 1, 2)]
+SUITCASE_POSE = [WEIGHTS / f"trackb_suitpose_s{s}_ft30_fp16.pt" for s in (0, 1, 2)]
 
 
 def create_system(device: str) -> IUTSystem:
     return IUTSystem(CLASSIFIERS, WEIGHTS / "b1_space.json", device, use_vlm=True,
-                     garage_gate=WEIGHTS / "garage_gate.json")
+                     garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE)

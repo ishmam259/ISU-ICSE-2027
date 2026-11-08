@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-08)
 
+## Farhan (FYI, no tasks): Track B suitcase pose from a rear-seat close-up classifier (2026-11-08)
+
+Nothing for you to do here.
+
+- **Official result of C6** (`078cb41`): 10,748 of 10,749 again; the belt change did not move it, so the last withheld
+  error is not the driver's belt.
+- **Change (C7):** suitcase pose on real photos and garage renders now comes from three small classifiers that look only
+  at the rear seat at higher resolution. On real 0-29 with photos held out they are right and near-certain on all 15
+  suitcases (the main classifiers were right but unsure on two). Everything else is C6; renders unchanged.
+- Details in `track_b/README.md` ("C7").
+
 ## Farhan (FYI, no tasks): Track B driver belt now read by Qwen on a close-up of the belt (2026-11-08)
 
 Nothing for you to do here.

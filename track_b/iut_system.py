@@ -16,6 +16,11 @@
   image fractions, as the anchor ellipse of Hu et al., arXiv 2203.00810), where a dark belt on a dark shirt shows. The
   classifiers answer everything else, and everything on the other renders. (Until 2026-11-08 InternVL3-2B answered
   driver_gender: same answers on 0-29, half the margin.)
+- Suitcase pose specialists (`CropNet`, since C7): three ConvNeXt-T with one 2-class head (FLAT / UPWARDS), on the
+  rear-seat crop (0.15-0.62 x 0-0.55 of the image) at 256x176, trained on the extended scenes with a suitcase pose and
+  fine-tuned with real photos 0-29; their averaged answer replaces the classifiers' suitcase_pose on real photos and
+  garage renders (the VLM path). Real 0-29 with scene folds: all 15 suitcases right, each p < 0.001 or > 0.999 (the six
+  classifiers: right, but 16 at 0.40 and 01 at 0.31); garage renders 0-29 and renders 60-1029 (484 poses): 0 errors.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
@@ -96,6 +101,8 @@ def belt_band(image: Image.Image) -> Image.Image:
 
 
 VIEWS = {"driver_safety_belt": belt_band}  # feature: what the VLM sees instead of the full image
+# Suitcase pose specialists: crop box (fractions of width, height) and input size, as trained (s77, 2026-11-08).
+SUIT_BOX, SUIT_SIZE, SUIT_CLASSES = (0.15, 0.0, 0.62, 0.55), (256, 176), ("FLAT", "UPWARDS")
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
 
 
@@ -112,9 +119,22 @@ class TrackBNet(nn.Module):
         return (outs, f) if with_features else outs
 
 
+class CropNet(nn.Module):
+    """torchvision ConvNeXt-T with a 2-class classifier (the specialists' state dicts use torchvision's key names)."""
+
+    def __init__(self):
+        super().__init__()
+        self.net = torchvision.models.convnext_tiny()
+        self.net.classifier[2] = nn.Linear(768, 2)
+
+    def forward(self, x):
+        return self.net(x)
+
+
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
-                 use_vlm: bool = True, garage_gate: str | Path | None = None):
+                 use_vlm: bool = True, garage_gate: str | Path | None = None,
+                 suitcase_pose: list[str | Path] | None = None):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -132,6 +152,11 @@ class IUTSystem(ISUSystem):
             if rest or not 0 < self.gate_members <= len(self.nets):
                 raise ValueError(f"garage gate has {len(self.gate['coef'])} weights, not 768 x 1-{len(self.nets)} "
                                  "classifiers")
+        self.suit_nets = []
+        for w in suitcase_pose or []:
+            net = CropNet()
+            net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
+            self.suit_nets.append(net.to(device).eval())
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = None
         if use_vlm:
@@ -168,6 +193,20 @@ class IUTSystem(ISUSystem):
         return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage
 
     @torch.inference_mode()
+    def _suitcase_pose(self, image: Image.Image) -> str:
+        """The specialists' averaged answer on the rear-seat crop."""
+        im = image.convert("RGB"); w, h = im.size
+        box = (round(SUIT_BOX[0] * w), round(SUIT_BOX[1] * h), round(SUIT_BOX[2] * w), round(SUIT_BOX[3] * h))
+        rgb = np.asarray(im.crop(box).resize(SUIT_SIZE, Image.Resampling.BILINEAR))
+        x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
+        x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
+        p = 0
+        for net in self.suit_nets:
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
+                p = p + net(x).float().softmax(1)[0, 1]
+        return SUIT_CLASSES[int(float(p) / len(self.suit_nets) > 0.5)]
+
+    @torch.inference_mode()
     def _margin(self, image: Image.Image, feature: str) -> float:
         """logit(first answer word) - logit(second) at the first answer token."""
         image = VIEWS[feature](image) if feature in VIEWS else image
@@ -198,8 +237,11 @@ class IUTSystem(ISUSystem):
         # The VLM helps on the garage scenes and hurts on the others (2026-10-31, driver_phone / driver_emotion right):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
-        if self.vlm is not None and (image.size != RENDER_SIZE or garage):
-            pred.update(self._ask_vlm(image))
+        if image.size != RENDER_SIZE or garage:
+            if self.suit_nets:
+                pred["suitcase_pose"] = self._suitcase_pose(image)
+            if self.vlm is not None:
+                pred.update(self._ask_vlm(image))
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:

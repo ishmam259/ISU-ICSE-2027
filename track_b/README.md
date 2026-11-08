@@ -115,7 +115,8 @@ supported for a functional smoke test but is considerably slower.
   six: the b17 three and three b18 (the b17 recipe with random shifts and zooms of the training images, see "C5").
 - **VLM:** Qwen3-VL-4B (`Qwen/Qwen3-VL-4B-Instruct`, rev `ebb281ec`) answers `driver_phone`, `driver_emotion`,
   `driver_gender` (no longer scored) and, since C6, `driver_safety_belt` (on a close-up of the shoulder-to-buckle band),
-  each from one short question and the first answer token's logits, on real photos and garage renders only; the classifiers answer the rest, and everything on the other renders. Answers are restricted
+  each from one short question and the first answer token's logits, on real photos and garage renders only (there,
+  since C7, three suitcase-pose specialists on the rear-seat crop also replace the classifiers' suitcase_pose); the classifiers answer the rest, and everything on the other renders. Answers are restricted
   to the options in the evaluator's prompt. (Until 2026-11-08 InternVL3-2B answered `driver_gender`, before 2026-11-07
   also phone and emotion.)
 - **Routing (2026-10-31):** an image goes to the VLM if it isn't the 960x540 render size (real photos are 1920x1080) or
@@ -290,3 +291,24 @@ gate 30/30/0; shifted right 1% 5, down 2% 3, zoomed in 5% 4 errors (as C5); peak
 (0.75 for C5; the belt call 0.15 s), outdoor renders unchanged. The classifier part and the weights are C5's. C5's
 official result (kit `a1be13e`): 10,748 of 10,749, real exact 29 of 30, latency 0.210 s/image. C6 submitted as kit
 `078cb41` (PR 20).
+
+**C7: suitcase pose from three specialists on the rear-seat crop (2026-11-08).** C6's official result was 10,748 of
+10,749 again, so the withheld error is not the driver's belt. The least sure classifier answer left on real 0-29 (scene
+folds) is suitcase pose: 16 at p 0.40 and 01 at 0.31 (both right). Three ConvNeXt-T (seeds 0-2) with one FLAT / UPWARDS
+head look at the rear seat only (0.15-0.62 x 0-0.55 of the image, 256x176, about 3x the six classifiers' resolution
+there), trained 8 epochs on the 1,939 extended scenes with a suitcase pose (renders and v3e translations), then
+fine-tuned with real 0-29 as b17. They answer suitcase_pose on real photos and garage renders (the VLM path); the six
+answer it on the other renders.
+
+| | Six classifiers | Specialists (C7) | Specialists, no real fine-tune |
+|---|---|---|---|
+| Real 0-29 scene folds (15 suitcases) | 0 wrong, least sure 0.40 / 0.31 | **0 wrong, every p < 0.001 or > 0.999** | 0 wrong (1 for one seed) |
+| Garage renders 0-29 (15) | 0 | **0** | 0 |
+| Renders 60-1029 (484) | 0 | **0** | 0 |
+
+The same recipe on the belt band (driver_safety_belt) was no better than C6's Qwen close-up: real 0-29 folds 1 error
+(20) with real photos drawn uniformly or balanced over driver x belt x shirt, 6 with no real fine-tune; Qwen on the
+close-up 0. Qwen3-VL-4B cannot read suitcases (says lying / no suitcase for every image). End to end with transformers
+4.57.6 on a cloud GPU: real 0-29 476/478 (01 phone, 04 emotion), garage 478/478, renders 60-1029 20,090/20,090, shifts
+as C5; 0.97 s per real photo. Docker offline test (kit flags, classifiers + gate + specialists, no VLM): real 0-29
+358/358, garage 358/358, renders 60-1029 20,090/20,090 (suitcase pose 15/15, 15/15, 484/484). Submission folder 502 MB.
