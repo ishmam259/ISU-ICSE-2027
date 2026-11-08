@@ -1,26 +1,30 @@
-"""IUT_event_horizon Track B system: multi-head ConvNeXt-T classifiers plus InternVL3-2B for three driver questions.
+"""IUT_event_horizon Track B system: multi-head ConvNeXt-T classifiers plus Qwen3-VL-4B for three driver questions.
 
 - Classifier (`TrackBNet`): ImageNet ConvNeXt-T backbone, one linear head per feature (the label space in
   `b1_space.json`), input 512x288 RGB. Trained on the 4,000 extended synthetic scenes (renders and their v3e
   sim2real translations) and fine-tuned with the real photos 0-29 (30-59 are evaluation data, never used).
-  Since 2026-11-07 three of them (b17, seeds 0-2) with their softmax probabilities averaged: on real 0-29 with scene
-  folds (6 x 5 photos held out) the three make 1 error on the classifier's features, one alone 3-4.
-- VLM: InternVL3-2B answers driver_gender, driver_phone and driver_emotion from one short prompt on real photos (any
-  image that isn't the 960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the
-  classifiers' pooled features, concatenated); the classifiers answer everything else, and everything on the other
-  renders. On the same images Qwen3-VL-4B then answers driver_emotion (2026-11-06) and driver_phone (2026-11-07),
-  from its first-token logits; InternVL3-2B's answer is kept for driver_gender.
-  On real photos 0-29 (leave-one-driver-out for the classifier) this gives 96.8% feature
-  accuracy and 60.0% scene exact match on the 23 scored TRACK_B_FEATURES, against 92.1% / 26.7% for the classifier alone.
+  Six of them with their softmax probabilities averaged: b17 seeds 0-2 and b18 seeds 0-2 (b18 = the b17 recipe with
+  random shifts of up to 4% and zooms of up to 5% of the training images). On renders 60-1029 shifted or zoomed by
+  1-5% the b17 three make 21-242 errors per condition (of 20,090 answers), the six 1-16; clean, both 0. On real 0-29
+  with scene folds (6 x 5 photos held out) the six make 2 errors on the classifier's features, the b17 recipe's three
+  2 when retrained (2026-11-08; 1 in the run that produced the b17 weights), one alone 2-4.
+- VLM: Qwen3-VL-4B answers driver_gender, driver_phone and driver_emotion on real photos (any image that isn't the
+  960x540 render size) and on garage renders (`garage_gate.json`, a logistic regression on the b17 three's pooled
+  features, concatenated), each from one short question and the first answer token's logits (first answer word minus
+  second, against a threshold inside the gap seen on real photos 0-29); the classifiers answer everything
+  else, and everything on the other renders. (Until 2026-11-08 InternVL3-2B answered driver_gender: same answers on
+  0-29, half the margin.)
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
-Weights are not in git: `trackb_b17_512_s{0,1,2}_ft30_fp16.pt`, `b1_space.json` and `garage_gate.json` (see
-README.md, "Our system").
+Weights are not in git: `trackb_b17_512_s{0,1,2}_ft30_fp16.pt`, `trackb_b18_512_s{0,1,2}_ft30_fp16.pt`,
+`b1_space.json` and `garage_gate.json` (see README.md, "Our system").
 
 Usage:
     python run_iut.py --data-dir ../data --weights trackb_b17_512_s0_ft30_fp16.pt trackb_b17_512_s1_ft30_fp16.pt \
-        trackb_b17_512_s2_ft30_fp16.pt --space b1_space.json --garage-gate garage_gate.json --image-kind real
+        trackb_b17_512_s2_ft30_fp16.pt trackb_b18_512_s0_ft30_fp16.pt trackb_b18_512_s1_ft30_fp16.pt \
+        trackb_b18_512_s2_ft30_fp16.pt --space b1_space.json --garage-gate garage_gate.json --image-kind real
+(the garage gate's classifiers first).
 """
 from __future__ import annotations
 
@@ -41,33 +45,27 @@ from track_b_evaluator import normalize
 INPUT_SIZE = (512, 288)
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
-VLM_NAME = "OpenGVLab/InternVL3-2B-hf"
-VLM_REVISION = "cb57a075cb75a2e6d1b668b128d48bb00ae321d2"  # the snapshot all results here were measured with
-VLM_PROMPT = (
-    "Look at the driver of this car (the person behind the steering wheel). Answer as strict JSON only: {"
-    '"driver_gender": "MALE" or "FEMALE", '
-    '"driver_phone": "YES" if the driver is holding or using a phone, else "NO", '
-    '"driver_emotion": "HAPPY" if the driver is smiling, else "SERIOUS"}'
-)
-VLM_FEATURES = ("driver_gender", "driver_phone", "driver_emotion")
-# driver_emotion on the VLM path comes from Qwen3-VL-4B (2026-11-06, session 49, real photos 0-29: 29/30 vs 26/30 for
-# InternVL3-2B's answer; garage renders 30/30 both): HAPPY when logit(HAPPY) - logit(SERIOUS) > 0 at the first answer
-# token. 2B + 4B peak at 12.7 GB on the GPU.
-EMO_NAME = "Qwen/Qwen3-VL-4B-Instruct"
-EMO_REVISION = "ebb281ec70b05090aa6165b016eac8ec08e71b17"
-EMO_PROMPT = ("Is the driver (the person behind the steering wheel) smiling? Answer with one word: HAPPY if smiling, "
-              "SERIOUS if not.")
-# driver_phone on the VLM path from Qwen3-VL-4B too (2026-11-07): YES when logit(YES) - logit(NO) > PHONE_THRESHOLD.
-# Real photos 0-29: phones in view score +3.9 to +17.5, phones held low and half hidden about -8 (scenes 02, 24), no
-# phone -17.1 to -21.9; -13 sits in the middle of that gap (8.6 logits wide). Same 29/30 as InternVL3-2B's answer (only
-# scene 01 wrong, the phone is below the frame) but with a wide margin instead of a fraction of a logit. Garage renders
-# 0-29: phones >= +6.5, no phone <= -19.2. Again with this image's transformers 4.57.6 (identical processor output):
-# real 02 -7.2, 24 -8.8, no phone <= -17.0; garage renders phones >= +6.2, no phone <= -19.4; real 0-29 476/478 and
-# garage renders 478/478 features end to end, peak 12.8 GiB. InternVL3-2B's phone answer on garage render 22 flips with
-# the torch build (YES on one, NO on another), the margin problem this replaces.
-PHONE_PROMPT = ("Is the driver (the person behind the steering wheel) holding or using a mobile phone? Answer with one "
-                "word: YES or NO.")
-PHONE_THRESHOLD = -13.0
+VLM_NAME = "Qwen/Qwen3-VL-4B-Instruct"
+VLM_REVISION = "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+# feature: (question, (first answer word, second), threshold): the first word when logit(first) - logit(second) at the
+# first answer token is above the threshold, inside the gap between the two answers' margins on real photos 0-29
+# (transformers 4.57.6, the evaluation image's version, 2026-11-08):
+# gender males >= +10.75, females <= -14.4 (garage renders +18.25 / -10.5): 0.
+# phone in view >= +3.9, held low and half hidden -7.25 / -8.75 (real 02, 24), no phone <= -17.0 (real 01, phone below
+# the frame, -20.9, unobservable): -13.
+# emotion smiling >= +3.75, not smiling <= -12.4 (real 04, face turned down, -15.75, unobservable): 0. The gap middle
+# (-4) gives the same answers on 0-29 but was rejected on 2026-11-08: on the outdoor renders 60-1029 (answered by the
+# classifiers; the VLM would see them only at another size) rendered not-smiling faces reach +4.0, errors 11 at -4,
+# 6 at 0, 3 at +2 (too close to the real smiling minimum).
+# On those renders, gender errors are 4/970 at 0, phone 1/970 at -13.
+QUESTIONS = {
+    "driver_gender": ("Is the driver (the person behind the steering wheel) male or female? Answer with one word: MALE or "
+                      "FEMALE.", ("MALE", "FEMALE"), 0.0),
+    "driver_phone": ("Is the driver (the person behind the steering wheel) holding or using a mobile phone? Answer with one "
+                     "word: YES or NO.", ("YES", "NO"), -13.0),
+    "driver_emotion": ("Is the driver (the person behind the steering wheel) smiling? Answer with one word: HAPPY if smiling, "
+                       "SERIOUS if not.", ("HAPPY", "SERIOUS"), 0.0),
+}
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
 
 
@@ -84,19 +82,12 @@ class TrackBNet(nn.Module):
         return (outs, f) if with_features else outs
 
 
-def _json_object(text: str) -> dict:
-    try:
-        out = json.loads(text[text.index("{"):text.rindex("}") + 1])
-    except ValueError:
-        return {}
-    return out if isinstance(out, dict) else {}
-
-
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
-                 use_vlm: bool = True, garage_gate: str | Path | None = None, emotion_vlm: bool = True):
+                 use_vlm: bool = True, garage_gate: str | Path | None = None):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
-        averaged, and the garage gate reads the members' pooled features concatenated in list order)."""
+        averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
+        list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
         self.device = device
         self.space = json.loads(Path(space).read_text())
         self.nets = []
@@ -105,22 +96,21 @@ class IUTSystem(ISUSystem):
             net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
             self.nets.append(net.to(device).eval())
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
-        if self.gate is not None and len(self.gate["coef"]) != 768 * len(self.nets):
-            raise ValueError(f"garage gate has {len(self.gate['coef'])} weights, "
-                             f"the classifier(s) give {768 * len(self.nets)} features")
+        self.gate_members = 0
+        if self.gate is not None:
+            self.gate_members, rest = divmod(len(self.gate["coef"]), 768)
+            if rest or not 0 < self.gate_members <= len(self.nets):
+                raise ValueError(f"garage gate has {len(self.gate['coef'])} weights, not 768 x 1-{len(self.nets)} "
+                                 "classifiers")
         self.vocabulary: dict[str, set] | None = None
-        self.vlm = self.processor = self.emo_vlm = self.emo_processor = None
+        self.vlm = self.processor = None
         if use_vlm:
             self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
             self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, revision=VLM_REVISION, torch_dtype=torch.bfloat16,
                                                                     device_map=device).eval()
-            if emotion_vlm:
-                self.emo_processor = AutoProcessor.from_pretrained(EMO_NAME, revision=EMO_REVISION)
-                self.emo_vlm = AutoModelForImageTextToText.from_pretrained(EMO_NAME, revision=EMO_REVISION,
-                                                                           torch_dtype=torch.bfloat16, device_map=device).eval()
-                tok = self.emo_processor.tokenizer
-                self.emo_ids = [tok.encode(w, add_special_tokens=False)[0] for w in ("HAPPY", "SERIOUS")]
-                self.phone_ids = [tok.encode(w, add_special_tokens=False)[0] for w in ("YES", "NO")]
+            tok = self.processor.tokenizer
+            self.answer_ids = {k: [tok.encode(w, add_special_tokens=False)[0] for w in words]
+                               for k, (_, words, _) in QUESTIONS.items()}
 
     def set_prompt(self, prompt: str) -> None:
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
@@ -139,7 +129,8 @@ class IUTSystem(ISUSystem):
                 outs, f = net(x, with_features=True)
             p = [o.float().softmax(1) for o in outs]
             probs = p if probs is None else [a + b for a, b in zip(probs, p)]
-            feats.append(f.float()[0].cpu().numpy())
+            if len(feats) < self.gate_members:
+                feats.append(f.float()[0].cpu().numpy())
         garage = False
         if self.gate is not None:
             logit = float(np.concatenate(feats) @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
@@ -147,32 +138,27 @@ class IUTSystem(ISUSystem):
         return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage
 
     @torch.inference_mode()
-    def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
-        messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": VLM_PROMPT}]}]
+    def _margin(self, image: Image.Image, feature: str) -> float:
+        """logit(first answer word) - logit(second) at the first answer token."""
+        messages = [{"role": "user", "content": [{"type": "image", "image": image},
+                                                 {"type": "text", "text": QUESTIONS[feature][0]}]}]
         inputs = self.processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
                                                     return_dict=True, return_tensors="pt").to(self.device)
         if "pixel_values" in inputs:
             inputs["pixel_values"] = inputs["pixel_values"].to(torch.bfloat16)
-        out = self.vlm.generate(**inputs, max_new_tokens=64, do_sample=False)
-        answer = _json_object(self.processor.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True))
-        return {k: str(answer[k]) for k in VLM_FEATURES if k in answer}
+        logits = self.vlm(**inputs, logits_to_keep=1).logits[0, -1].float()
+        first, second = self.answer_ids[feature]
+        return float(logits[first] - logits[second])
 
-    @torch.inference_mode()
-    def _qwen_margin(self, image: Image.Image, prompt: str, ids: list[int]) -> float:
-        """Qwen3-VL-4B: logit of the first answer word minus the second's, at the first answer token."""
-        messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": prompt}]}]
-        inputs = self.emo_processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
-                                                        return_dict=True, return_tensors="pt").to(self.device)
-        if "pixel_values" in inputs:
-            inputs["pixel_values"] = inputs["pixel_values"].to(torch.bfloat16)
-        logits = self.emo_vlm(**inputs, logits_to_keep=1).logits[0, -1].float()
-        return float(logits[ids[0]] - logits[ids[1]])
-
-    def _emotion(self, image: Image.Image) -> str:
-        return "HAPPY" if self._qwen_margin(image, EMO_PROMPT, self.emo_ids) > 0 else "SERIOUS"
-
-    def _phone(self, image: Image.Image) -> str:
-        return "YES" if self._qwen_margin(image, PHONE_PROMPT, self.phone_ids) > PHONE_THRESHOLD else "NO"
+    def _ask_vlm(self, image: Image.Image) -> dict[str, str]:
+        out = {}
+        for k, (_, words, threshold) in QUESTIONS.items():
+            if k in self.vocabulary:
+                try:
+                    out[k] = words[0] if self._margin(image, k) > threshold else words[1]
+                except Exception:  # noqa: BLE001 - e.g. out of memory: keep the classifier's answer
+                    pass
+        return out
 
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
@@ -182,19 +168,10 @@ class IUTSystem(ISUSystem):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
         if self.vlm is not None and (image.size != RENDER_SIZE or garage):
-            for k, v in self._ask_vlm(image).items():
-                if normalize(v) in self.vocabulary.get(k, ()):  # an answer outside the options keeps the classifier's
-                    pred[k] = v
-            for k, ask in (("driver_emotion", self._emotion), ("driver_phone", self._phone)):
-                if self.emo_vlm is not None and k in self.vocabulary:
-                    try:
-                        pred[k] = ask(image)
-                    except Exception:  # noqa: BLE001 - e.g. out of memory: keep InternVL3-2B's answer
-                        pass
+            pred.update(self._ask_vlm(image))
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:
         n = len(self.nets)
-        name = (f"IUT_event_horizon: {n}x " if n > 1 else "IUT_event_horizon: ") + "ConvNeXt-T multi-head + " + \
-            (VLM_NAME if self.vlm is not None else "no VLM")
-        return name + (" + " + EMO_NAME if self.emo_vlm is not None else "")
+        name = (f"IUT_event_horizon: {n}x " if n > 1 else "IUT_event_horizon: ") + "ConvNeXt-T multi-head + "
+        return name + (VLM_NAME if self.vlm is not None else "no VLM")

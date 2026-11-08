@@ -1,6 +1,6 @@
 """Assemble the Track B submission folder from the repo and the weight files, and check the weight files' sha256.
 
-    python track_b/submission/build_folder.py --weights <folder with the five weight files> \
+    python track_b/submission/build_folder.py --weights <folder with the eight weight files> \
         [--out track_b/submissions/IUT_event_horizon]
 
 The output folder (gitignored) is what gets built with Docker, tested with the starter kit's EvaluatorTrackB and
@@ -17,8 +17,12 @@ WEIGHTS = {
     "trackb_b17_512_s0_ft30_fp16.pt": "faf1a92dd4772fb9439f2964c292f5e372587d282856d0b0e4be8d64d887224e",
     "trackb_b17_512_s1_ft30_fp16.pt": "9e4e5b6c7cc76dd43e4d01cb41686e05aa47f5f65bb73780e5f7df531db4d723",
     "trackb_b17_512_s2_ft30_fp16.pt": "252934038b2ec1c73ffeac74a18a8fcf0fe1332fe63696112f6f597bf3ad1a0c",
+    # b18 = the b17 recipe with random shifts (up to 4%) and zooms (up to 5%), three seeds (2026-11-08)
+    "trackb_b18_512_s0_ft30_fp16.pt": "a034429b1fed0f011eea1dde2cff1e8126437c84044040cb791a70f5dc639220",
+    "trackb_b18_512_s1_ft30_fp16.pt": "409a9c60fcd828f3c73ab24812c90a10522b8b9df4e1bd6942ed5664902bd3cd",
+    "trackb_b18_512_s2_ft30_fp16.pt": "ece575868f961802051d057ade79ac62f1946b163851903fbac63071be8cc9c6",
     "b1_space.json": "788a232ed91df794b79aa461e03cda0fcb2339057bc09acabab63bf1eb622b11",
-    "garage_gate.json": "e69384ab40539c27ad76fe309a17963071886d4fd96717ae2daafa9d259410a4",  # on the three, 2026-11-07
+    "garage_gate.json": "e69384ab40539c27ad76fe309a17963071886d4fd96717ae2daafa9d259410a4",  # on the b17 three, 2026-11-07
 }
 
 

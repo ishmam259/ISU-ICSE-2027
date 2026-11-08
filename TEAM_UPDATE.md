@@ -1,4 +1,16 @@
-# Team update: Ishmam (updated 2026-11-07)
+# Team update: Ishmam (updated 2026-11-08)
+
+## Farhan (FYI, no tasks): Track B now six classifiers, robust to small framing shifts (2026-11-08)
+
+Nothing for you to do here.
+
+- **Official result of the b17 push** (`b432aa6`): 10,748 of 10,749 again (real 29 of 30 exact), latency 0.201 s/image.
+- **Found:** the classifiers were sensitive to framing. Shifting a render by 1-5% or zooming by 5% cost up to 242 of
+  20,090 answers (passenger gender and emotion); everything else we tried (JPEG, blur, noise, brightness) cost 0-1.
+- **Change (C5):** three more classifiers (b18) trained with random shifts and zooms, averaged with the b17 three. Same
+  results as before on unshifted images (real 0-29 476/478, all renders right); on shifted renders 3-5 errors instead of
+  140-209. Qwen3-VL-4B now also answers driver gender, so InternVL3-2B is gone from the image.
+- Pushed to PR 20; the result will be posted on the PR. Details in `track_b/README.md` ("C5").
 
 ## Farhan (FYI, no tasks): Track B scored 10,748 of 10,749; now three classifiers instead of one (2026-11-07)
 

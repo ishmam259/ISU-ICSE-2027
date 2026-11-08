@@ -111,23 +111,28 @@ supported for a functional smoke test but is considerably slower.
 - **Classifier:** ConvNeXt-T (ImageNet) with one linear head per feature, input 512x288. Trained on the 4,000 extended
   synthetic scenes, half of them as v3e sim2real translations, then fine-tuned with the real photos `sample_00000`-`00029`
   only. Photos 30-59 are evaluation data (starter-kit PR 9) and are never used. Since 2026-11-07 (b17) three such
-  classifiers (seeds 0-2) answer together, their softmax probabilities averaged (see "b17" below).
-- **VLM:** InternVL3-2B (`OpenGVLab/InternVL3-2B-hf`) answers `driver_phone` and `driver_emotion` (and `driver_gender`,
-  which is no longer scored) from one short prompt, on real photos and garage renders only; the classifier answers the
-  rest, and everything on the other renders. Answers are restricted to the options in the evaluator's prompt.
+  classifiers (seeds 0-2) answer together, their softmax probabilities averaged (see "b17" below); since 2026-11-08
+  six: the b17 three and three b18 (the b17 recipe with random shifts and zooms of the training images, see "C5").
+- **VLM:** Qwen3-VL-4B (`Qwen/Qwen3-VL-4B-Instruct`, rev `ebb281ec`) answers `driver_phone`, `driver_emotion` and
+  `driver_gender` (no longer scored), each from one short question and the first answer token's logits, on real photos
+  and garage renders only; the classifiers answer the rest, and everything on the other renders. Answers are restricted
+  to the options in the evaluator's prompt. (Until 2026-11-08 InternVL3-2B answered `driver_gender`, before 2026-11-07
+  also phone and emotion.)
 - **Routing (2026-10-31):** an image goes to the VLM if it isn't the 960x540 render size (real photos are 1920x1080) or
   if the garage gate says garage. The gate (`garage_gate.json`) is a logistic regression on the classifier's pooled
   features, fitted on garage = renders and real photos 0-29 against renders 60-1029, threshold 0.25. Leaving one driver
   out it caught 28 of 30 garage renders and flagged none of 1,455 other renders. A false garage only means the VLM
   answers, as it did for every image before.
-- **Weights (not in git):** `trackb_b17_512_s{0,1,2}_ft30_fp16.pt` (classifier state dicts, fine-tuned on photos
-  0-29), `b1_space.json` (head label space) and `garage_gate.json` (the gate, on the three classifiers' pooled features
-  concatenated). Ask Ishmam. Before b17: `trackb_b16_ft30_fp16.pt` with its own gate. The older
+- **Weights (not in git):** `trackb_b17_512_s{0,1,2}_ft30_fp16.pt` and `trackb_b18_512_s{0,1,2}_ft30_fp16.pt`
+  (classifier state dicts, fine-tuned on photos 0-29), `b1_space.json` (head label space) and `garage_gate.json` (the
+  gate, on the b17 three's pooled features concatenated; it reads the first len(coef) / 768 classifiers given, so the
+  b17 three go first). Ask Ishmam. Before b17: `trackb_b16_ft30_fp16.pt` with its own gate. The older
   `trackb_b13_ft60_fp16.pt` saw photos 30-59 and must not be used.
 
 ```
 python run_iut.py --data-dir ../data --weights trackb_b17_512_s0_ft30_fp16.pt trackb_b17_512_s1_ft30_fp16.pt \
-    trackb_b17_512_s2_ft30_fp16.pt --space b1_space.json --garage-gate garage_gate.json --image-kind real
+    trackb_b17_512_s2_ft30_fp16.pt trackb_b18_512_s0_ft30_fp16.pt trackb_b18_512_s1_ft30_fp16.pt \
+    trackb_b18_512_s2_ft30_fp16.pt --space b1_space.json --garage-gate garage_gate.json --image-kind real
 ```
 
 The release-fixes evaluator (`5bf384f`) scores the 23 `TRACK_B_FEATURES`, so no `--ignore-feature` flags are needed.
@@ -235,4 +240,29 @@ transformers 4.57.6 on a cloud GPU: real 0-29 476/478 (the same two VLM errors a
 renders 60-1029 20,090/20,090, peak GPU 13.0 GB, no answer different from the C1 submission on the 160 images both were
 run on. Docker offline test (kit flags, no VLM: the laptop GPU can't hold both): in the image the three classifiers are
 right on every scored classifier feature of renders 0-29 and 60-1029 and real 0-29, and the gate flags the 30 garage
-renders and none of the 970 others (0.08 s/image on the laptop GPU). Submission folder 168 MB.
+renders and none of the 970 others (0.08 s/image on the laptop GPU). Submission folder 168 MB. **Official result
+(2026-11-07, kit `b432aa6`, NVIDIA L4):** 10,748 of 10,749 features, the same as the third push; real 99.79% / exact 29
+of 30; synthetic 100%; latency 0.201 s/image, runner 0.271 s/scene. The classifier change did not fix the one withheld
+error.
+
+**C5: six classifiers, robust to framing shifts (2026-11-08).** A robustness check of the b17 three (renders 60-1029,
+classifier only) found one gap: shifting the image by 1-5% or zooming by 5% costs 21-242 of the 20,090 answers per
+condition (passenger gender and emotion; clean 0). JPEG, blur, noise, brightness and half resolution cost 0-1. b18 is the
+b17 recipe with a random shift of up to 4% and zoom of up to 5% (border padding) on 80% of the training images, three
+seeds. The six (b17 and b18, softmax averaged) answer together; the garage gate stays the b17 three's (leaving one
+driver out it catches 54 of 60 garage renders and real photos, a gate refitted on b18's 47), and Qwen3-VL-4B takes over
+`driver_gender` from InternVL3-2B (same answers on real and garage 0-29; males ≥ +10.75, females ≤ −14.4 on real photos,
+threshold 0), so InternVL3-2B is no longer in the image. Errors (shifts and zooms applied to the 512x288 input):
+
+| | b17 three (C3) | b18 three | **six (C5)** |
+|---|---|---|---|
+| Real 0-29, scene folds, classifier features (388) | 2 (retrained; 1 in the run that made the deployed weights) | 2 | **2** |
+| Renders 60-1029 clean (20,090) | 0 | 0 | **0** |
+| Renders 60-1029, 9 shift / zoom conditions summed | 1,088 | 31 | **49** |
+
+End to end with transformers 4.57.6 on a cloud GPU (images shifted before the system's own resize): real 0-29 476/478 (01
+phone, 04 emotion, as before), garage renders 0-29 478/478, renders 60-1029 20,090/20,090, gate 30/30 garage renders, 30/30
+real, 0/970 others; renders 60-1029 shifted right 1% 5 errors (C3 140), down 2% 3 (C3 150), zoomed in 5% 4 (C3 209);
+peak GPU 9.4 GB, 0.75 s per real photo (three questions), 0.03 s per outdoor render. Docker offline test (kit flags,
+classifier part): the six right on every scored classifier feature of renders 0-29 and 60-1029 and real 0-29, gate as
+above. Submission folder 335 MB.

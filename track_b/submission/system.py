@@ -1,10 +1,10 @@
 """IUT_event_horizon Track B submission: `create_system(device)` for the official evaluation.
 
-The system is `iut_system.IUTSystem` (copied next to this file by build_folder.py): three ConvNeXt-T multi-head
-classifiers (b17, seeds 0-2, probabilities averaged), plus InternVL3-2B for driver gender and Qwen3-VL-4B for driver
-phone and emotion on real photos and garage renders. Files next to this one: iut_system.py, weights/
-(trackb_b17_512_s0/s1/s2_ft30_fp16.pt, b1_space.json, garage_gate.json). Both VLMs are downloaded into the image by the
-Dockerfile; nothing is downloaded at run time.
+The system is `iut_system.IUTSystem` (copied next to this file by build_folder.py): six ConvNeXt-T multi-head
+classifiers (b17 and b18, seeds 0-2 each, probabilities averaged), plus Qwen3-VL-4B for driver gender, phone and emotion
+on real photos and garage renders (the garage gate reads the b17 three). Files next to this one: iut_system.py, weights/
+(trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt, b1_space.json, garage_gate.json). The VLM
+is downloaded into the image by the Dockerfile; nothing is downloaded at run time.
 """
 
 from __future__ import annotations
@@ -18,7 +18,8 @@ sys.path.insert(0, str(HERE))
 from iut_system import IUTSystem  # noqa: E402
 
 WEIGHTS = HERE / "weights"
-CLASSIFIERS = [WEIGHTS / f"trackb_b17_512_s{s}_ft30_fp16.pt" for s in (0, 1, 2)]  # gate order: s0, s1, s2
+# the garage gate reads the first three (b17 s0, s1, s2, in this order)
+CLASSIFIERS = [WEIGHTS / f"trackb_{r}_512_s{s}_ft30_fp16.pt" for r in ("b17", "b18") for s in (0, 1, 2)]
 
 
 def create_system(device: str) -> IUTSystem:
