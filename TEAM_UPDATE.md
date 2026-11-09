@@ -20,6 +20,7 @@ Nothing for you to do here.
 - Robustness check: the system holds up under resizing, JPEG, brightness, blur and small shifts, except the driver's
   belt on dark shirts in real photos; that needs more real photos (asked the organisers). Details in
   `track_b/README.md` ("C10").
+- **Official result of C10** (`5b84af4`): 10,749 of 10,749, all 530 scenes exact, latency 0.1905 s/image.
 
 ## Farhan (FYI, no tasks): Track B driver emotion from Qwen plus the SigLIP2 emotion head (2026-11-09)
 

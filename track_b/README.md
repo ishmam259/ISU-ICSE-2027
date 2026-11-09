@@ -369,6 +369,7 @@ Still fragile (r98/r99, not fixed): driver_safety_belt on real photos with a dar
 changes (Qwen, up to 3 of 30 photos per change); a fine-tuned SigLIP2 belt head and ConvNeXt-T belt-crop specialists
 trained with those degradations were no better with held-out scenes (both miss real 20, the only belted 1.67 m driver
 in a dark shirt), so this needs more real photos.
+**C10 official result (kit `5b84af4`, 2026-11-09): 10,749 of 10,749, all 530 scenes exact, latency 0.1905 s/image.**
 
 **C11 + C12: lower latency, same answers (2026-11-09).** C11: Qwen's questions on the same image (gender, phone,
 emotion on the full image; the belt on its close-up) share one encoding. The common token prefix (chat header, image,
