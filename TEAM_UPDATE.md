@@ -1,5 +1,15 @@
 # Team update: Ishmam (updated 2026-11-08)
 
+## Farhan (FYI, no tasks): Track B routing by a real-photo detector (2026-11-09)
+
+Nothing for you to do here.
+
+- **Change (C10):** a small detector decides whether an image is a real photo, so a real photo delivered at the render
+  size (960x540) still gets the real-photo models. Same answers as C9 on the published images.
+- Robustness check: the system holds up under resizing, JPEG, brightness, blur and small shifts, except the driver's
+  belt on dark shirts in real photos; that needs more real photos (asked the organisers). Details in
+  `track_b/README.md` ("C10").
+
 ## Farhan (FYI, no tasks): Track B driver emotion from Qwen plus the SigLIP2 emotion head (2026-11-09)
 
 Nothing for you to do here.

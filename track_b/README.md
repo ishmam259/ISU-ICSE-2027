@@ -356,3 +356,16 @@ GPU: real 0-29 478/478 (in-sample for the final towers: HAPPY >= 0.999, SERIOUS 
 60-1029 20,090/20,090; 0.63 s per real photo, peak GPU 12.2 GB. Weights as C8 (folder 1,795 MB).
 **C9 official result (kit `0b7cc0b`, 2026-11-09): 10,749 of 10,749, accuracy 1.0, scene exact match 30/30 real and
 500/500 synthetic, latency 0.191 s/image.** The last withheld error was driver_emotion.
+
+**C10: a real-photo detector for routing (2026-11-09).** Robustness check of C9 on altered copies of real 0-29, garage
+renders 0-29 and renders 60-1029 (resized, JPEG 50, brighter / darker, blurred, shifted, zoomed): clean and most
+changes 0 errors, but a real photo resized to 960x540 (the render size) lost the towers' phone and emotion answers (5
+errors), because "real" meant "not 960x540". C10 adds `real_gate.json`: a logistic regression on the six classifiers'
+pooled features, fitted on real 0-29 vs garage renders 0-29 and renders 60-1029 (every 3rd) under 10 image changes.
+With scene folds (i % 5) real photos score >= 0.563 and renders <= 0.123 under every change; threshold 0.35. An image
+is real if it is not 960x540 or the gate says real. End to end with transformers 4.57.6 on a cloud GPU: real 0-29
+478/478, garage 478/478, renders 60-1029 20,090/20,090 (same answers as C9); real photos at 960x540 1 error (was 5).
+Still fragile (r98/r99, not fixed): driver_safety_belt on real photos with a dark shirt under JPEG / blur / brightness
+changes (Qwen, up to 3 of 30 photos per change); a fine-tuned SigLIP2 belt head and ConvNeXt-T belt-crop specialists
+trained with those degradations were no better with held-out scenes (both miss real 20, the only belted 1.67 m driver
+in a dark shirt), so this needs more real photos.

@@ -168,7 +168,8 @@ class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
                  suitcase_pose: list[str | Path] | None = None,
-                 phone: list[str | Path] | None = None, phone_config: str | Path | None = None):
+                 phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
+                 real_gate: str | Path | None = None):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -186,6 +187,11 @@ class IUTSystem(ISUSystem):
             if rest or not 0 < self.gate_members <= len(self.nets):
                 raise ValueError(f"garage gate has {len(self.gate['coef'])} weights, not 768 x 1-{len(self.nets)} "
                                  "classifiers")
+        # Real-photo detector (C10): logistic regression on all classifiers' pooled features; a 960x540 image it calls
+        # real gets the real-photo answers too (towers' phone and emotion), not only the VLM path the garage gate opens.
+        self.real_gate = json.loads(Path(real_gate).read_text()) if real_gate else None
+        if self.real_gate is not None and len(self.real_gate["coef"]) != 768 * len(self.nets):
+            raise ValueError(f"real gate has {len(self.real_gate['coef'])} weights, not 768 x {len(self.nets)}")
         self.suit_nets = []
         for w in suitcase_pose or []:
             net = CropNet()
@@ -218,8 +224,9 @@ class IUTSystem(ISUSystem):
         self.vocabulary = {k: {normalize(v) for v in vals} for k, vals in json.loads(schema).items()}
 
     @torch.inference_mode()
-    def _classify(self, image: Image.Image) -> tuple[dict[str, str], bool]:
-        """The classifier's answers, and whether the scene looks like a garage (the gate's probability >= threshold)."""
+    def _classify(self, image: Image.Image) -> tuple[dict[str, str], bool, bool]:
+        """The classifier's answers, whether the scene looks like a garage (the gate's probability >= threshold) and
+        whether it looks like a real photo (the real gate's probability >= its threshold)."""
         rgb = np.asarray(image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.BILINEAR))
         x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
@@ -229,13 +236,16 @@ class IUTSystem(ISUSystem):
                 outs, f = net(x, with_features=True)
             p = [o.float().softmax(1) for o in outs]
             probs = p if probs is None else [a + b for a, b in zip(probs, p)]
-            if len(feats) < self.gate_members:
-                feats.append(f.float()[0].cpu().numpy())
+            feats.append(f.float()[0].cpu().numpy())
         garage = False
         if self.gate is not None:
-            logit = float(np.concatenate(feats) @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
+            logit = float(np.concatenate(feats[:self.gate_members]) @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
             garage = 1 / (1 + np.exp(-logit)) >= self.gate["threshold"]
-        return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage
+        real = False
+        if self.real_gate is not None:
+            logit = float(np.concatenate(feats) @ np.asarray(self.real_gate["coef"])) + self.real_gate["intercept"]
+            real = 1 / (1 + np.exp(-logit)) >= self.real_gate["threshold"]
+        return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage, real
 
     @torch.inference_mode()
     def _suitcase_pose(self, image: Image.Image) -> str:
@@ -288,15 +298,16 @@ class IUTSystem(ISUSystem):
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
             raise RuntimeError("Prompt not set. Call set_prompt() first.")
-        pred, garage = self._classify(image)
+        pred, garage, real = self._classify(image)
+        real = real or image.size != RENDER_SIZE  # real photos: any size but the renders', or the real gate
         # The VLM helps on the garage scenes and hurts on the others (2026-10-31, driver_phone / driver_emotion right):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
-        if image.size != RENDER_SIZE or garage:
+        if real or garage:
             if self.suit_nets:
                 pred["suitcase_pose"] = self._suitcase_pose(image)
             skip, p_happy = set(), None
-            if self.phone_nets and image.size != RENDER_SIZE:  # real photos only; garage renders keep Qwen's phone
+            if self.phone_nets and real:  # real photos only; garage renders keep Qwen's phone
                 pred["driver_phone"], p_happy = self._phone(image)
                 skip.add("driver_phone")
             if self.vlm is not None:

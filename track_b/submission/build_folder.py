@@ -32,6 +32,7 @@ WEIGHTS = {
     "siglip2_vision_config.json": "943579728da536148ea6744a4bca2f78611031cf73e58dc1b7b957ae03aa159b",
     "b1_space.json": "788a232ed91df794b79aa461e03cda0fcb2339057bc09acabab63bf1eb622b11",
     "garage_gate.json": "e69384ab40539c27ad76fe309a17963071886d4fd96717ae2daafa9d259410a4",  # on the b17 three, 2026-11-07
+    "real_gate.json": "ed64b535375a313b1b0d29e09c216eafbc7fa4705e20b70ba0529ac072621a63",  # real photo vs render on all six, 2026-11-09 (r101)
 }
 
 

@@ -5,7 +5,8 @@ classifiers (b17 and b18, seeds 0-2 each, probabilities averaged), plus Qwen3-VL
 and seat belt (the belt on a close-up of the shoulder-to-buckle band) on real photos and garage renders (the garage
 gate reads the b17 three), and three suitcase-pose specialists on the rear-seat crop for those images too. Files next
 to this one: iut_system.py, weights/ (trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt,
-trackb_suitpose_s0/s1/s2_ft30_fp16.pt, b1_space.json, garage_gate.json). The VLM
+trackb_suitpose_s0/s1/s2_ft30_fp16.pt, trackb_phone_siglip2_s0/s1/s2_int8.pt, siglip2_vision_config.json,
+b1_space.json, garage_gate.json, real_gate.json). The VLM
 is downloaded into the image by the Dockerfile; nothing is downloaded at run time.
 """
 
@@ -29,4 +30,5 @@ PHONE = [WEIGHTS / f"trackb_phone_siglip2_s{s}_int8.pt" for s in (0, 1, 2)]
 def create_system(device: str) -> IUTSystem:
     return IUTSystem(CLASSIFIERS, WEIGHTS / "b1_space.json", device, use_vlm=True,
                      garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE,
-                     phone=PHONE, phone_config=WEIGHTS / "siglip2_vision_config.json")
+                     phone=PHONE, phone_config=WEIGHTS / "siglip2_vision_config.json",
+                     real_gate=WEIGHTS / "real_gate.json")
