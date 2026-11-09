@@ -1,5 +1,14 @@
 # Team update: Ishmam (updated 2026-11-08)
 
+## Farhan (FYI, no tasks): Track B driver emotion from Qwen plus the SigLIP2 emotion head (2026-11-09)
+
+Nothing for you to do here.
+
+- **Change (C9):** on real photos the driver is HAPPY if Qwen says so or the C8 towers' emotion head gives P(happy) > 0.4.
+  With real 0-29 photos held out, Qwen misses one smile (04, face turned down) and the head misses two others (03, 07);
+  together they get all 30 right. No extra time (same forward pass); renders unchanged.
+- Details in `track_b/README.md` ("C9").
+
 ## Farhan (FYI, no tasks): Track B driver phone on real photos from fine-tuned SigLIP2 towers (2026-11-08)
 
 Nothing for you to do here.

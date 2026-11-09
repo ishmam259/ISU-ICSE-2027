@@ -27,6 +27,8 @@
   asked; garage renders keep Qwen's answer). Real 0-29 with scene folds (5 x 6 photos held out, their renders too): 0
   errors, phone-YES >= 0.908, phone-NO <= 0.53; Qwen gets 01 wrong (phone held low, out of view). Weights are stored
   int8 per output channel for the large matrices (max |dP| 0.0004 against fp16, no answer changed).
+  Since C9 their emotion head also answers on real photos: HAPPY when Qwen says HAPPY or the averaged P(happy) > 0.4.
+  The two miss different smiles (real 0-29 scene folds: head 03, 07; Qwen 04, face turned down); together all 30 right.
 - Every answer is restricted to the answer options in the evaluator's prompt (`set_prompt`); features the prompt
   doesn't ask about are not returned.
 
@@ -115,8 +117,14 @@ RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos a
 # 60-1029 plus real 0-29. Input: the image at 960x540 (bilinear), then 512x512 (bicubic), scaled to [-1, 1]. On real
 # 0-29 with scene folds (6 x 5 photos held out, the held-out scenes' renders left out too), five seeds averaged: phone
 # right on all 30 for any threshold in 0.5-0.7 (phone >= 0.945, no phone <= 0.449, real 01 with the phone below the frame
-# 0.999); Qwen gets 01 wrong. Their emotion head is not used (5 seeds: 03, 07 wrong vs Qwen's 04).
+# 0.999); Qwen gets 01 wrong.
 PHONE_THRESHOLD = 0.7  # inside the 3-seed held-out gap (phone >= 0.908, no phone <= 0.53)
+# Their emotion head (C9) overrides Qwen's SERIOUS with HAPPY on real photos when the averaged P(happy) is above
+# EMOTION_HAPPY_THRESHOLD. The two err on different photos: on real 0-29 with scene folds (seeds 0-2 averaged) the head
+# alone gets 03 (0.119) and 07 (0.281) wrong, which Qwen answers HAPPY (>= +3.75); Qwen gets 04 (face turned down,
+# -15.75) wrong, where the head says 0.687. Not-smiling drivers reach at most 0.116 (18). Qwen HAPPY or head > 0.4:
+# all 30 right (any threshold in 0.12-0.68).
+EMOTION_HAPPY_THRESHOLD = 0.4
 
 
 class TrackBNet(nn.Module):
@@ -244,14 +252,14 @@ class IUTSystem(ISUSystem):
         return SUIT_CLASSES[int(float(p) / len(self.suit_nets) > 0.5)]
 
     @torch.inference_mode()
-    def _phone(self, image: Image.Image) -> str:
-        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD."""
+    def _phone(self, image: Image.Image) -> tuple[str, float]:
+        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD, and their averaged P(happy)."""
         rgb = np.asarray(image.convert("RGB").resize(RENDER_SIZE, Image.Resampling.BILINEAR))
         rgb = np.asarray(Image.fromarray(rgb).resize((512, 512), Image.Resampling.BICUBIC))
         x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - 0.5) / 0.5).half()
-        p = sum(float(net(x).float().softmax(-1)[0, 0, 1]) for net in self.phone_nets) / len(self.phone_nets)
-        return "YES" if p > PHONE_THRESHOLD else "NO"
+        p = sum(net(x).float().softmax(-1)[0, :, 1] for net in self.phone_nets).cpu() / len(self.phone_nets)
+        return ("YES" if float(p[0]) > PHONE_THRESHOLD else "NO"), float(p[1])
 
     @torch.inference_mode()
     def _margin(self, image: Image.Image, feature: str) -> float:
@@ -287,12 +295,14 @@ class IUTSystem(ISUSystem):
         if image.size != RENDER_SIZE or garage:
             if self.suit_nets:
                 pred["suitcase_pose"] = self._suitcase_pose(image)
-            skip = set()
+            skip, p_happy = set(), None
             if self.phone_nets and image.size != RENDER_SIZE:  # real photos only; garage renders keep Qwen's phone
-                pred["driver_phone"] = self._phone(image)
+                pred["driver_phone"], p_happy = self._phone(image)
                 skip.add("driver_phone")
             if self.vlm is not None:
                 pred.update(self._ask_vlm(image, skip))
+            if p_happy is not None and p_happy > EMOTION_HAPPY_THRESHOLD:  # C9: the head catches smiles Qwen can't see
+                pred["driver_emotion"] = "HAPPY"
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
 
     def name(self) -> str:

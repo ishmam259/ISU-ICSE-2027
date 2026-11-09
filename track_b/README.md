@@ -338,3 +338,19 @@ cloud GPU: real 0-29 477/478 (04 emotion), garage 478/478, renders 60-1029 20,09
 0-29 388/388, garage 358/358, renders 60-1029 20,090/20,090. Submission folder 1,795 MB (limit 2,000).
 C8 official result (kit `8e93018`, 2026-11-09): 10,748 of 10,749 again, real exact 29 of 30, latency 0.191 s/image
 (C7 0.229). So the withheld error is not a phone held out of view either; the remaining suspect is driver_emotion.
+
+**C9: driver_emotion from Qwen3-VL-4B or the SigLIP2 emotion head (2026-11-09).** With phone, belt, gender and
+suitcase pose ruled out, the one answer never changed since the first Qwen emotion push is driver_emotion. On real 0-29
+Qwen misses 04 (HAPPY, face turned down, margin -15.75). The C8 towers were trained with an emotion head too, and on the
+same leak-free scene folds it misses different smiles:
+
+| Real 0-29, scene folds (seeds 0-2 averaged) | Qwen3-VL-4B | SigLIP2 emotion head | Qwen HAPPY or head > 0.4 (C9) |
+|---|---|---|---|
+| Wrong | 04 | 03 (0.119), 07 (0.281) | **none** |
+| HAPPY lowest / SERIOUS highest | 04 -15.75, others >= +3.75 / <= -12.4 | 0.119 / 0.116 (18) | 04 at 0.687 / 0.116 |
+
+So on real photos, driver_emotion is HAPPY when Qwen says HAPPY or the towers' averaged P(happy) is above 0.4 (any
+threshold in 0.12-0.68 gives the same answers on the folds). The head is computed in the same forward pass as the phone,
+so the cost is nil. Garage renders and the other renders are unchanged. End to end with transformers 4.57.6 on a cloud
+GPU: real 0-29 478/478 (in-sample for the final towers: HAPPY >= 0.999, SERIOUS <= 0.002), garage 478/478, renders
+60-1029 20,090/20,090; 0.63 s per real photo, peak GPU 12.2 GB. Weights as C8 (folder 1,795 MB).
