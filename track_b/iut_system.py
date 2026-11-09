@@ -144,6 +144,10 @@ REAL_VLM_FEATURES = {"driver_gender": 1.5, "driver_emotion": -1.0}  # feature: t
 # mix weight and threshold chosen on held-out scene folds, real 0-29 under 12 image changes plus 72 recoloured photos:
 # 8 belt errors vs 12 for 4B alone, none on clean photos; with this threshold 2 vs 13.
 BELT_MIX = (0.7, 0.6, 2.75)
+# The 2B is asked only when the 4B margin is within BELT_MIX_WINDOW of its threshold (4.0): on real 0-29 clean that is 14
+# of 30 photos; the 4B's wrong answers under the 12 changes were all within 2.5 of it (belted >= +1.5, not belted
+# <= +5.75), and the errors are the same as asking the 2B always (s112 margins).
+BELT_MIX_WINDOW = 4.0
 
 
 class TrackBNet(nn.Module):
@@ -370,7 +374,8 @@ class IUTSystem(ISUSystem):
             for k, m in margins.items():
                 words = QUESTIONS[k][1]
                 threshold = REAL_VLM_FEATURES[k] if backend == "real" else QUESTIONS[k][2]
-                if k == "driver_safety_belt" and real and self.belt_mix and "real" in self.backends:
+                if (k == "driver_safety_belt" and real and self.belt_mix and "real" in self.backends
+                        and abs(m - threshold) < BELT_MIX_WINDOW):
                     try:
                         m = BELT_MIX[0] * m + BELT_MIX[1] * self._margin(image, k, "real")
                         threshold = BELT_MIX[2]
