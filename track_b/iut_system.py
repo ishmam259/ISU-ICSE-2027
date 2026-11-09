@@ -139,6 +139,11 @@ REAL_VLM_REVISION = "89644892e4d85e24eaac8bacfd4f463576704203"
 # 03, 15 (only the towers' head would answer them). Smaller belt close-ups (768, 640, 512) add belt errors: kept at 1024.
 REAL_VLM_WIDTH = 1280
 REAL_VLM_FEATURES = {"driver_gender": 1.5, "driver_emotion": -1.0}  # feature: threshold on the 2B margin
+# C13 (belt_mix): on real photos the belt margin is 0.7 x the 4B margin + 0.6 x the 2B margin on the same close-up,
+# threshold 2.75, the middle of the gap on real 0-29 clean (belted >= +3.78 (24), not belted <= +1.73 (08)). With the
+# mix weight and threshold chosen on held-out scene folds, real 0-29 under 12 image changes plus 72 recoloured photos:
+# 8 belt errors vs 12 for 4B alone, none on clean photos; with this threshold 2 vs 13.
+BELT_MIX = (0.7, 0.6, 2.75)
 
 
 class TrackBNet(nn.Module):
@@ -183,7 +188,7 @@ class IUTSystem(ISUSystem):
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
                  suitcase_pose: list[str | Path] | None = None,
                  phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
-                 real_gate: str | Path | None = None, real_vlm: bool = False):
+                 real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -232,12 +237,13 @@ class IUTSystem(ISUSystem):
             self.answer_ids = {k: [tok.encode(w, add_special_tokens=False)[0] for w in words]
                                for k, (_, words, _) in QUESTIONS.items()}
         self.backends = {"main": (self.vlm, self.processor, getattr(self, "answer_ids", None))}
+        self.belt_mix = belt_mix  # C13: on real photos the belt margin is BELT_MIX's mix of the 4B and 2B margins
         if use_vlm and real_vlm:  # C12: the small VLM for REAL_VLM_FEATURES on real photos
             proc = AutoProcessor.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION)
             vlm = AutoModelForImageTextToText.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION,
                                                               torch_dtype=torch.bfloat16, device_map=device).eval()
             ids = {k: [proc.tokenizer.encode(w, add_special_tokens=False)[0] for w in QUESTIONS[k][1]]
-                   for k in REAL_VLM_FEATURES}
+                   for k in list(REAL_VLM_FEATURES) + ["driver_safety_belt"]}
             self.backends["real"] = (vlm, proc, ids)
 
     def set_prompt(self, prompt: str) -> None:
@@ -364,6 +370,12 @@ class IUTSystem(ISUSystem):
             for k, m in margins.items():
                 words = QUESTIONS[k][1]
                 threshold = REAL_VLM_FEATURES[k] if backend == "real" else QUESTIONS[k][2]
+                if k == "driver_safety_belt" and real and self.belt_mix and "real" in self.backends:
+                    try:
+                        m = BELT_MIX[0] * m + BELT_MIX[1] * self._margin(image, k, "real")
+                        threshold = BELT_MIX[2]
+                    except Exception:  # noqa: BLE001 - keep the 4B answer
+                        pass
                 out[k] = words[0] if m > threshold else words[1]
         return out
 
