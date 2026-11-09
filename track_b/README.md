@@ -354,3 +354,5 @@ threshold in 0.12-0.68 gives the same answers on the folds). The head is compute
 so the cost is nil. Garage renders and the other renders are unchanged. End to end with transformers 4.57.6 on a cloud
 GPU: real 0-29 478/478 (in-sample for the final towers: HAPPY >= 0.999, SERIOUS <= 0.002), garage 478/478, renders
 60-1029 20,090/20,090; 0.63 s per real photo, peak GPU 12.2 GB. Weights as C8 (folder 1,795 MB).
+**C9 official result (kit `0b7cc0b`, 2026-11-09): 10,749 of 10,749, accuracy 1.0, scene exact match 30/30 real and
+500/500 synthetic, latency 0.191 s/image.** The last withheld error was driver_emotion.
