@@ -3,7 +3,8 @@
 The system is `iut_system.IUTSystem` (copied next to this file by build_folder.py): six ConvNeXt-T multi-head
 classifiers (b17 and b18, seeds 0-2 each, probabilities averaged), plus Qwen3-VL-4B for driver gender, phone, emotion
 and seat belt (the belt on a close-up of the shoulder-to-buckle band) on real photos and garage renders (the garage
-gate reads the b17 three; on real photos Qwen3-VL-2B answers gender and emotion instead), and three suitcase-pose
+gate reads the b17 three; on real photos Qwen3-VL-2B answers gender and emotion instead,
+and its belt margin is mixed with the 4B's when the 4B is unsure), and three suitcase-pose
 specialists on the rear-seat crop for those images too. Files next
 to this one: iut_system.py, weights/ (trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt,
 trackb_suitpose_s0/s1/s2_ft30_fp16.pt, trackb_phone_siglip2_s0/s1/s2_int8.pt, siglip2_vision_config.json,
@@ -32,4 +33,4 @@ def create_system(device: str) -> IUTSystem:
     return IUTSystem(CLASSIFIERS, WEIGHTS / "b1_space.json", device, use_vlm=True,
                      garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE,
                      phone=PHONE, phone_config=WEIGHTS / "siglip2_vision_config.json",
-                     real_gate=WEIGHTS / "real_gate.json", real_vlm=True)
+                     real_gate=WEIGHTS / "real_gate.json", real_vlm=True, belt_mix=True)
