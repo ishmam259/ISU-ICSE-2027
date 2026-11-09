@@ -1,5 +1,14 @@
 # Team update: Ishmam (updated 2026-11-10)
 
+## Farhan (FYI, no tasks): Track B belt second opinion on real photos (2026-11-10)
+
+Nothing for you to do here.
+
+- **Change (C13):** on real photos, when Qwen3-VL-4B is unsure about the driver's belt, Qwen3-VL-2B looks at the same
+  belt close-up and the two answers are combined.
+- Same answers as C12 on every published image. Under image changes and dark-shirt recolours: 2 belt errors vs 13,
+  none new. Real photos 0.32 -> 0.36 s; garage and renders unchanged. Details in `track_b/README.md` ("C13").
+
 ## Farhan (FYI, no tasks): Track B faster on real photos, same answers (2026-11-10)
 
 Nothing for you to do here.

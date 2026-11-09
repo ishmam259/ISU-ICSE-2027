@@ -371,6 +371,14 @@ trained with those degradations were no better with held-out scenes (both miss r
 in a dark shirt), so this needs more real photos.
 **C10 official result (kit `5b84af4`, 2026-11-09): 10,749 of 10,749, all 530 scenes exact, latency 0.1905 s/image.**
 
+**C13: belt second opinion on real photos (2026-11-10).** When Qwen3-VL-4B's belt margin on the close-up is within
+4 of its threshold (4.0), Qwen3-VL-2B is asked the same belt question on the same close-up and the margin becomes
+0.7 x 4B + 0.6 x 2B with threshold 2.75 (`belt_mix`, `BELT_MIX`, `BELT_MIX_WINDOW` in `iut_system.py`). Same answers
+as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,090). Under 12 image changes on real
+0-29 plus 72 recoloured real photos: 2 belt errors (both 24, shift down 3 % and zoom in 4 %) vs 13 for C12, none new.
+Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
+weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
+
 **C11 + C12: lower latency, same answers (2026-11-09).** C11: Qwen's questions on the same image (gender, phone,
 emotion on the full image; the belt on its close-up) share one encoding. The common token prefix (chat header, image,
 shared words) runs once with its KV cache kept, and each question's own suffix runs on it (position ids of its full
