@@ -1,4 +1,15 @@
-# Team update: Ishmam (updated 2026-11-08)
+# Team update: Ishmam (updated 2026-11-10)
+
+## Farhan (FYI, no tasks): Track B faster on real photos, same answers (2026-11-10)
+
+Nothing for you to do here.
+
+- **Change (C11 + C12):** Qwen now encodes each image once for all its questions, and on real photos the smaller
+  Qwen3-VL-2B answers driver gender and emotion (from the photo at 1280 wide). Qwen3-VL-4B keeps the belt and the
+  garage renders.
+- Same answers as C10 on every published image; real photos 0.42 -> 0.32 s. Under image changes and dark-shirt
+  recolours it makes fewer errors (13 vs 22, none new). The remaining weak spot is still the belt on dark shirts.
+- Details in `track_b/README.md` ("C11 + C12").
 
 ## Farhan (FYI, no tasks): Track B routing by a real-photo detector (2026-11-09)
 

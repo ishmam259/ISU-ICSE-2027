@@ -369,3 +369,24 @@ Still fragile (r98/r99, not fixed): driver_safety_belt on real photos with a dar
 changes (Qwen, up to 3 of 30 photos per change); a fine-tuned SigLIP2 belt head and ConvNeXt-T belt-crop specialists
 trained with those degradations were no better with held-out scenes (both miss real 20, the only belted 1.67 m driver
 in a dark shirt), so this needs more real photos.
+
+**C11 + C12: lower latency, same answers (2026-11-09).** C11: Qwen's questions on the same image (gender, phone,
+emotion on the full image; the belt on its close-up) share one encoding. The common token prefix (chat header, image,
+shared words) runs once with its KV cache kept, and each question's own suffix runs on it (position ids of its full
+sequence; cache cropped back after each). On real 0-29 under 12 image changes plus garage renders 0-29: no answer
+changes (max |margin change| 0.625, bf16). C12: on real photos Qwen3-VL-2B (`REAL_VLM_NAME`, pinned revision) answers
+driver_gender and driver_emotion, from the photo scaled to 1280 wide; Qwen3-VL-4B keeps the belt close-up and all
+garage-render questions. Thresholds come from the middle of the 2B's gaps on real 0-29 at 1280x720: gender +1.5 (males
+>= +9.9, females <= -5.5), emotion -1.0 (smiling >= +2.0, 04 left out because the towers' head answers it; not smiling
+<= -4.0). Chosen against 4B with thresholds fit on held-out scene folds, on real 0-29 under 12 changes plus 72 real
+photos with the white shirts recoloured dark (SAM masks): 2B gender 0 errors (4B 6), emotion 7 (4B 8). 2B for the belt
+was rejected (a held-out clean photo, 24, wrong), as were 960-wide input (2B emotion wrong on 00, 03, 15), smaller
+belt close-ups (768 / 640 / 512 px: 6-10 new belt errors) and a CUDA graph for the classifiers (18 answers changed, 10%
+faster). End to end with transformers 4.57.6 on a cloud GPU, C12 vs C11 (same machine): real 0-29 478/478, 0.417 ->
+0.320 s/photo; garage 478/478, 0.253 / 0.254 s; renders 60-1029 20,090/20,090, 0.028 s; every answer identical. Under
+the 12 changes plus the recoloured photos: 13 errors vs 22 for C11, none new (C11's gender errors on 00 under blur,
+brightness and dark recolours are gone); the 13 left are all the 4B belt on 04, 11, 24, 26. Peak GPU memory 17.2 GB.
+Closest clean margins to the thresholds: 2B gender 7.0, 2B emotion 3.1 (04 excluded), 4B belt 0.75 (as before).
+Also tried and not shipped: belt and gender specialists trained with the 4,000 extended scenes' Track A translations
+and the recoloured photos (every seed gets a clean held-out photo wrong: belt 20, gender 04), and using them only when
+Qwen's margin is small (no gain once the cut-off is chosen on held-out folds).
