@@ -336,3 +336,5 @@ close-up of the lower driver region did not separate phone from no phone. The we
 cloud GPU: real 0-29 477/478 (04 emotion), garage 478/478, renders 60-1029 20,090/20,090; 0.63 s per real photo
 (0.97 for C7, the phone question is no longer asked), peak GPU 12.2 GB. Docker offline test (kit flags, no VLM): real
 0-29 388/388, garage 358/358, renders 60-1029 20,090/20,090. Submission folder 1,795 MB (limit 2,000).
+C8 official result (kit `8e93018`, 2026-11-09): 10,748 of 10,749 again, real exact 29 of 30, latency 0.191 s/image
+(C7 0.229). So the withheld error is not a phone held out of view either; the remaining suspect is driver_emotion.

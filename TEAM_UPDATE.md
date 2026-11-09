@@ -10,6 +10,8 @@ Nothing for you to do here.
   low, out of view). Qwen still answers emotion, gender and belt; garage renders and the other renders are unchanged.
 - End to end: real 0-29 477 of 478 (only 04's emotion wrong; C7 476), 0.63 s per real photo (C7 0.97). The weights are
   stored int8 so the submission folder stays under 2 GB (1,795 MB).
+- **Official result of C8** (`8e93018`): 10,748 of 10,749 again, latency 0.191 s/image (best so far). The phone was not
+  the last withheld error; emotion is the next suspect.
 - Details in `track_b/README.md` ("C8").
 
 ## Farhan (FYI, no tasks): Track B suitcase pose from a rear-seat close-up classifier (2026-11-08)
