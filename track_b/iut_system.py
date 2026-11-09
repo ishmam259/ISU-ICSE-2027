@@ -125,6 +125,20 @@ PHONE_THRESHOLD = 0.7  # inside the 3-seed held-out gap (phone >= 0.908, no phon
 # -15.75) wrong, where the head says 0.687. Not-smiling drivers reach at most 0.116 (18). Qwen HAPPY or head > 0.4:
 # all 30 right (any threshold in 0.12-0.68).
 EMOTION_HAPPY_THRESHOLD = 0.4
+# C12: on real photos Qwen3-VL-2B answers driver_gender and driver_emotion (one shared pass over the full image) with
+# its own thresholds; Qwen3-VL-4B keeps the belt close-up and the garage renders. 2B margins on real 0-29 clean
+# (transformers 4.57.6): gender males >= +8.75, females <= -5.75: +1.5; emotion smiling >= +3.75 (04 left out: face
+# turned down, -5.5, answered by the towers' head), not smiling <= -4.5: -0.375. Real 0-29 under 12 image changes plus
+# the 72 recoloured real photos, thresholds fit on the other scene folds: 2B gender 0 errors (4B 6), emotion 7 (4B 8;
+# both before the towers' head), belt 6 with a clean 24 (4B 12, none clean): so the belt stays on 4B.
+REAL_VLM_NAME = "Qwen/Qwen3-VL-2B-Instruct"
+REAL_VLM_REVISION = "89644892e4d85e24eaac8bacfd4f463576704203"
+# The 2B sees real photos scaled to REAL_VLM_WIDTH (bicubic; 1920x1080 -> 1280x720, ~2.3x fewer image tokens): on real
+# 0-29 its margins at 1280x720 are gender males >= +9.9, females <= -5.5, emotion smiling >= +2.0 (04 out), not smiling
+# <= -4.0, so the emotion threshold is the middle of that gap (-1.0). 960 wide was rejected: 2B emotion wrong on 00,
+# 03, 15 (only the towers' head would answer them). Smaller belt close-ups (768, 640, 512) add belt errors: kept at 1024.
+REAL_VLM_WIDTH = 1280
+REAL_VLM_FEATURES = {"driver_gender": 1.5, "driver_emotion": -1.0}  # feature: threshold on the 2B margin
 
 
 class TrackBNet(nn.Module):
@@ -169,7 +183,7 @@ class IUTSystem(ISUSystem):
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
                  suitcase_pose: list[str | Path] | None = None,
                  phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
-                 real_gate: str | Path | None = None):
+                 real_gate: str | Path | None = None, real_vlm: bool = False):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -217,6 +231,14 @@ class IUTSystem(ISUSystem):
             tok = self.processor.tokenizer
             self.answer_ids = {k: [tok.encode(w, add_special_tokens=False)[0] for w in words]
                                for k, (_, words, _) in QUESTIONS.items()}
+        self.backends = {"main": (self.vlm, self.processor, getattr(self, "answer_ids", None))}
+        if use_vlm and real_vlm:  # C12: the small VLM for REAL_VLM_FEATURES on real photos
+            proc = AutoProcessor.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION)
+            vlm = AutoModelForImageTextToText.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION,
+                                                              torch_dtype=torch.bfloat16, device_map=device).eval()
+            ids = {k: [proc.tokenizer.encode(w, add_special_tokens=False)[0] for w in QUESTIONS[k][1]]
+                   for k in REAL_VLM_FEATURES}
+            self.backends["real"] = (vlm, proc, ids)
 
     def set_prompt(self, prompt: str) -> None:
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
@@ -272,27 +294,77 @@ class IUTSystem(ISUSystem):
         return ("YES" if float(p[0]) > PHONE_THRESHOLD else "NO"), float(p[1])
 
     @torch.inference_mode()
-    def _margin(self, image: Image.Image, feature: str) -> float:
+    def _margin(self, image: Image.Image, feature: str, backend: str = "main") -> float:
         """logit(first answer word) - logit(second) at the first answer token."""
-        image = VIEWS[feature](image) if feature in VIEWS else image
-        messages = [{"role": "user", "content": [{"type": "image", "image": image},
-                                                 {"type": "text", "text": QUESTIONS[feature][0]}]}]
-        inputs = self.processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
-                                                    return_dict=True, return_tensors="pt").to(self.device)
-        if "pixel_values" in inputs:
-            inputs["pixel_values"] = inputs["pixel_values"].to(torch.bfloat16)
-        logits = self.vlm(**inputs, logits_to_keep=1).logits[0, -1].float()
-        first, second = self.answer_ids[feature]
+        vlm, _, answer_ids = self.backends[backend]
+        logits = vlm(**self._inputs(image, feature, backend), logits_to_keep=1).logits[0, -1].float()
+        first, second = answer_ids[feature]
         return float(logits[first] - logits[second])
 
-    def _ask_vlm(self, image: Image.Image, skip: set[str] = frozenset()) -> dict[str, str]:
+    def _inputs(self, image: Image.Image, feature: str, backend: str = "main"):
+        image = VIEWS[feature](image) if feature in VIEWS else image
+        if backend == "real" and feature not in VIEWS and image.width > REAL_VLM_WIDTH:
+            image = image.resize((REAL_VLM_WIDTH, round(image.height * REAL_VLM_WIDTH / image.width)), Image.Resampling.BICUBIC)
+        messages = [{"role": "user", "content": [{"type": "image", "image": image},
+                                                 {"type": "text", "text": QUESTIONS[feature][0]}]}]
+        x = self.backends[backend][1].apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
+                                                          return_dict=True, return_tensors="pt").to(self.device)
+        x["pixel_values"] = x["pixel_values"].to(torch.bfloat16)
+        return x
+
+    @torch.inference_mode()
+    def _shared_margins(self, image: Image.Image, features: list[str], backend: str = "main") -> dict[str, float]:
+        """_margin for several questions on the same view, encoding the image once (C11): the common token prefix
+        (chat header, image, shared words) is run once and its KV cache kept; each question's own suffix runs on it,
+        with the position ids of its full sequence, and the cache is cropped back after it. On real 0-29 (x12 image
+        changes) and garage renders 0-29 no answer differs from one pass per question (max |margin change| 0.625, bf16)."""
+        vlm, _, answer_ids = self.backends[backend]
+        if len(features) == 1:
+            return {features[0]: self._margin(image, features[0], backend)}
+        xs = {k: self._inputs(image, k, backend) for k in features}
+        ids = [xs[k]["input_ids"][0] for k in features]
+        n = min(len(i) for i in ids)
+        for i in ids[1:]:
+            diff = (i[:n] != ids[0][:n]).nonzero()
+            if len(diff):
+                n = int(diff[0])
+        first = xs[features[0]]
+        if int((first["input_ids"][0] == vlm.config.image_token_id).nonzero().max()) >= n - 1:
+            return {k: self._margin(image, k, backend) for k in features}
+        pos = {k: vlm.model.get_rope_index(xs[k]["input_ids"], xs[k]["image_grid_thw"], None,
+                                           xs[k]["attention_mask"])[0] for k in features}
+        cache = vlm(input_ids=first["input_ids"][:, :n], attention_mask=first["attention_mask"][:, :n],
+                    pixel_values=first["pixel_values"], image_grid_thw=first["image_grid_thw"],
+                    position_ids=pos[features[0]][..., :n], use_cache=True, logits_to_keep=1).past_key_values
         out = {}
-        for k, (_, words, threshold) in QUESTIONS.items():
+        for k in features:
+            length = xs[k]["input_ids"].shape[1]
+            logits = vlm(input_ids=xs[k]["input_ids"][:, n:], attention_mask=xs[k]["attention_mask"],
+                         position_ids=pos[k][..., n:], past_key_values=cache,
+                         cache_position=torch.arange(n, length, device=self.device), use_cache=True,
+                         logits_to_keep=1).logits[0, -1].float()
+            a, b = answer_ids[k]
+            out[k] = float(logits[a] - logits[b])
+            cache.crop(n)
+        return out
+
+    def _ask_vlm(self, image: Image.Image, skip: set[str] = frozenset(), real: bool = False) -> dict[str, str]:
+        """Each question to its model (C12: REAL_VLM_FEATURES on real photos to the small VLM, with its thresholds),
+        grouped by model and view so each group's image is encoded once."""
+        out, groups = {}, {}
+        for k in QUESTIONS:
             if k in self.vocabulary and k not in skip:
-                try:
-                    out[k] = words[0] if self._margin(image, k) > threshold else words[1]
-                except Exception:  # noqa: BLE001 - e.g. out of memory: keep the classifier's answer
-                    pass
+                backend = "real" if real and k in REAL_VLM_FEATURES and "real" in self.backends else "main"
+                groups.setdefault((backend, k in VIEWS), []).append(k)  # the full image vs the belt close-up
+        for (backend, _), features in groups.items():
+            try:
+                margins = self._shared_margins(image, features, backend)
+            except Exception:  # noqa: BLE001 - e.g. out of memory: keep the classifier's answers
+                continue
+            for k, m in margins.items():
+                words = QUESTIONS[k][1]
+                threshold = REAL_VLM_FEATURES[k] if backend == "real" else QUESTIONS[k][2]
+                out[k] = words[0] if m > threshold else words[1]
         return out
 
     def predict(self, image: Image.Image) -> dict[str, Any]:
@@ -311,7 +383,7 @@ class IUTSystem(ISUSystem):
                 pred["driver_phone"], p_happy = self._phone(image)
                 skip.add("driver_phone")
             if self.vlm is not None:
-                pred.update(self._ask_vlm(image, skip))
+                pred.update(self._ask_vlm(image, skip, real))
             if p_happy is not None and p_happy > EMOTION_HAPPY_THRESHOLD:  # C9: the head catches smiles Qwen can't see
                 pred["driver_emotion"] = "HAPPY"
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
@@ -319,4 +391,5 @@ class IUTSystem(ISUSystem):
     def name(self) -> str:
         n = len(self.nets)
         name = (f"IUT_event_horizon: {n}x " if n > 1 else "IUT_event_horizon: ") + "ConvNeXt-T multi-head + "
-        return name + (VLM_NAME if self.vlm is not None else "no VLM")
+        name += VLM_NAME if self.vlm is not None else "no VLM"
+        return name + (f" + {REAL_VLM_NAME} (real photos)" if "real" in self.backends else "")
