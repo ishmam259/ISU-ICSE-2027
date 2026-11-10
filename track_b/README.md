@@ -379,6 +379,23 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C14: faster renders, same answers (2026-11-10).** The classifier weights are cast to bf16 once at load, and each
+image costs one GPU-to-CPU copy for all six classifiers' features and probabilities (probabilities bit-identical). On
+render-size images the b18 three are skipped when the b17 three are sure (garage gate off, a b17-only real gate under
+0.35, every scorable head >= 0.995; `B18_SKIP_TAU`, `real_gate_b17.json`), and `set_prompt` warms up every path. Same
+scored answers as C13 on real 0-29, garage renders 0-29 and renders 60-1029; renders 0.0314 -> 0.0181 s on a cloud GPU.
+**C14 official result (kit `a51ea35`, 2026-11-10): 10,749 of 10,749, all 530 scenes exact, latency 0.0933 s/image
+(C13 0.19), whole run 196 s.**
+
+**C16: faster loading, same answers (2026-11-10).** The networks are built directly on the GPU (`fast_load`;
+`create_system` 24 -> 6-9 s on 4 CPU cores, every weight and buffer bit-identical), one warm-up pass, and on real
+photos and garage renders the image is preprocessed once per view instead of once per question (`fast_inputs`; the
+inputs are tensor-for-tensor identical). Same answers as C14 on real 0-29, garage renders 0-29 and renders 60-1029; on 4
+cores real photos 0.388 -> 0.351 s, garage renders 0.277 -> 0.260 s.
+**C16 official result (kit `11f688c`, 2026-11-10): 10,749 of 10,749, all 530 scenes exact, latency 0.0923 s/image,
+whole run 169 s (0.319 s/scene incl. loading).** The leaderboard orders Track B by accuracy, ties by the newer entry;
+the rules define latency as the mean `predict()` time after loading. The best other team: 0.0869 s/image, 57 s run.
+
 **C11 + C12: lower latency, same answers (2026-11-09).** C11: Qwen's questions on the same image (gender, phone,
 emotion on the full image; the belt on its close-up) share one encoding. The common token prefix (chat header, image,
 shared words) runs once with its KV cache kept, and each question's own suffix runs on it (position ids of its full

@@ -1,5 +1,19 @@
 # Team update: Ishmam (updated 2026-11-10)
 
+## Farhan (FYI, no tasks): Track B C14 + C16 scored perfect and faster; Track A re-scored (2026-11-10)
+
+Nothing for you to do here.
+
+- **Track B C14 + C16:** same answers, less time. C14 skips three of the six classifiers on renders they are sure
+  about; C16 loads faster and preprocesses each image once. Official: 10,749/10,749, latency 0.19 -> 0.093 (C14) ->
+  0.092 s/image (C16), whole run 196 -> 169 s. Details in `track_b/README.md` ("C14", "C16").
+- **Track A re-score:** the unchanged submission scored again with the current evaluator (fixed answer options in the
+  failure prompt): 22/30 failures (was 23/30 with the old prompt), same realism. The leaderboard keeps the best entry.
+- **Track A study (scenes 0-29 only):** choosing among 24 appearance variants per scene with Qwen inside the generator
+  does not help (submitted setting 25/30; best usable selector 24/30; perfect choice 27/30), and making the suitcase,
+  phones, can and bottle more visible does not either (20-24/30). On the scenes that never fail, Qwen makes the same
+  mistake on the real photo and on our image; only a stronger change of the image (e.g. diffusion) could move them.
+
 ## Farhan (FYI, no tasks): Track B belt second opinion on real photos (2026-11-10)
 
 Nothing for you to do here.
