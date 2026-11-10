@@ -34,4 +34,5 @@ def create_system(device: str) -> IUTSystem:
                      garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE,
                      phone=PHONE, phone_config=WEIGHTS / "siglip2_vision_config.json",
                      real_gate=WEIGHTS / "real_gate.json", real_vlm=True, belt_mix=True,
-                     fast=True, warm_up=True, real_gate_b17=WEIGHTS / "real_gate_b17.json")
+                     fast=True, warm_up=True, real_gate_b17=WEIGHTS / "real_gate_b17.json",
+                     fast_load=True, fast_inputs=True)

@@ -217,15 +217,20 @@ class IUTSystem(ISUSystem):
                  suitcase_pose: list[str | Path] | None = None,
                  phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
                  real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False,
-                 fast: bool = False, warm_up: bool = False, real_gate_b17: str | Path | None = None):
+                 fast: bool = False, warm_up: bool = False, real_gate_b17: str | Path | None = None,
+                 fast_load: bool = False, fast_inputs: bool = False):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
         self.device = device
+        # C16: build the nets directly on the GPU, so their random initialisation (thrown away: load_state_dict then
+        # overwrites every weight) takes milliseconds instead of ~16 s on 4 CPU cores (s125: the SigLIP2 towers 13.7 s)
+        self.fast_load = fast_load and str(device).startswith("cuda")
+        self.fast_inputs = fast_inputs  # C16: the image preprocessed once per view, not once per question
         self.space = json.loads(Path(space).read_text())
         self.nets = []
         for w in weights if isinstance(weights, (list, tuple)) else [weights]:
-            net = TrackBNet(self.space)
+            net = self._new(TrackBNet, self.space)
             net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
             self.nets.append(net.to(device).eval())
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
@@ -242,14 +247,14 @@ class IUTSystem(ISUSystem):
             raise ValueError(f"real gate has {len(self.real_gate['coef'])} weights, not 768 x {len(self.nets)}")
         self.suit_nets = []
         for w in suitcase_pose or []:
-            net = CropNet()
+            net = self._new(CropNet)
             net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
             self.suit_nets.append(net.to(device).eval())
         self.phone_nets = []
         if phone:
             config = SiglipVisionConfig.from_dict(json.loads(Path(phone_config).read_text()))
             for w in phone:
-                net = PhoneNet(config)
+                net = self._new(PhoneNet, config)
                 # int8 per output channel ({"q", "s"}) for the large 2-D weights, fp16 for the rest (to fit the 2 GB
                 # folder; P(phone) within 0.0004 of the fp16 weights on real 0-29, garage renders and renders 60-1029)
                 sd = torch.load(w, map_location="cpu")
@@ -286,6 +291,13 @@ class IUTSystem(ISUSystem):
                    for k in list(REAL_VLM_FEATURES) + ["driver_safety_belt"]}
             self.backends["real"] = (vlm, proc, ids)
 
+    def _new(self, cls, *args):
+        """A new net (C16: on the GPU when fast_load is on)."""
+        if self.fast_load:
+            with torch.device(self.device):
+                return cls(*args)
+        return cls(*args)
+
     def set_prompt(self, prompt: str) -> None:
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
         schema = prompt[prompt.index("Questions and answer_options:") + len("Questions and answer_options:"):]
@@ -300,7 +312,7 @@ class IUTSystem(ISUSystem):
         render = Image.fromarray(rng.integers(0, 256, (RENDER_SIZE[1], RENDER_SIZE[0], 3), dtype=np.uint8))
         photo = Image.fromarray(rng.integers(0, 256, (1080, 1920, 3), dtype=np.uint8))
         with torch.inference_mode():
-            for _ in range(2):
+            for _ in range(1):  # C16: one pass is enough (s127: first timed calls at steady-state speed)
                 self.predict(render)
                 self.predict(photo)
                 if self.vlm is not None:
@@ -415,6 +427,30 @@ class IUTSystem(ISUSystem):
         x["pixel_values"] = x["pixel_values"].to(torch.bfloat16)
         return x
 
+    def _inputs_shared(self, image: Image.Image, features: list[str], backend: str = "main") -> dict:
+        """_inputs for several questions on the same view. C16 (fast_inputs): the image is preprocessed once (for the
+        first question) and each other question's text is tokenised with the image placeholder expanded to the same
+        number of image tokens, as the processor does; its pixel values and grid are shared (inputs identical to
+        _inputs per question, s129). Saves the CPU preprocessing of the 2nd and 3rd question (4 cores on the runner)."""
+        first = self._inputs(image, features[0], backend)
+        if not self.fast_inputs:
+            return {features[0]: first, **{k: self._inputs(image, k, backend) for k in features[1:]}}
+        proc = self.backends[backend][1]
+        n = int(first["image_grid_thw"][0].prod()) // proc.image_processor.merge_size ** 2
+        out = {features[0]: first}
+        for k in features[1:]:
+            messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": QUESTIONS[k][0]}]}]
+            text = proc.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+            if text.count(proc.image_token) != 1:
+                out[k] = self._inputs(image, k, backend)
+                continue
+            text = text.replace(proc.image_token, "<|placeholder|>" * n, 1).replace("<|placeholder|>", proc.image_token)
+            x = proc(text=[text], return_tensors="pt").to(self.device)
+            x["pixel_values"] = first["pixel_values"]
+            x["image_grid_thw"] = first["image_grid_thw"]
+            out[k] = x
+        return out
+
     @torch.inference_mode()
     def _shared_margins(self, image: Image.Image, features: list[str], backend: str = "main") -> dict[str, float]:
         """_margin for several questions on the same view, encoding the image once (C11): the common token prefix
@@ -424,7 +460,7 @@ class IUTSystem(ISUSystem):
         vlm, _, answer_ids = self.backends[backend]
         if len(features) == 1:
             return {features[0]: self._margin(image, features[0], backend)}
-        xs = {k: self._inputs(image, k, backend) for k in features}
+        xs = self._inputs_shared(image, features, backend)
         ids = [xs[k]["input_ids"][0] for k in features]
         n = min(len(i) for i in ids)
         for i in ids[1:]:
