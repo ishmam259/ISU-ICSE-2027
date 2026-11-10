@@ -8,7 +8,7 @@ and its belt margin is mixed with the 4B's when the 4B is unsure), and three sui
 specialists on the rear-seat crop for those images too. Files next
 to this one: iut_system.py, weights/ (trackb_b17_512_s0/s1/s2_ft30_fp16.pt, trackb_b18_512_s0/s1/s2_ft30_fp16.pt,
 trackb_suitpose_s0/s1/s2_ft30_fp16.pt, trackb_phone_siglip2_s0/s1/s2_int8.pt, siglip2_vision_config.json,
-b1_space.json, garage_gate.json, real_gate.json). The VLMs
+b1_space.json, garage_gate.json, real_gate.json, real_gate_b17.json). The VLMs
 are downloaded into the image by the Dockerfile; nothing is downloaded at run time.
 """
 
@@ -33,4 +33,5 @@ def create_system(device: str) -> IUTSystem:
     return IUTSystem(CLASSIFIERS, WEIGHTS / "b1_space.json", device, use_vlm=True,
                      garage_gate=WEIGHTS / "garage_gate.json", suitcase_pose=SUITCASE_POSE,
                      phone=PHONE, phone_config=WEIGHTS / "siglip2_vision_config.json",
-                     real_gate=WEIGHTS / "real_gate.json", real_vlm=True, belt_mix=True)
+                     real_gate=WEIGHTS / "real_gate.json", real_vlm=True, belt_mix=True,
+                     fast=True, warm_up=True, real_gate_b17=WEIGHTS / "real_gate_b17.json")

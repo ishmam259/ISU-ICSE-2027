@@ -138,6 +138,30 @@ REAL_VLM_REVISION = "89644892e4d85e24eaac8bacfd4f463576704203"
 # <= -4.0, so the emotion threshold is the middle of that gap (-1.0). 960 wide was rejected: 2B emotion wrong on 00,
 # 03, 15 (only the towers' head would answer them). Smaller belt close-ups (768, 640, 512) add belt errors: kept at 1024.
 REAL_VLM_WIDTH = 1280
+# C14: the b18 three are skipped on a render-size image when the b17 three alone are sure: garage gate off, the
+# b17-only real gate under its threshold, and every scorable head's b17 mean top probability >= B18_SKIP_TAU (s120: on
+# renders 60-1029 under clean + 13 image changes, 0.995 adds no error over the six; b18 still runs on 41.5% of clean
+# renders). Anything else runs all six exactly as before (same answers, bit for bit).
+B18_SKIP_TAU = 0.995
+
+
+def _parent(k: str) -> str | None:
+    """The presence head a head's label depends on (its label is null when that presence is NO)."""
+    if k.startswith("passenger_rear_left_"):
+        return "passenger_rear_seat_left"
+    if k.startswith("passenger_rear_right_"):
+        return "passenger_rear_seat_right"
+    if k.startswith("passenger_codriver_") or k == "codriver_safety_belt":
+        return "passenger_codriver"
+    if k in ("suitcase_color", "suitcase_location", "suitcase_pose"):
+        return "suitcase"
+    if k in ("baby_seat_orientation", "baby"):
+        return "baby_seat"
+    if k == "phone_codriver_seat_color":
+        return "phone_codriver_seat"
+    return None
+
+
 REAL_VLM_FEATURES = {"driver_gender": 1.5, "driver_emotion": -1.0}  # feature: threshold on the 2B margin
 # C13 (belt_mix): on real photos the belt margin is 0.7 x the 4B margin + 0.6 x the 2B margin on the same close-up,
 # threshold 2.75, the middle of the gap on real 0-29 clean (belted >= +3.78 (24), not belted <= +1.73 (08)). With the
@@ -192,7 +216,8 @@ class IUTSystem(ISUSystem):
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
                  suitcase_pose: list[str | Path] | None = None,
                  phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
-                 real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False):
+                 real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False,
+                 fast: bool = False, warm_up: bool = False, real_gate_b17: str | Path | None = None):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -231,6 +256,17 @@ class IUTSystem(ISUSystem):
                 net.load_state_dict({k: (v["q"].float() * v["s"].float()).half() if isinstance(v, dict) else v
                                      for k, v in sd.items()})
                 self.phone_nets.append(net.to(device).half().eval())
+        # C14: conv/linear weights stored in bf16, so autocast no longer casts them on every call (same maths: the
+        # classifiers' probabilities are bit-identical on renders 60-259, s120); one GPU->CPU copy per image
+        self.fast = fast and str(device).startswith("cuda")
+        if self.fast:
+            for net in self.nets + self.suit_nets:
+                for m in net.modules():
+                    if isinstance(m, (nn.Conv2d, nn.Linear)):
+                        m.to(torch.bfloat16)
+        # C14: b17-only real gate (768 x 3 weights); with it, confident renders skip the b18 three (B18_SKIP_TAU)
+        self.real_gate_b17 = json.loads(Path(real_gate_b17).read_text()) if real_gate_b17 else None
+        self.warm_up = warm_up  # C14: run every path once in set_prompt (untimed), so the first timed calls don't pay start-up costs
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = None
         if use_vlm:
@@ -254,6 +290,25 @@ class IUTSystem(ISUSystem):
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
         schema = prompt[prompt.index("Questions and answer_options:") + len("Questions and answer_options:"):]
         self.vocabulary = {k: {normalize(v) for v in vals} for k, vals in json.loads(schema).items()}
+        if self.warm_up:
+            self._warm_up()
+
+    def _warm_up(self) -> None:
+        """Every model and input shape once: a render-size image (classifiers, and the garage path's VLM questions)
+        and a 1920x1080 one (the real-photo path). Fixed pseudo-random pixels; the answers are thrown away."""
+        rng = np.random.default_rng(0)
+        render = Image.fromarray(rng.integers(0, 256, (RENDER_SIZE[1], RENDER_SIZE[0], 3), dtype=np.uint8))
+        photo = Image.fromarray(rng.integers(0, 256, (1080, 1920, 3), dtype=np.uint8))
+        with torch.inference_mode():
+            for _ in range(2):
+                self.predict(render)
+                self.predict(photo)
+                if self.vlm is not None:
+                    self._ask_vlm(render)
+                    if self.suit_nets:
+                        self._suitcase_pose(render)
+        if str(self.device).startswith("cuda"):
+            torch.cuda.synchronize()
 
     @torch.inference_mode()
     def _classify(self, image: Image.Image) -> tuple[dict[str, str], bool, bool]:
@@ -263,12 +318,21 @@ class IUTSystem(ISUSystem):
         x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
         probs, feats = None, []
-        for net in self.nets:
+        for i, net in enumerate(self.nets):
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
                 outs, f = net(x, with_features=True)
             p = [o.float().softmax(1) for o in outs]
             probs = p if probs is None else [a + b for a, b in zip(probs, p)]
-            feats.append(f.float()[0].cpu().numpy())
+            feats.append(f.float()[0] if self.fast else f.float()[0].cpu().numpy())
+            if i == 2 and self.real_gate_b17 is not None and image.size == RENDER_SIZE and len(self.nets) > 3:
+                sure = self._b17_sure(probs, feats)
+                if sure is not None:
+                    return sure, False, False
+        if self.fast:  # one copy to the CPU for every net's features and the summed probabilities
+            n = [len(v) for v in self.space.values()]
+            flat = torch.cat([torch.cat(feats), torch.cat([q[0] for q in probs])]).cpu()
+            feats = list(flat[:768 * len(self.nets)].numpy().reshape(len(self.nets), 768))
+            probs = [t[None] for t in torch.split(flat[768 * len(self.nets):], n)]
         garage = False
         if self.gate is not None:
             logit = float(np.concatenate(feats[:self.gate_members]) @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
@@ -278,6 +342,35 @@ class IUTSystem(ISUSystem):
             logit = float(np.concatenate(feats) @ np.asarray(self.real_gate["coef"])) + self.real_gate["intercept"]
             real = 1 / (1 + np.exp(-logit)) >= self.real_gate["threshold"]
         return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage, real
+
+    def _b17_sure(self, probs, feats) -> dict[str, str] | None:
+        """C14: the b17 three's answers if they alone are sure about an outdoor render, else None (run the rest)."""
+        n = [len(v) for v in self.space.values()]
+        f3 = feats[:3]
+        if not isinstance(f3[0], np.ndarray):
+            flat = torch.cat([torch.cat(f3), torch.cat([q[0] for q in probs])]).cpu()
+            f3 = flat[:768 * 3].numpy()
+            mean = [t.numpy() / 3 for t in torch.split(flat[768 * 3:], n)]
+        else:
+            f3 = np.concatenate(f3)
+            mean = [q[0].cpu().numpy() / 3 for q in probs]
+        if self.gate is not None and self.gate_members == 3:
+            logit = float(f3 @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
+            if 1 / (1 + np.exp(-logit)) >= self.gate["threshold"]:
+                return None
+        g = self.real_gate_b17
+        if 1 / (1 + np.exp(-(float(f3 @ np.asarray(g["coef"])) + g["intercept"]))) >= g["threshold"]:
+            return None
+        ans = {k: self.space[k][int(np.argmax(m))] for k, m in zip(self.space, mean)}
+        for (k, _), m in zip(self.space.items(), mean):
+            if k.endswith("_head_angle"):
+                continue  # not scored
+            par = _parent(k)
+            if par is not None and ans[par] != "YES":
+                continue  # not scored when its presence head says NO
+            if float(m.max()) < B18_SKIP_TAU:
+                return None
+        return ans
 
     @torch.inference_mode()
     def _suitcase_pose(self, image: Image.Image) -> str:
