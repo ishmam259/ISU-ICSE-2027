@@ -211,6 +211,31 @@ class PhoneNet(nn.Module):
         return self.h(self.v(pixel_values=x).pooler_output).view(-1, 2, 2)
 
 
+class _GraphNet:
+    """C17: a classifier captured once as a CUDA graph (static 1x3x512x512 input) and replayed for every image: the
+    same network on the same input, without launching its ~200 kernels one by one from the CPU (renders 0.0177 ->
+    0.0110 s on 4 cores, s131). Not bit-identical to eager mode (the captured kernels may differ), so its answers were
+    checked against the labels on every image we may use (s132/s133)."""
+
+    def __init__(self, net, shape):
+        self.net = net
+        self.x = torch.zeros(shape, device="cuda")
+        side = torch.cuda.Stream()
+        side.wait_stream(torch.cuda.current_stream())
+        with torch.cuda.stream(side), torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
+            for _ in range(3):
+                net(self.x, with_features=True)
+        torch.cuda.current_stream().wait_stream(side)
+        self.graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(self.graph), torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
+            self.out = net(self.x, with_features=True)
+
+    def __call__(self, x, with_features=False):
+        self.x.copy_(x)
+        self.graph.replay()
+        return self.out if with_features else self.out[0]
+
+
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
@@ -218,7 +243,7 @@ class IUTSystem(ISUSystem):
                  phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
                  real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False,
                  fast: bool = False, warm_up: bool = False, real_gate_b17: str | Path | None = None,
-                 fast_load: bool = False, fast_inputs: bool = False):
+                 fast_load: bool = False, fast_inputs: bool = False, graph_nets: bool = False):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -227,6 +252,7 @@ class IUTSystem(ISUSystem):
         # overwrites every weight) takes milliseconds instead of ~16 s on 4 CPU cores (s125: the SigLIP2 towers 13.7 s)
         self.fast_load = fast_load and str(device).startswith("cuda")
         self.fast_inputs = fast_inputs  # C16: the image preprocessed once per view, not once per question
+        self.graph_nets = graph_nets and str(device).startswith("cuda")  # C17: classifiers replayed as CUDA graphs
         self.space = json.loads(Path(space).read_text())
         self.nets = []
         for w in weights if isinstance(weights, (list, tuple)) else [weights]:
@@ -302,6 +328,13 @@ class IUTSystem(ISUSystem):
         """The evaluator's prompt ends with the answer options as JSON: keep them to restrict our answers."""
         schema = prompt[prompt.index("Questions and answer_options:") + len("Questions and answer_options:"):]
         self.vocabulary = {k: {normalize(v) for v in vals} for k, vals in json.loads(schema).items()}
+        if self.graph_nets and not isinstance(self.nets[0], _GraphNet):
+            try:
+                self.nets = [_GraphNet(net, (1, 3, INPUT_SIZE[1], INPUT_SIZE[0])) for net in self.nets]
+            except Exception as e:  # never fatal: the plain nets give the same answers, only slower
+                print(f"CUDA graphs off ({type(e).__name__}: {e})", flush=True)
+                self.nets = [n.net if isinstance(n, _GraphNet) else n for n in self.nets]
+                torch.cuda.synchronize()
         if self.warm_up:
             self._warm_up()
 
