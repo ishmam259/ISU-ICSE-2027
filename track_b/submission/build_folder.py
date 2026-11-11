@@ -33,6 +33,7 @@ WEIGHTS = {
     "b1_space.json": "788a232ed91df794b79aa461e03cda0fcb2339057bc09acabab63bf1eb622b11",
     "garage_gate.json": "e69384ab40539c27ad76fe309a17963071886d4fd96717ae2daafa9d259410a4",  # on the b17 three, 2026-11-07
     "real_gate.json": "ed64b535375a313b1b0d29e09c216eafbc7fa4705e20b70ba0529ac072621a63",  # real photo vs render on all six, 2026-11-09 (r101)
+    "real_gate_b17.json": "2c7dc6f5a1d2841e4c09e95847199a4264f4d434ce99c1a7d510587b301a6f22",  # real photo vs render on the b17 three (C14 b18 skip), 2026-11-10
 }
 
 
@@ -48,9 +49,10 @@ def main():
     if a.out.exists():
         shutil.rmtree(a.out)
     (a.out / "weights").mkdir(parents=True)
-    for f in ("system.py", "Dockerfile"):
+    for f in ("system.py", "Dockerfile", "pack_vlm.py", "vocab_cut.json"):  # C18: pack_vlm.py runs at Docker build
         shutil.copy(HERE / f, a.out / f)
-    shutil.copy(TRACK_B / "iut_system.py", a.out / "iut_system.py")
+    for f in ("iut_system.py", "iut_loader.py"):
+        shutil.copy(TRACK_B / f, a.out / f)
     for name, want in WEIGHTS.items():
         got = sha256(a.weights / name)
         if got != want:

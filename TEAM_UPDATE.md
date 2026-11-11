@@ -1,4 +1,12 @@
-# Team update: Ishmam (updated 2026-11-10)
+# Team update: Ishmam (updated 2026-11-12)
+
+## Farhan (FYI, no tasks): Track B C18 loads twice as fast (2026-11-12)
+
+Nothing for you to do here.
+
+- **Track B C18:** the two VLMs are repacked when the Docker image is built (weight chunks, vocabulary cut to our
+  fixed questions, an exact 12-bit storage of bf16 weights); every weight is bit-identical to C17. Official:
+  10,749/10,749, latency 0.071 -> 0.070 s/image, runner time per scene 0.299 -> 0.143 s (loading overhead 120 -> 38 s).
 
 ## Farhan (FYI, no tasks): Track B C17 fastest on the leaderboard; Track A diffusion pilot (2026-11-11)
 

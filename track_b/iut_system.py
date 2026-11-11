@@ -59,6 +59,8 @@ from transformers import AutoModelForImageTextToText, AutoProcessor, SiglipVisio
 from evaluator_cli import ISUSystem
 from track_b_evaluator import normalize
 
+from iut_loader import CutEmbedding, build_packed_vlm, fill_packed, resident_fraction
+
 INPUT_SIZE = (512, 288)
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
@@ -243,11 +245,26 @@ class IUTSystem(ISUSystem):
                  phone: list[str | Path] | None = None, phone_config: str | Path | None = None,
                  real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False,
                  fast: bool = False, warm_up: bool = False, real_gate_b17: str | Path | None = None,
-                 fast_load: bool = False, fast_inputs: bool = False, graph_nets: bool = False):
+                 fast_load: bool = False, fast_inputs: bool = False, graph_nets: bool = False,
+                 packed: dict[str, str | Path] | None = None, vlm_first: bool | None = None):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
         self.device = device
+        self.residency: dict[str, float] = {}  # C18: page-cache fraction of each packed chunk at load
+        self._packed = {}
+        # C18: files still in the page cache are read before files that must come from disk, so a disk read never
+        # evicts a cached file we still need. The VLM chunks are ordered among themselves (fill_packed); the classifier
+        # and tower files go first when most of their bytes are cached, otherwise after the VLMs. Only the order of
+        # loading changes, never a weight.
+        own = [Path(w) for w in (list(weights) if isinstance(weights, (list, tuple)) else [weights])]
+        own += [Path(w) for w in (suitcase_pose or []) + (phone or [])]
+        sizes = {w: w.stat().st_size for w in own if w.exists()}
+        cached_own = (sum(max(resident_fraction(w), 0) * s for w, s in sizes.items()) / max(1, sum(sizes.values())))
+        self.classifiers_first = bool(packed and use_vlm) and (cached_own >= 0.5 if vlm_first is None else not vlm_first)
+        self._vlm_args = (packed, device, real_vlm, cached_own)
+        if packed and use_vlm and not self.classifiers_first:
+            self._load_packed()
         # C16: build the nets directly on the GPU, so their random initialisation (thrown away: load_state_dict then
         # overwrites every weight) takes milliseconds instead of ~16 s on 4 CPU cores (s125: the SigLIP2 towers 13.7 s)
         self.fast_load = fast_load and str(device).startswith("cuda")
@@ -298,24 +315,57 @@ class IUTSystem(ISUSystem):
         # C14: b17-only real gate (768 x 3 weights); with it, confident renders skip the b18 three (B18_SKIP_TAU)
         self.real_gate_b17 = json.loads(Path(real_gate_b17).read_text()) if real_gate_b17 else None
         self.warm_up = warm_up  # C14: run every path once in set_prompt (untimed), so the first timed calls don't pay start-up costs
+        if self.classifiers_first:
+            self._load_packed()
         self.vocabulary: dict[str, set] | None = None
         self.vlm = self.processor = None
         if use_vlm:
-            self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
-            self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, revision=VLM_REVISION, torch_dtype=torch.bfloat16,
-                                                                    device_map=device).eval()
+            if packed:  # C18: chunked, vocabulary-cut weights (iut_loader.py), cached chunks first
+                self.processor = AutoProcessor.from_pretrained(packed["main"])
+                self.vlm, rows, _ = self._packed["main"]
+            else:
+                self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
+                self.vlm = AutoModelForImageTextToText.from_pretrained(VLM_NAME, revision=VLM_REVISION,
+                                                                        torch_dtype=torch.bfloat16, device_map=device).eval()
+                rows = None
             tok = self.processor.tokenizer
             self.answer_ids = {k: [tok.encode(w, add_special_tokens=False)[0] for w in words]
                                for k, (_, words, _) in QUESTIONS.items()}
+            if rows is not None:
+                self.answer_ids = {k: [rows[i] for i in v] for k, v in self.answer_ids.items()}
         self.backends = {"main": (self.vlm, self.processor, getattr(self, "answer_ids", None))}
         self.belt_mix = belt_mix  # C13: on real photos the belt margin is BELT_MIX's mix of the 4B and 2B margins
         if use_vlm and real_vlm:  # C12: the small VLM for REAL_VLM_FEATURES on real photos
-            proc = AutoProcessor.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION)
-            vlm = AutoModelForImageTextToText.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION,
-                                                              torch_dtype=torch.bfloat16, device_map=device).eval()
+            if packed:
+                proc = AutoProcessor.from_pretrained(packed["real"])
+                vlm, rows2, _ = self._packed["real"]
+            else:
+                proc = AutoProcessor.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION)
+                vlm = AutoModelForImageTextToText.from_pretrained(REAL_VLM_NAME, revision=REAL_VLM_REVISION,
+                                                                  torch_dtype=torch.bfloat16, device_map=device).eval()
+                rows2 = None
             ids = {k: [proc.tokenizer.encode(w, add_special_tokens=False)[0] for w in QUESTIONS[k][1]]
                    for k in list(REAL_VLM_FEATURES) + ["driver_safety_belt"]}
+            if rows2 is not None:
+                ids = {k: [rows2[i] for i in v] for k, v in ids.items()}
             self.backends["real"] = (vlm, proc, ids)
+
+    def _load_packed(self) -> None:
+        """C18: build the packed VLMs on the GPU and fill them, cached chunks first (iut_loader)."""
+        packed, device, real_vlm, cached_own = self._vlm_args
+        self._packed = {k: build_packed_vlm(packed[k], device) for k in (("main", "real") if real_vlm else ("main",))}
+        self.residency = fill_packed([(m, c) for m, _, c in self._packed.values()])
+        if self.residency:  # one line for the run log: how much of the weights the page cache already held
+            import sys
+            cached = sum(self.residency.values()) / len(self.residency)
+            print(f"iut: {len(self.residency)} VLM weight chunks, {cached:.0%} in the page cache at load; classifier "
+                  f"files {cached_own:.0%}, loaded {'first' if self.classifiers_first else 'after the VLMs'}", file=sys.stderr)
+
+    def _check_ids(self, input_ids, backend: str) -> None:
+        """C18: with the vocabulary cut, every input id must have an embedding row (raises otherwise)."""
+        emb = self.backends[backend][0].get_input_embeddings()
+        if isinstance(emb, CutEmbedding):
+            emb.check(input_ids)
 
     def _new(self, cls, *args):
         """A new net (C16: on the GPU when fast_load is on)."""
@@ -456,7 +506,9 @@ class IUTSystem(ISUSystem):
         messages = [{"role": "user", "content": [{"type": "image", "image": image},
                                                  {"type": "text", "text": QUESTIONS[feature][0]}]}]
         x = self.backends[backend][1].apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
-                                                          return_dict=True, return_tensors="pt").to(self.device)
+                                                          return_dict=True, return_tensors="pt")
+        self._check_ids(x["input_ids"], backend)
+        x = x.to(self.device)
         x["pixel_values"] = x["pixel_values"].to(torch.bfloat16)
         return x
 
@@ -478,7 +530,9 @@ class IUTSystem(ISUSystem):
                 out[k] = self._inputs(image, k, backend)
                 continue
             text = text.replace(proc.image_token, "<|placeholder|>" * n, 1).replace("<|placeholder|>", proc.image_token)
-            x = proc(text=[text], return_tensors="pt").to(self.device)
+            x = proc(text=[text], return_tensors="pt")
+            self._check_ids(x["input_ids"], backend)
+            x = x.to(self.device)
             x["pixel_values"] = first["pixel_values"]
             x["image_grid_thw"] = first["image_grid_thw"]
             out[k] = x

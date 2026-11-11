@@ -379,6 +379,18 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C18: VLM weights repacked at build time, every weight bit-identical (2026-11-12).** The Dockerfile downloads
+Qwen3-VL-4B and Qwen3-VL-2B at the pinned revisions and `submission/pack_vlm.py` repacks them into `/opt/iut`: chunks
+of about 256 MB, the vocabulary cut to the 69 token ids our fixed questions can produce (`submission/vocab_cut.json`;
+the output head keeps only the rows of the 6 answer tokens), and large bf16 tensors stored in an exact 12-bit form (low
+byte plus a 4-bit code for the 15 most common high bytes, exceptions listed). `iut_loader.py` builds the models empty
+on the GPU and fills them, reading the chunks still in the page cache first; out-of-vocabulary input ids raise. Stored
+VLM bytes 13.1 -> 8.8 GB. Every parameter and buffer is bit-identical to C17's (the cut embedding equals the kept rows);
+0 answers differ from C17 on real 0-29, garage renders 0-29, renders 60-1029 and under image changes, in both load
+orders. On 4 CPU cores create_system 8.5 -> 7.7 s, set_prompt 5.6 -> 1.6 s.
+**C18 official result (kit `8b338d8`, 2026-11-12): 10,749 of 10,749, all 530 scenes exact, latency 0.0704 s/image,
+predict step 158 -> 76 s, 0.299 -> 0.143 s per scene.**
+
 **C17: classifiers as CUDA graphs, same scored answers (2026-11-11).** The six classifiers are captured once each as
 a CUDA graph (static 1x3x512x512 input) in `set_prompt` and replayed for every image (`graph_nets`, `_GraphNet` in
 `iut_system.py`; falls back to the plain nets if capture fails). Replay is not bit-identical to eager mode, so the
