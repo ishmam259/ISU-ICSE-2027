@@ -379,6 +379,16 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C17: classifiers as CUDA graphs, same scored answers (2026-11-11).** The six classifiers are captured once each as
+a CUDA graph (static 1x3x512x512 input) in `set_prompt` and replayed for every image (`graph_nets`, `_GraphNet` in
+`iut_system.py`; falls back to the plain nets if capture fails). Replay is not bit-identical to eager mode, so the
+answers were checked against the labels: scored accuracy identical to C16 on real 0-29 (478/478), garage renders 0-29
+(478/478), renders 60-1029 (20,090/20,090), real 0-29 under 12 image changes (5,256/5,258, the same two errors) and
+garage renders under 6 (2,868/2,868); the 18 answers that change are all features without a label in that scene. On 4
+CPU cores renders 0.0231 -> 0.0125 s; real photos and garage renders unchanged.
+**C17 official result (kit `8355c6c`, 2026-11-11): 10,749 of 10,749, all 530 scenes exact, latency 0.0712 s/image
+(C16 0.0923; best other team 0.0869), whole run 158 s.**
+
 **C14: faster renders, same answers (2026-11-10).** The classifier weights are cast to bf16 once at load, and each
 image costs one GPU-to-CPU copy for all six classifiers' features and probabilities (probabilities bit-identical). On
 render-size images the b18 three are skipped when the b17 three are sure (garage gate off, a b17-only real gate under

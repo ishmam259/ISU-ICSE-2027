@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-10)
 
+## Farhan (FYI, no tasks): Track B C17 fastest on the leaderboard; Track A diffusion pilot (2026-11-11)
+
+Nothing for you to do here.
+
+- **Track B C17:** the classifiers now run as CUDA graphs (renders about 45% faster). Same scored answers as C16 on
+  every published image and under image changes. Official: 10,749/10,749, latency 0.092 -> 0.071 s/image (best other
+  team 0.087). Details in `track_b/README.md` ("C17").
+- **Track A diffusion pilot (scenes 0-29 only, official evaluator, Qwen):** Pipeline 1 (SD 1.5 + canny/depth
+  ControlNets) on top of our attacks is worse than the current student at every strength: failures 21-23 vs 25,
+  SAM IoU 0.44-0.57 vs 0.69, FID 138-251 vs 120. Stronger regeneration alone does not explain the 30/30 of the other
+  team; we keep the student.
+
 ## Farhan (FYI, no tasks): Track B C14 + C16 scored perfect and faster; Track A re-scored (2026-11-10)
 
 Nothing for you to do here.
