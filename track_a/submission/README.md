@@ -157,3 +157,9 @@ the real photos: 30/30 failures (was 27/30 without the attack), all 30 attacks v
 a fast GPU. With the attack budget cut to 16 s (a stand-in for a GPU about 5x slower): 29/30. Earlier variants: a target
 built from the label instead of Qwen's answer undid natural failures (28/30); an averaged loss over the whole answer
 never flipped the target (24-26/30). The runner's L4 is slower, so expect more scenes to stop at the budget.
+
+**Official result (2026-11-12, kit commit `e6010a6`, withheld scenes 30-59, NVIDIA L4, evaluator `5b304e5`):** failures
+30/30 (1.000), feature failure rate 0.361, KID 0.1112, FID 130.9, SAM IoU 0.623, CLIP diversity 0.092, feature diversity
+0.234, 40.4 s/scene (runner-timed, incl. loading), 0 untranslated, 0 timeouts. Leaderboard: 1st (all three leading teams
+on the first Pareto front; weighted score 0.498 vs 0.404 and 0.400). Against the previous entry (23/30): realism
+normalised across teams 0.426 -> 0.265 (FID 129.8 -> 130.9, SAM IoU 0.719 -> 0.623), slower (0.53 -> 40.4 s/scene).
