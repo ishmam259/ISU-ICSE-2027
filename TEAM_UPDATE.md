@@ -1,5 +1,13 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): shrink submission official, still 1st (2026-11-13)
+
+Nothing for you to do here.
+
+- **Official (1aa2ef3):** 30/30 failures on the withheld scenes, still 1st (score 0.507 vs 0.400/0.300). KID 0.130 ->
+  0.124, FID 137.4 -> 135.6, LBP/histogram/KL unchanged, 69 s/scene. The gain is smaller than on 0-29 because the
+  slower runner GPU runs out of time before shrinking on many scenes; a cheaper shrink is next.
+
 ## Farhan (FYI, no tasks): Track A candidate with lower KID (2026-11-12)
 
 Nothing for you to do here.

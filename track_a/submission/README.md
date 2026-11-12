@@ -216,3 +216,11 @@ perturbation is kept.
 Built folder through the kit's `translate_cli` (s161): 30/30 with the evaluator's Qwen in bf16 and in fp32, all 30 attacks
 verified, 20-49 s a scene on a fast GPU; KID 0.114, FID 126.2, LBP 0.929, histogram 0.754, KL 0.323. With the budget cut to
 16 s: 30/30 in bf16 and fp32 (23 verified; no time left to shrink, KID 0.133).
+
+**Official result (2026-11-13, kit commit `1aa2ef3`, withheld scenes 30-59, NVIDIA L4, evaluator `5b304e5`):** failures
+30/30 (1.000), feature failure rate 0.321, LBP 0.932, histogram intersection 0.785, KL 0.266, SSIM 0.516, KID 0.1244,
+FID 135.6, SAM IoU 0.691, CLIP diversity 0.097, feature diversity 0.234, 69.2 s/scene (runner-timed, incl. loading),
+0 untranslated, 0 timeouts. Leaderboard: 1st (weighted score 0.507 vs 0.400 and 0.300; realism normalised across teams
+0.337 -> 0.361). KID moved less than on 0-29 (0.130 -> 0.124, against 0.129 -> 0.114 there): on the slower L4 the 80 s
+budget probably ends before the shrink tries on many scenes, which then keep the full perturbation. Next: a cheaper
+shrink (fewer Qwen answers per scene), tuned on scenes 0-29 only.
