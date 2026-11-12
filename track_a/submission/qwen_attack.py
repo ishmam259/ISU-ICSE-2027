@@ -51,9 +51,10 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
+        self.scale = int(scale)  # >1: the perturbation lives on a grid `scale` times coarser, upsampled bilinearly (smooth)
         self.processor = AutoProcessor.from_pretrained(MODEL, revision=REVISION)
         self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation="sdpa", device_map=device).eval()
@@ -137,7 +138,13 @@ class QwenAttack:
         dpos = (ti != oi).nonzero().flatten()
         labels = inp["input_ids"].clone(); labels[:, :n_prompt] = -100
         x = torch.tensor(np.asarray(image), dtype=torch.float32, device=self.device).permute(2, 0, 1)
-        delta = torch.zeros_like(x, requires_grad=True)
+        H, W = x.shape[1:]
+        if self.scale > 1:
+            z = torch.zeros(3, -(-H // self.scale), -(-W // self.scale), device=self.device, requires_grad=True)
+            field = lambda: F.interpolate(z[None], size=(H, W), mode="bilinear", align_corners=False)[0]  # noqa: E731
+        else:
+            z = torch.zeros_like(x, requires_grad=True)
+            field = lambda: z  # noqa: E731
         thw = inp["image_grid_thw"][0]
         self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         self.model.train(); self._cache(False)
@@ -146,7 +153,7 @@ class QwenAttack:
             while info["steps"] < self.max_steps:
                 t = time.perf_counter()
                 out = self.model(input_ids=inp["input_ids"], attention_mask=inp["attention_mask"],
-                                 pixel_values=self._pixels((x + delta).clamp(0, 255), thw),
+                                 pixel_values=self._pixels((x + field()).clamp(0, 255), thw),
                                  image_grid_thw=inp["image_grid_thw"], labels=labels)
                 lg = out.logits[0, dpos - 1].float()
                 with torch.no_grad():
@@ -155,7 +162,7 @@ class QwenAttack:
                     gap = float((tl - other.max(1).values).max())
                 left = self.budget_s - (time.perf_counter() - started)
                 if gap > self.margin and info["steps"] >= next_check and left > check_s + 1:
-                    cand = self._round(x, delta)
+                    cand = self._round(x, field())
                     tc = time.perf_counter()
                     pred = self.parse(self.answer(cand)); info["checks"] += 1
                     check_s = time.perf_counter() - tc
@@ -170,17 +177,18 @@ class QwenAttack:
                 (F.cross_entropy(lg, ti[dpos]) + 0.2 * out.loss).backward()
                 with torch.no_grad():
                     lr = 1.0 if info["steps"] < 5 else 0.5
-                    delta -= lr * delta.grad.sign()
-                    delta.clamp_(-self.eps, self.eps)
-                    delta.copy_((x + delta).clamp(0, 255) - x)
-                delta.grad = None
+                    z -= lr * z.grad.sign()
+                    z.clamp_(-self.eps, self.eps)  # a bilinear upsampling of a bounded grid stays within the bound
+                    if self.scale == 1:
+                        z.copy_((x + z).clamp(0, 255) - x)
+                z.grad = None
                 info["steps"] += 1
                 step_s = time.perf_counter() - t
         finally:
             self.model.gradient_checkpointing_disable(); self.model.eval(); self._cache(True)
         info["gap"] = round(gap, 2)
         info["seconds"] = round(time.perf_counter() - started, 2)
-        return self._round(x, delta), info
+        return self._round(x, field()), info
 
     @staticmethod
     def _round(x, delta):

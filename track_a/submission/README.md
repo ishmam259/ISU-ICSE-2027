@@ -163,3 +163,21 @@ never flipped the target (24-26/30). The runner's L4 is slower, so expect more s
 0.234, 40.4 s/scene (runner-timed, incl. loading), 0 untranslated, 0 timeouts. Leaderboard: 1st (all three leading teams
 on the first Pareto front; weighted score 0.498 vs 0.404 and 0.400). Against the previous entry (23/30): realism
 normalised across teams 0.426 -> 0.265 (FID 129.8 -> 130.9, SAM IoU 0.719 -> 0.623), slower (0.53 -> 40.4 s/scene).
+
+2026-11-12, **smooth perturbation (`ATTACK_SCALE = 8`)**. The official run of `e6010a6` lost realism on the paired
+pixel metrics (normalised realism 0.426 -> 0.265): LBP similarity 0.928 -> 0.715, histogram intersection 0.783 -> 0.653,
+KL 0.276 -> 0.484. The full-resolution sign-gradient noise changes the radius-1 local binary patterns and spreads the
+colour histograms. The perturbation now lives on a grid 8x coarser than the image and is upsampled bilinearly (still at
+most 4/255 per pixel). Scenes 0-29, kit paired metrics against the real photos (s155):
+
+| variant | Qwen failures | LBP | histogram | KL | SSIM | s/scene (fast GPU) |
+|---|---|---|---|---|---|---|
+| no perturbation | 25/30 | 0.941 | 0.752 | 0.328 | 0.529 | - |
+| full resolution (e6010a6) | 30/30 | 0.702 | 0.664 | 0.492 | 0.496 | 16.6 |
+| grid /4 | 30/30 | 0.890 | 0.754 | 0.324 | 0.519 | 12.8 |
+| **grid /8 (this)** | **30/30** | **0.922** | **0.755** | **0.324** | **0.524** | 14.4 |
+| grid /16, eps 8 | 30/30 (28 verified) | 0.931 | 0.755 | 0.327 | 0.525 | 16.5 |
+| full resolution, eps 2 | 29/30 | 0.765 | 0.676 | 0.435 | 0.518 | 20.8 |
+
+Built folder through the kit's `translate_cli` (s156): 30/30 with the evaluator's Qwen in bf16 and in fp32, all 30
+attacks verified, 9-27 s a scene; with the budget cut to 16 s: 30/30 (26 verified; full resolution gave 29/30 there).

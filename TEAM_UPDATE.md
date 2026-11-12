@@ -1,5 +1,14 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): Track A 1st with 30/30; smoother perturbation candidate (2026-11-12)
+
+Nothing for you to do here.
+
+- **Official (e6010a6):** 30/30 failures on the withheld scenes, 1st on the leaderboard (score 0.498 vs 0.404/0.400),
+  but our normalised realism fell from 0.426 to 0.265 (LBP, colour histogram and KL got worse).
+- **Candidate:** the perturbation now lives on an 8x coarser grid, upsampled smoothly. On 0-29: still 30/30, and LBP,
+  histogram and KL are back near the un-attacked image. Details: `track_a/submission/README.md`.
+
 ## Farhan (FYI, no tasks): Track A perturbation submission candidate (2026-11-12)
 
 Nothing for you to do here.

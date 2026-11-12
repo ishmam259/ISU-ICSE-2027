@@ -52,6 +52,8 @@ BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is 
 ATTACK_ENV = "GARAGE"  # 2026-11-12: the paired (real-photo) scenes are the garage scenes; the other 1,000 skip the attack
 ATTACK_MARGIN = 1.0  # stop when the flipped token leads by this many logits and Qwen's answer on the uint8 image reads YES
 ATTACK_BUDGET_S = 80.0  # wall-clock budget of one scene from the start of translate (the evaluation allows 120 s)
+ATTACK_SCALE = 8  # 2026-11-12: the perturbation lives on a grid 8x coarser, upsampled bilinearly (smooth: LBP/histogram/KL
+#   realism back near the un-attacked image; 0-29 still 30/30)
 
 
 class IUTTranslator(Translator):
@@ -72,7 +74,7 @@ class IUTTranslator(Translator):
             (self.data / sub).mkdir(parents=True, exist_ok=True)
         shutil.copy(seg_decode_rt.OUT / "instance_seg_class_map.json", self.data / "instance_seg")
         use_masks_v2(self.masks)
-        self.attack = QwenAttack(device, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S)
+        self.attack = QwenAttack(device, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S, scale=ATTACK_SCALE)
 
     def decode(self, label, segmentation):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
