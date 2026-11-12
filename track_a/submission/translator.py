@@ -54,6 +54,10 @@ ATTACK_MARGIN = 1.0  # stop when the flipped token leads by this many logits and
 ATTACK_BUDGET_S = 80.0  # wall-clock budget of one scene from the start of translate (the evaluation allows 120 s)
 ATTACK_SCALE = 8  # 2026-11-12: the perturbation lives on a grid 8x coarser, upsampled bilinearly (smooth: LBP/histogram/KL
 #   realism back near the un-attacked image; 0-29 still 30/30)
+ATTACK_SHRINK = (0.25, 0.375, 0.5, 0.625, 0.75, 0.875)  # 2026-11-12: after a verified attack, keep the smallest multiple of
+#   the perturbation that still verifies (0-29: KID 0.129 -> 0.108, FID 133.7 -> 123.6, still 30/30)
+ATTACK_SHRINK_SAFETY = 1  # ... plus one grid step: the smallest one sits at the edge (fp32 lost a scene); 0-29: KID 0.114,
+#   FID 126.8, 30/30 in bf16 and fp32
 
 
 class IUTTranslator(Translator):
@@ -74,7 +78,8 @@ class IUTTranslator(Translator):
             (self.data / sub).mkdir(parents=True, exist_ok=True)
         shutil.copy(seg_decode_rt.OUT / "instance_seg_class_map.json", self.data / "instance_seg")
         use_masks_v2(self.masks)
-        self.attack = QwenAttack(device, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S, scale=ATTACK_SCALE)
+        self.attack = QwenAttack(device, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S, scale=ATTACK_SCALE,
+                                 shrink=ATTACK_SHRINK, shrink_safety=ATTACK_SHRINK_SAFETY)
 
     def decode(self, label, segmentation):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""

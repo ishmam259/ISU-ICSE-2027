@@ -1,5 +1,14 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): Track A candidate with lower KID (2026-11-12)
+
+Nothing for you to do here.
+
+- **What:** after a verified attack the translator now shrinks the perturbation to the smallest multiple Qwen still
+  answers YES on, plus one step of safety. KID/FID scale with the size of the perturbation.
+- **Scenes 0-29 through the kit's translate_cli:** 30/30 failures with Qwen in bf16 and fp32; KID 0.129 -> 0.114, FID
+  133.7 -> 126.2, LBP/histogram/KL unchanged. Scenes 30-59 never used. Details: `track_a/submission/README.md`.
+
 ## Farhan (FYI, no tasks): smooth perturbation official, still 1st (2026-11-12)
 
 Nothing for you to do here.

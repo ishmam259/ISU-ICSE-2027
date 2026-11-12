@@ -51,10 +51,12 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
         self.scale = int(scale)  # >1: the perturbation lives on a grid `scale` times coarser, upsampled bilinearly (smooth)
+        self.shrink = tuple(shrink)  # after a verified attack, try these multiples of the perturbation (ascending)
+        self.shrink_safety = int(shrink_safety)
         self.processor = AutoProcessor.from_pretrained(MODEL, revision=REVISION)
         self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation="sdpa", device_map=device).eval()
@@ -187,8 +189,23 @@ class QwenAttack:
         finally:
             self.model.gradient_checkpointing_disable(); self.model.eval(); self._cache(True)
         info["gap"] = round(gap, 2)
+        best, info["shrink"] = self._round(x, field()), 1.0
+        if info["verified"]:
+            with torch.no_grad():
+                d = field().detach()
+            for i, a in enumerate(self.shrink):  # smallest multiple of the (float) perturbation that still verifies
+                if self.budget_s - (time.perf_counter() - started) < check_s + 1:
+                    break
+                cand = self._round(x, a * d)
+                if any(self.parse(self.answer(cand)).get(k) == "YES" for k in flipped):
+                    # the smallest one sits at the edge (another precision or GPU can undo it): keep `shrink_safety`
+                    # grid steps more
+                    j = i + self.shrink_safety
+                    a = self.shrink[j] if j < len(self.shrink) else 1.0
+                    best, info["shrink"] = (cand if j == i else self._round(x, a * d)), a
+                    break
         info["seconds"] = round(time.perf_counter() - started, 2)
-        return self._round(x, field()), info
+        return best, info
 
     @staticmethod
     def _round(x, delta):

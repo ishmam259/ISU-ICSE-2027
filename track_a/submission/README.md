@@ -189,3 +189,30 @@ FID 137.4, SAM IoU 0.674, CLIP diversity 0.087, feature diversity 0.234, 42.0 s/
 pixel metrics are back at the un-attacked level (LBP 0.715 -> 0.926, histogram 0.653 -> 0.785, KL 0.484 -> 0.264) and
 realism normalised across teams rose 0.259 -> 0.337, but KID 0.111 -> 0.130 and FID 130.9 -> 137.4: the smooth pattern
 still moves the Inception features. Next: keep the paired metrics and win back KID/FID (tuned on scenes 0-29 only).
+
+2026-11-12, **shrink after a verified attack (`ATTACK_SHRINK`, `ATTACK_SHRINK_SAFETY = 1`)**. KID/FID of the official
+`9c6f708` run rose (0.111 -> 0.130, 137.4) and scale with the size of the perturbation, not its grain. Scenes 0-29, FID/KID
+with the kit's `evaluate_realism` (30 generated vs 30 real photos), paired metrics vs the real photo, Qwen (bf16) vs its
+answers on the real photos (s157, s158, s160):
+
+| variant | Qwen failures | attacks verified | KID | FID | LBP | histogram | KL |
+|---|---|---|---|---|---|---|---|
+| no perturbation | 25/30 | - | 0.098 | 119.5 | 0.941 | 0.752 | 0.328 |
+| grid /8, eps 4 (9c6f708) | 30/30 | 30 | 0.129 | 133.7 | 0.922 | 0.754 | 0.324 |
+| grid /16, eps 4 | 30/30 | 24 | 0.135 | 137.2 | 0.936 | 0.754 | 0.324 |
+| grid /32, eps 4 | 30/30 | 7 | 0.133 | 140.4 | 0.941 | 0.754 | 0.325 |
+| grid /8, eps 3 | 30/30 | 29 | 0.122 | 130.2 | 0.928 | 0.754 | 0.322 |
+| grid /8, eps 2 | 30/30 | 23 | 0.107 | 122.4 | 0.935 | 0.753 | 0.322 |
+| eps 4 + shrink (smallest verified multiple) | 30/30 | 30 | 0.109 | 124.0 | 0.935 | 0.753 | 0.322 |
+| **eps 4 + shrink + one step (this)** | **30/30** | 30 | **0.114** | **126.8** | 0.931 | 0.753 | 0.322 |
+| eps 4 + shrink + two steps | 30/30 | 30 | 0.122 | 130.2 | 0.928 | 0.754 | 0.322 |
+
+After a verified attack the translator tries 0.25, 0.375, ..., 0.875 times the (unrounded) perturbation, takes the smallest
+that Qwen still answers YES on, and keeps one grid step more: the smallest one sits at the edge (with Qwen in fp32 it lost
+scene 22). Shrinking the rounded perturbation instead leaves half-integer steps that round to even values and comb the
+histogram (0.69, KL 0.40). Each try is one Qwen answer, inside the same 80 s budget; when the budget is used up the full
+perturbation is kept.
+
+Built folder through the kit's `translate_cli` (s161): 30/30 with the evaluator's Qwen in bf16 and in fp32, all 30 attacks
+verified, 20-49 s a scene on a fast GPU; KID 0.114, FID 126.2, LBP 0.929, histogram 0.754, KL 0.323. With the budget cut to
+16 s: 30/30 in bf16 and fp32 (23 verified; no time left to shrink, KID 0.133).
