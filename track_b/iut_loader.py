@@ -18,6 +18,7 @@ import mmap
 import os
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -49,7 +50,7 @@ def resident_fraction(path: str | Path) -> float:
                 vec = (ctypes.c_ubyte * n)()
                 if libc.mincore(ctypes.c_void_p(addr), size, vec) != 0:
                     return -1.0
-                return sum(v & 1 for v in vec) / n
+                return float((np.frombuffer(vec, dtype=np.uint8) & 1).mean())  # C19: numpy, not a Python loop
             finally:
                 libc.munmap(ctypes.c_void_p(addr), size)
         finally:

@@ -379,6 +379,16 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C19: faster start-up, every weight and graph output bit-identical (2026-11-12).** The classifier and tower state
+dicts are read straight onto the GPU (no CPU float copies), each classifier gets one warm-up pass before its CUDA graph
+is captured instead of three (`GRAPH_WARMUP`), Python's garbage collector is frozen during capture, and the page-cache
+count uses numpy. Every parameter and buffer and the six graphs' outputs are bit-identical to C18 (20/20 random
+inputs); 0 answers differ on real 0-29, garage renders 0-29, renders 60-1029 and real 0-29 under 11 image changes.
+Load on 4 CPU cores 27.1 -> 23.7 s.
+**C19 official result (kit `becd7fe`, 2026-11-12): 10,749 of 10,749, all 530 scenes exact, latency 0.0740 s/image,
+predict step 81 s, 0.153 s per scene.** Slower than C18 on every line, per-image latency included (which C19 does not
+change): run-to-run noise on the runner (about +/-0.01 s/scene) is larger than the expected gain.
+
 **C18: VLM weights repacked at build time, every weight bit-identical (2026-11-12).** The Dockerfile downloads
 Qwen3-VL-4B and Qwen3-VL-2B at the pinned revisions and `submission/pack_vlm.py` repacks them into `/opt/iut`: chunks
 of about 256 MB, the vocabulary cut to the 69 token ids our fixed questions can produce (`submission/vocab_cut.json`;

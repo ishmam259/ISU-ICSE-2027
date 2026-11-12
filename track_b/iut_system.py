@@ -213,6 +213,9 @@ class PhoneNet(nn.Module):
         return self.h(self.v(pixel_values=x).pooler_output).view(-1, 2, 2)
 
 
+GRAPH_WARMUP = 1
+
+
 class _GraphNet:
     """C17: a classifier captured once as a CUDA graph (static 1x3x512x512 input) and replayed for every image: the
     same network on the same input, without launching its ~200 kernels one by one from the CPU (renders 0.0177 ->
@@ -225,7 +228,7 @@ class _GraphNet:
         side = torch.cuda.Stream()
         side.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(side), torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
-            for _ in range(3):
+            for _ in range(GRAPH_WARMUP):  # C19: 1 pass (was 3); the captured graph is bit-identical (s144)
                 net(self.x, with_features=True)
         torch.cuda.current_stream().wait_stream(side)
         self.graph = torch.cuda.CUDAGraph()
@@ -270,11 +273,13 @@ class IUTSystem(ISUSystem):
         self.fast_load = fast_load and str(device).startswith("cuda")
         self.fast_inputs = fast_inputs  # C16: the image preprocessed once per view, not once per question
         self.graph_nets = graph_nets and str(device).startswith("cuda")  # C17: classifiers replayed as CUDA graphs
+        # C19: with fast_load the state dicts are read straight onto the GPU (no CPU float copies; same values)
+        self._map = device if self.fast_load else "cpu"
         self.space = json.loads(Path(space).read_text())
         self.nets = []
         for w in weights if isinstance(weights, (list, tuple)) else [weights]:
             net = self._new(TrackBNet, self.space)
-            net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
+            net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location=self._map).items()})
             self.nets.append(net.to(device).eval())
         self.gate = json.loads(Path(garage_gate).read_text()) if garage_gate else None  # None: every render is outdoor
         self.gate_members = 0
@@ -291,7 +296,7 @@ class IUTSystem(ISUSystem):
         self.suit_nets = []
         for w in suitcase_pose or []:
             net = self._new(CropNet)
-            net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location="cpu").items()})
+            net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location=self._map).items()})
             self.suit_nets.append(net.to(device).eval())
         self.phone_nets = []
         if phone:
@@ -300,7 +305,7 @@ class IUTSystem(ISUSystem):
                 net = self._new(PhoneNet, config)
                 # int8 per output channel ({"q", "s"}) for the large 2-D weights, fp16 for the rest (to fit the 2 GB
                 # folder; P(phone) within 0.0004 of the fp16 weights on real 0-29, garage renders and renders 60-1029)
-                sd = torch.load(w, map_location="cpu")
+                sd = torch.load(w, map_location=self._map)
                 net.load_state_dict({k: (v["q"].float() * v["s"].float()).half() if isinstance(v, dict) else v
                                      for k, v in sd.items()})
                 self.phone_nets.append(net.to(device).half().eval())
@@ -379,12 +384,16 @@ class IUTSystem(ISUSystem):
         schema = prompt[prompt.index("Questions and answer_options:") + len("Questions and answer_options:"):]
         self.vocabulary = {k: {normalize(v) for v in vals} for k, vals in json.loads(schema).items()}
         if self.graph_nets and not isinstance(self.nets[0], _GraphNet):
+            import gc
+            gc.collect()
+            gc.freeze()  # C19: torch.cuda.graph's gc.collect per capture then skips every object already alive
             try:
                 self.nets = [_GraphNet(net, (1, 3, INPUT_SIZE[1], INPUT_SIZE[0])) for net in self.nets]
             except Exception as e:  # never fatal: the plain nets give the same answers, only slower
                 print(f"CUDA graphs off ({type(e).__name__}: {e})", flush=True)
                 self.nets = [n.net if isinstance(n, _GraphNet) else n for n in self.nets]
                 torch.cuda.synchronize()
+            gc.unfreeze()
         if self.warm_up:
             self._warm_up()
 

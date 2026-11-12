@@ -1,5 +1,15 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): Track B C19 and the Track B speed plan; Track A focus (2026-11-12)
+
+Nothing for you to do here.
+
+- **Track B C19:** exact start-up trims (weights straight to the GPU, shorter graph warm-up); same answers, load
+  27 -> 24 s on 4 cores. Official 10,749/10,749 but 0.153 s/scene (C18 0.143): the runner was slower that run
+  (latency per image also up 5%), so the gain is inside the noise. The full Track B speed plan is
+  `PLAN_TRACKB_SPEED_2026-11-11.md`.
+- **Next:** Track A gets priority (we are 3rd); Track B speed work resumes later.
+
 ## Farhan (FYI, no tasks): Track B C18 loads twice as fast (2026-11-12)
 
 Nothing for you to do here.
