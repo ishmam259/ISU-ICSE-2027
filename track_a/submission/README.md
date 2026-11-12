@@ -181,3 +181,11 @@ most 4/255 per pixel). Scenes 0-29, kit paired metrics against the real photos (
 
 Built folder through the kit's `translate_cli` (s156): 30/30 with the evaluator's Qwen in bf16 and in fp32, all 30
 attacks verified, 9-27 s a scene; with the budget cut to 16 s: 30/30 (26 verified; full resolution gave 29/30 there).
+
+**Official result (2026-11-12, kit commit `9c6f708`, withheld scenes 30-59, NVIDIA L4, evaluator `5b304e5`):** failures
+30/30 (1.000), feature failure rate 0.308, LBP 0.926, histogram intersection 0.785, KL 0.264, SSIM 0.515, KID 0.1300,
+FID 137.4, SAM IoU 0.674, CLIP diversity 0.087, feature diversity 0.234, 42.0 s/scene (runner-timed, incl. loading),
+0 untranslated, 0 timeouts. Leaderboard: 1st (weighted score 0.498 vs 0.400 and 0.315). Against `e6010a6`: the paired
+pixel metrics are back at the un-attacked level (LBP 0.715 -> 0.926, histogram 0.653 -> 0.785, KL 0.484 -> 0.264) and
+realism normalised across teams rose 0.259 -> 0.337, but KID 0.111 -> 0.130 and FID 130.9 -> 137.4: the smooth pattern
+still moves the Inception features. Next: keep the paired metrics and win back KID/FID (tuned on scenes 0-29 only).

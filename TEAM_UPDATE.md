@@ -1,5 +1,13 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): smooth perturbation official, still 1st (2026-11-12)
+
+Nothing for you to do here.
+
+- **Official (9c6f708):** 30/30 failures on the withheld scenes, still 1st (score 0.498 vs 0.400/0.315). LBP, colour
+  histogram and KL are back at the un-attacked level; normalised realism 0.259 -> 0.337. KID rose 0.111 -> 0.130 and
+  FID 130.9 -> 137.4, which is the next thing to fix. Details: `track_a/submission/README.md`.
+
 ## Farhan (FYI, no tasks): Track A 1st with 30/30; smoother perturbation candidate (2026-11-12)
 
 Nothing for you to do here.
