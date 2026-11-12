@@ -34,7 +34,7 @@ def main():
         shutil.rmtree(a.out)
     (a.out / "sim2real").mkdir(parents=True)
     (a.out / "weights").mkdir()
-    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py"):
+    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py", "qwen_attack.py"):
         shutil.copy(HERE / f, a.out / f)
     shutil.copytree(HERE / "assets", a.out / "assets")
     for f in SIM2REAL:

@@ -10,7 +10,8 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 | `assets/` | The decoder's colour table, fitted model and class map (copied from masks_v2 and the dataset) |
 | `check_decoder.py` | Checks `seg_decode_rt.py` against masks_v2 (old-format PNGs): identical on scenes 0-29 of the old renders (2026-10-26) |
 | `build_folder.py` | Assembles the folder (adds `sim2real/` and `weights/`, checks the weights' sha256) into `track_a/submissions/IUT_event_horizon/` (gitignored) |
-| `Dockerfile` | Adds `opencv-python-headless` to the base image |
+| `qwen_attack.py` | 2026-11-12: appearance-only adversarial perturbation of the garage scenes against Qwen2.5-VL-3B-Instruct (revision `66285546`), see below |
+| `Dockerfile` | Adds `opencv-python-headless` to the base image and downloads Qwen2.5-VL-3B-Instruct at the pinned revision at build time (offline at run time) |
 | `recheck.py` | Re-checks the built folder on a new dataset release: what changed, render shift on 0-29 (refit the camera/LED models?), masks, translation (Docker or in-process), mask check, copy check, and a `dev30/` folder for the official evaluator. Dry run on the current data (2026-10-31): nothing changed, 1,000 translated without fallback, 74 flagged (0-29: 2), max SSIM 0.457 |
 
 Build and test (from the repo root):
@@ -136,3 +137,23 @@ CLIP 0.071, feature diversity 0.226, 0.31 s/scene. Same failures, better realism
 is smaller than on 0-29 (KID 0.134 -> 0.099 there, 0.131 -> 0.113 here): the generator is fitted on 30 photos.
 
 Don't encrypt or submit; Ishmam does that.
+
+2026-11-12, **appearance-only perturbation (`qwen_attack.py`)**. Organiser ruling (Discord, 2026-11-11): perturbations
+are allowed as long as the scene stays realistic and valid. For garage scenes (`env == "GARAGE"`: the paired scenes;
+the other 1,000 skip it and are unchanged) the translator output goes through a projected-gradient perturbation of at
+most 4/255 per pixel (PSNR about 42-44 dB), so nothing in the scene moves, appears or disappears:
+1. Qwen's answer on our own image with the evaluator's prompt (no real photo is read);
+2. target = that answer text with up to two presence features that read NO switched to YES (co-driver, rear-left
+   passenger, then objects on the co-driver seat, suitcase); every other answer is kept;
+3. sign-gradient steps on the image through a torch copy of Qwen's preprocessing (bicubic resize, normalisation,
+   14-pixel patches), loss = cross-entropy of the flipped tokens + 0.2 x the whole answer; weights frozen, gradient
+   checkpointing (peak GPU memory about 11 GB);
+4. stop when a flipped token leads by 1 logit and Qwen's greedy answer on the rounded uint8 image reads YES, or at
+   80 s from the start of `translate()` (limit 120 s); any error keeps the un-attacked image.
+Deterministic (no random numbers). Developed and checked on scenes 0-29 only.
+
+Kit `translate_cli.py` on the built folder, scenes 0-29 (s154), scored with the evaluator's Qwen against its answers on
+the real photos: 30/30 failures (was 27/30 without the attack), all 30 attacks verified, 5-53 steps, 8-29 s a scene on
+a fast GPU. With the attack budget cut to 16 s (a stand-in for a GPU about 5x slower): 29/30. Earlier variants: a target
+built from the label instead of Qwen's answer undid natural failures (28/30); an averaged loss over the whole answer
+never flipped the target (24-26/30). The runner's L4 is slower, so expect more scenes to stop at the budget.

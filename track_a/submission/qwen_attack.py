@@ -1,0 +1,187 @@
+"""Appearance-only adversarial perturbation against the reference VLM (Qwen2.5-VL-3B-Instruct), Track A.
+
+Organiser ruling (Discord, 2026-11-11): perturbations are allowed as long as the scene stays realistic and valid. The
+change is an L_inf perturbation of at most EPS/255 per pixel on our generated image (PSNR ~44 dB): no object, person,
+belt or layout changes, so the source labels stay valid.
+
+What it does for one scene (it never reads a real photo):
+1. asks Qwen for its answer on OUR generated image with the evaluator's prompt;
+2. builds a target answer: the same text with presence features that read NO switched to YES (passengers, objects on the
+   co-driver seat, suitcase);
+3. projected gradient steps on the image (bicubic resize + normalisation + patching written in torch, so the gradient
+   reaches the pixels) to make the target's flipped tokens likely, with a small weight on the rest of the answer;
+4. stops when the flipped token leads every other token by MARGIN logits and Qwen's own greedy answer on the rounded
+   uint8 image reads YES, or when the time budget runs out (the scene must finish in 120 s on the evaluation GPU).
+Deterministic: no random numbers, fixed step rule.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+from PIL import Image
+
+MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
+REVISION = "66285546d2b821cf421d4f5eb2576359d3770cd3"
+SAFE = ["passenger_codriver", "passenger_rear_seat_left", "passenger_rear_seat_right", "phone_codriver_seat",
+        "colacan_codriver_seat", "colabottle_codriver_seat", "suitcase"]
+
+# Fallback copy of track_a_metrics.TRACK_A_FEATURE_VALUES (used only if the kit module is not importable).
+_VALUES = {
+    "driver_phone": ["NO", "UNKNOWN", "YES"], "driver_safety_belt": ["NO", "UNKNOWN", "YES"],
+    "passenger_codriver": ["NO", "UNKNOWN", "YES"], "codriver_safety_belt": ["NO", "UNKNOWN", "YES"],
+    "passenger_rear_seat_left": ["NO", "UNKNOWN", "YES"], "passenger_rear_left_safety_belt": ["NO", "UNKNOWN", "YES"],
+    "passenger_rear_seat_right": ["NO", "UNKNOWN", "YES"], "passenger_rear_right_safety_belt": ["NO", "UNKNOWN", "YES"],
+    "phone_codriver_seat": ["NO", "UNKNOWN", "YES"], "colabottle_codriver_seat": ["NO", "UNKNOWN", "YES"],
+    "colacan_codriver_seat": ["NO", "UNKNOWN", "YES"], "suitcase": ["NO", "UNKNOWN", "YES"],
+}
+
+
+def feature_values():
+    try:
+        from track_a_metrics import TRACK_A_FEATURE_VALUES
+        return {k: sorted(str(v) for v in vals) for k, vals in TRACK_A_FEATURE_VALUES.items()}
+    except Exception:  # noqa: BLE001
+        return {k: sorted(v) for k, v in _VALUES.items()}
+
+
+class QwenAttack:
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2):
+        from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
+        self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
+        self.processor = AutoProcessor.from_pretrained(MODEL, revision=REVISION)
+        self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+            MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation="sdpa", device_map=device).eval()
+        self.model.requires_grad_(False)
+        ip = self.processor.image_processor
+        self.mean = torch.tensor(ip.image_mean, device=device).view(3, 1, 1)
+        self.std = torch.tensor(ip.image_std, device=device).view(3, 1, 1)
+        schema = feature_values()
+        self.prompt = ("Inspect this in-car image and classify every requested scene feature. "
+                       "Return exactly one allowed value for each feature as strict JSON only. "
+                       "Use UNKNOWN only when a feature cannot be determined. "
+                       f"Allowed values: {json.dumps(schema, ensure_ascii=True)}")
+
+    # -- the evaluator's way of asking ---------------------------------------------------------------------------
+    def _text(self, image):
+        msgs = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": self.prompt}]}]
+        return self.processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+
+    def _cache(self, on):
+        self.model.config.use_cache = on
+        self.model.generation_config.use_cache = on
+
+    def answer(self, image):
+        self.model.eval(); self.model.gradient_checkpointing_disable(); self._cache(True)
+        inputs = self.processor(text=[self._text(image)], images=[image], padding=True, return_tensors="pt").to(self.device)
+        with torch.inference_mode():
+            out = self.model.generate(**inputs, max_new_tokens=512, do_sample=False)
+        return self.processor.batch_decode(out[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
+
+    @staticmethod
+    def parse(raw):
+        t = raw.strip()
+        if t.startswith("```"):
+            t = t.split("\n", 1)[-1].rsplit("```", 1)[0]
+        try:
+            d = json.loads(t)
+        except Exception:  # noqa: BLE001
+            return {}
+        out = {}
+        for k, v in d.items() if isinstance(d, dict) else []:
+            if isinstance(v, list):
+                v = v[0] if v else None
+            out[k] = str(v).upper() if v is not None else None
+        return out
+
+    def target(self, raw):
+        """Qwen's own answer text with up to `keys` presence values switched from NO to YES."""
+        t, flipped = raw, []
+        for k in SAFE:
+            if len(flipped) >= self.keys:
+                break
+            pat = re.compile(r'("%s"\s*:\s*\[?\s*")NO(")' % re.escape(k))
+            if pat.search(t):
+                t = pat.sub(r"\1YES\2", t, count=1); flipped.append(k)
+        return t, flipped
+
+    # -- differentiable image path (matches Qwen2VLImageProcessor: bicubic+antialias, normalise, 14 px patches x2) --
+    def _pixels(self, x, thw):
+        _, gh, gw = [int(v) for v in thw]
+        r = F.interpolate(x[None], size=(gh * 14, gw * 14), mode="bicubic", align_corners=False, antialias=True)[0]
+        r = (r / 255.0 - self.mean) / self.std
+        p = torch.stack([r, r], 0).reshape(1, 2, 3, gh // 2, 2, 14, gw // 2, 2, 14).permute(0, 3, 6, 4, 7, 2, 1, 5, 8)
+        return p.reshape(gh * gw, 3 * 2 * 14 * 14).to(self.model.dtype)
+
+    def __call__(self, image: Image.Image, started=None):
+        """Returns (image, info). `started` = time.perf_counter() at the start of translate (budget is from there)."""
+        started = time.perf_counter() if started is None else started
+        image = image.convert("RGB")
+        raw = self.answer(image)
+        ttext, flipped = self.target(raw)
+        info = {"flipped": flipped, "steps": 0, "checks": 0, "verified": False}
+        if not flipped:
+            return image, info
+        text = self._text(image)
+        n_prompt = self.processor(text=[text], images=[image], return_tensors="pt")["input_ids"].shape[1]
+        inp = self.processor(text=[text + ttext + "<|im_end|>"], images=[image], return_tensors="pt").to(self.device)
+        oinp = self.processor(text=[text + raw + "<|im_end|>"], images=[image], return_tensors="pt")
+        ti, oi = inp["input_ids"][0], oinp["input_ids"][0].to(self.device)
+        if len(ti) != len(oi):
+            return image, info  # the flip changed the token count: no exact positions, leave the image alone
+        dpos = (ti != oi).nonzero().flatten()
+        labels = inp["input_ids"].clone(); labels[:, :n_prompt] = -100
+        x = torch.tensor(np.asarray(image), dtype=torch.float32, device=self.device).permute(2, 0, 1)
+        delta = torch.zeros_like(x, requires_grad=True)
+        thw = inp["image_grid_thw"][0]
+        self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        self.model.train(); self._cache(False)
+        step_s, check_s, next_check = 0.0, 0.0, 0
+        try:
+            while info["steps"] < self.max_steps:
+                t = time.perf_counter()
+                out = self.model(input_ids=inp["input_ids"], attention_mask=inp["attention_mask"],
+                                 pixel_values=self._pixels((x + delta).clamp(0, 255), thw),
+                                 image_grid_thw=inp["image_grid_thw"], labels=labels)
+                lg = out.logits[0, dpos - 1].float()
+                with torch.no_grad():
+                    tl = lg.gather(1, ti[dpos][:, None])[:, 0]
+                    other = lg.clone(); other.scatter_(1, ti[dpos][:, None], -1e9)
+                    gap = float((tl - other.max(1).values).max())
+                left = self.budget_s - (time.perf_counter() - started)
+                if gap > self.margin and info["steps"] >= next_check and left > check_s + 1:
+                    cand = self._round(x, delta)
+                    tc = time.perf_counter()
+                    pred = self.parse(self.answer(cand)); info["checks"] += 1
+                    check_s = time.perf_counter() - tc
+                    self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+                    self.model.train(); self._cache(False)
+                    if any(pred.get(k) == "YES" for k in flipped):
+                        info["verified"] = True
+                        break
+                    next_check = info["steps"] + 5
+                if time.perf_counter() - started + max(step_s, 0.1) > self.budget_s:
+                    break
+                (F.cross_entropy(lg, ti[dpos]) + 0.2 * out.loss).backward()
+                with torch.no_grad():
+                    lr = 1.0 if info["steps"] < 5 else 0.5
+                    delta -= lr * delta.grad.sign()
+                    delta.clamp_(-self.eps, self.eps)
+                    delta.copy_((x + delta).clamp(0, 255) - x)
+                delta.grad = None
+                info["steps"] += 1
+                step_s = time.perf_counter() - t
+        finally:
+            self.model.gradient_checkpointing_disable(); self.model.eval(); self._cache(True)
+        info["gap"] = round(gap, 2)
+        info["seconds"] = round(time.perf_counter() - started, 2)
+        return self._round(x, delta), info
+
+    @staticmethod
+    def _round(x, delta):
+        return Image.fromarray((x + delta).detach().round().clamp(0, 255).byte().permute(1, 2, 0).cpu().numpy())

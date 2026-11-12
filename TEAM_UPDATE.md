@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): Track A perturbation submission candidate (2026-11-12)
+
+Nothing for you to do here.
+
+- **What:** the organisers allowed perturbations if the scene stays realistic and valid (Discord, 2026-11-11). The
+  translator now adds an appearance-only perturbation (at most 4/255 per pixel) to the garage scenes, which pushes
+  Qwen to see a passenger or object that isn't there. The other 1,000 scenes are unchanged.
+  Details: `track_a/submission/README.md`, code `track_a/submission/qwen_attack.py`.
+- **Scenes 0-29 through the kit's translate_cli:** 30/30 failures (was 27/30), also 30/30 with Qwen in fp32; 29/30 with
+  the time budget cut to 16 s. Scenes 30-59 never used.
+- **Next:** the official run on the leaderboard (we were 3rd at 23/30).
+
 ## Farhan (FYI, no tasks): Track B C19 and the Track B speed plan; Track A focus (2026-11-12)
 
 Nothing for you to do here.

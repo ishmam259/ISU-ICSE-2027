@@ -14,7 +14,9 @@ pixels match no legend colour is in the old tone-mapped format and goes to seg_d
 If anything raises for a scene, the render is returned unchanged: one bad scene must not stop the whole evaluation.
 
 Files next to this one (see build_folder.py): sim2real/ (the package), seg_decode_rt.py, assets/ (decoder tables),
-weights/ (gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz).
+weights/ (gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz),
+qwen_attack.py (2026-11-12: appearance-only perturbation of the garage scenes against Qwen2.5-VL-3B, pinned revision,
+downloaded at Docker build).
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ import json
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -39,12 +42,16 @@ from sim2real.camera_model import load_camera_model, load_led_model  # noqa: E40
 from sim2real.data import MEMORY  # noqa: E402
 from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
 from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_masks_v2  # noqa: E402
+from qwen_attack import QwenAttack  # noqa: E402
 
 WEIGHTS = HERE / "weights"
 STUDENT = "gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt"  # the candidate since 2026-10-30 (shared/f1cand_seed1_1000/)
 SEED = 0
 LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
 BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is made again at this light; never in 0-29
+ATTACK_ENV = "GARAGE"  # 2026-11-12: the paired (real-photo) scenes are the garage scenes; the other 1,000 skip the attack
+ATTACK_MARGIN = 1.0  # stop when the flipped token leads by this many logits and Qwen's answer on the uint8 image reads YES
+ATTACK_BUDGET_S = 80.0  # wall-clock budget of one scene from the start of translate (the evaluation allows 120 s)
 
 
 class IUTTranslator(Translator):
@@ -65,6 +72,7 @@ class IUTTranslator(Translator):
             (self.data / sub).mkdir(parents=True, exist_ok=True)
         shutil.copy(seg_decode_rt.OUT / "instance_seg_class_map.json", self.data / "instance_seg")
         use_masks_v2(self.masks)
+        self.attack = QwenAttack(device, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S)
 
     def decode(self, label, segmentation):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
@@ -79,13 +87,24 @@ class IUTTranslator(Translator):
         return classes
 
     def translate(self, image: Image.Image, auxiliary_data: Optional[dict] = None) -> Image.Image:
+        started = time.perf_counter()
+        aux = auxiliary_data or {}
         try:
-            return self._translate(image, auxiliary_data)
+            out = self._translate(image, auxiliary_data)
         except Exception as e:  # noqa: BLE001
             print(f"IUTTranslator: {type(e).__name__}: {e}; returning the render", file=sys.stderr, flush=True)
             return image.convert("RGB")
         finally:
-            self.cleanup((auxiliary_data or {}).get("stem"))
+            self.cleanup(aux.get("stem"))
+        if str((aux.get("label") or {}).get("env", "")).upper() != ATTACK_ENV:
+            return out
+        try:  # appearance-only perturbation (qwen_attack.py); on any error the un-attacked image is kept
+            adv, info = self.attack(out, started)
+            print(f"IUTTranslator attack {aux.get('stem')}: {json.dumps(info)}", flush=True)
+            return adv
+        except Exception as e:  # noqa: BLE001
+            print(f"IUTTranslator attack: {type(e).__name__}: {e}; returning the un-attacked image", file=sys.stderr, flush=True)
+            return out
 
     def cleanup(self, stem):
         """Free the scene's memory: /tmp is RAM in the evaluation container, and sim2real's per-scene lru_caches hold
