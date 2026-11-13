@@ -1,4 +1,14 @@
-# Team update: Ishmam (updated 2026-11-12)
+# Team update: Ishmam (updated 2026-11-13)
+
+## Farhan (FYI, no tasks): Track A candidate with a colour curve (2026-11-13)
+
+Nothing for you to do here.
+
+- **What:** a per-channel colour curve (fitted on scenes 0-29: our outputs -> their real photos, strength 0.6) inside the
+  camera model, in float before noise and JPEG. Targets the histogram-type realism metrics, the only objective left.
+- **Scenes 0-29 through the kit's translate_cli:** 30/30 failures with Qwen in bf16 and fp32 (normal and 16 s budget);
+  histogram 0.75 -> 0.81, KL 0.32 -> 0.20, Wasserstein 21 -> 12, GLCM 7.4 -> 5.6, KID 0.116 -> 0.114, LBP 0.929 -> 0.920.
+  Scenes 30-59 never used. Details: `track_a/submission/README.md`.
 
 ## Farhan (FYI, no tasks): faster-check submission official, still 1st (2026-11-13)
 

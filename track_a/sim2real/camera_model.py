@@ -102,6 +102,8 @@ def apply_camera(img, cam, seed=0):
         out = cv2.GaussianBlur(out, (0, 0), cam["blur_sigma"])
     if cam.get("sharpen"):
         out += cam["sharpen"] * (out - cv2.GaussianBlur(out, (0, 0), 1.0))
+    if cam.get("curve") is not None:  # per-channel colour curve (knots), in float before noise and JPEG: no histogram comb
+        out = np.stack([np.interp(out[..., c], *cam["curve"][c]).astype(np.float32) for c in range(3)], -1)
     noise = np.asarray(cam["noise"])
     out += _sensor_noise(out.shape, seed, noise.tobytes(), noise.dtype.str)
     out = np.clip(out, 0, 255).astype(np.uint8)
@@ -111,6 +113,16 @@ def apply_camera(img, cam, seed=0):
 
 def save_camera_model(cam, path):
     np.savez(path, **{k: np.asarray(v) for k, v in cam.items()})
+
+
+def load_colour_curve(path):
+    """Per-channel colour curve for apply_camera: [(x knots, y knots)] x 3, saved by save_colour_curve."""
+    z = np.load(path)
+    return [(z[f"x{c}"].astype(np.float64), z[f"y{c}"].astype(np.float64)) for c in range(3)]
+
+
+def save_colour_curve(curve, path):
+    np.savez(path, **{f"{k}{c}": np.asarray(v) for c, xy in enumerate(curve) for k, v in zip("xy", xy)})
 
 
 def load_camera_model(path):

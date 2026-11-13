@@ -17,6 +17,8 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     # camera_model_first30.npz (sha256 707becc1...f7e3) saved again with blur_sigma 0
     "camera_model_first30_blur0.npz": "9ad9b9e51187a42ed3b54c6df077b5ec82b3fa85ee4bae51c95883b8829be254",
     "led_model_first30.npz": "ba7458ad63fed4a70d15384c8d027626bc489c6086f11822dde1e067469948eb",
+    # colour curve fitted on scenes 0-29 only (strength 0.6), 2026-11-13
+    "colour_curve_first30_a06.npz": "bdd81953aead2ca3d8407670ed94aa8997cb8e80d7a9ae7bff502d1b462d19cf",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 

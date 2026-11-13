@@ -254,3 +254,23 @@ SSIM 0.517, KID 0.1233, FID 135.6, SAM IoU 0.708, CLIP diversity 0.099, feature 
 (0.1244 -> 0.1233) although 0-29 suggested about 0.116: the KID gain measured on 0-29 does not carry over to the withheld
 scenes one to one. `d5de34a` itself was rejected (3 Track A evaluations per 24 h); `fb46189` is an empty commit on top of
 it that re-triggered the evaluation.
+
+2026-11-13, **colour curve in the camera model (`COLOUR_CURVE`)**. Only realism is left to gain (30/30 failures; feature
+diversity is fixed by the labels once every scene fails). The histogram-type metrics (histogram intersection, KL,
+Wasserstein, MSE, GLCM) still sat far from the real photos. A per-channel quantile map from our outputs on scenes 0-29
+(without the attack) to their real photos (960x540), blended with the identity at strength 0.6
+(`weights/colour_curve_first30_a06.npz`, 513 knots per channel), is applied in float inside `apply_camera`, after the
+sharpening and before the sensor noise and the JPEG round-trip, so it does not comb the histogram the way a uint8 LUT does.
+Fitted on 0-29 only. Leave-one-scene-out on 0-29 without the attack (strength 0 / 0.6 / 0.75 / 1.0): histogram
+0.752 / 0.800 / 0.807 / 0.816, KL 0.328 / 0.215 / 0.199 / 0.187, KID 0.099 / 0.102 / 0.103 / 0.108; 0.6 keeps most of
+the gain for the least KID. Built folder through the kit's `translate_cli` on scenes 0-29 (s167, vs the previous folder s165):
+
+| budget | Qwen failures bf16 / fp32 | histogram | KL | Wasserstein | GLCM | MSE | SSIM | LBP | KID | FID |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 80 s, previous | 30 / 30 | 0.753 | 0.322 | 21.4 | 7.44 | 2681 | 0.526 | 0.929 | 0.1155 | 126.2 |
+| **80 s, this** | **30 / 30** | 0.805 | 0.201 | 12.3 | 5.58 | 2382 | 0.535 | 0.920 | 0.1136 | 127.0 |
+| 16 s, previous | 30 / 30 | 0.754 | 0.323 | 21.4 | 7.42 | 2681 | 0.525 | 0.924 | 0.1223 | 130.4 |
+| **16 s, this** | **30 / 30** | 0.806 | 0.199 | 12.3 | 5.58 | 2382 | 0.534 | 0.908 | 0.1245 | 131.5 |
+
+The attack verified 29/30 at 80 s (scene 27 hit the 60-step cap) and 25/30 at 16 s, but Qwen failed every final image.
+18.4 s/scene on the fast GPU. Scenes 30-59 never used.

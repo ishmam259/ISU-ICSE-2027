@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import seg_decode_rt  # noqa: E402
-from sim2real.camera_model import load_camera_model, load_led_model  # noqa: E402
+from sim2real.camera_model import load_camera_model, load_colour_curve, load_led_model  # noqa: E402
 from sim2real.data import MEMORY  # noqa: E402
 from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
 from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_masks_v2  # noqa: E402
@@ -60,6 +60,9 @@ ATTACK_SHRINK_SAFETY = 1  # ... plus one grid step: the smallest one sits at the
 #   FID 126.8, 30/30 in bf16 and fp32
 ATTACK_CHECK_SLACK = 16  # 2026-11-13: checks generate Qwen's answer only up to the flipped values (+16 tokens), not the
 #   whole answer (greedy decoding is a prefix process: same verdict); 0-29: 24 -> 17 s/scene, 30/30 with a 20 s budget
+COLOUR_CURVE = "colour_curve_first30_a06.npz"  # 2026-11-13: per-channel colour curve (our 0-29 outputs -> their real photos,
+#   quantile map at strength 0.6), applied in float inside the camera model; 0-29 leave-one-scene-out: histogram 0.75 -> 0.80,
+#   KL 0.33 -> 0.22, Wasserstein 21.4 -> 12.5, GLCM 7.5 -> 5.6, KID 0.099 -> 0.102
 
 
 class IUTTranslator(Translator):
@@ -67,6 +70,7 @@ class IUTTranslator(Translator):
         self.device = device
         self.net = load_student(WEIGHTS / STUDENT, device)
         self.camera = load_camera_model(WEIGHTS / "camera_model_first30_blur0.npz")
+        self.camera["curve"] = load_colour_curve(WEIGHTS / COLOUR_CURVE)
         self.led = load_led_model(WEIGHTS / "led_model_first30.npz")
         self.seg_model = json.loads((seg_decode_rt.OUT / "seg_model.json").read_text())
         legend = json.loads((seg_decode_rt.OUT / "instance_seg_class_map.json").read_text())
