@@ -1,5 +1,13 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): faster-check submission official, still 1st (2026-11-13)
+
+Nothing for you to do here.
+
+- **Official (fb46189 = d5de34a's files):** 30/30 failures on the withheld scenes, still 1st (score 0.514 vs
+  0.400/0.300). 69 -> 47 s/scene; KID 0.124 -> 0.123, FID 135.6, LBP/histogram/KL unchanged.
+- **Limit:** the evaluator allows 3 Track A evaluations per 24 h; a rejected push needs a new commit (an empty one works).
+
 ## Farhan (FYI, no tasks): Track A candidate with faster checks (2026-11-13)
 
 Nothing for you to do here.

@@ -245,3 +245,12 @@ perturbation is kept. Scenes 0-29 (s163, s164; budgets below 80 s stand in for a
 Built folder through the kit's `translate_cli` (s165): 30/30 with the evaluator's Qwen in bf16 and in fp32, 13-29 s a scene
 (was 20-49), KID 0.116, FID 126.2; with the budget cut to 16 s: 30/30 in bf16 and fp32, KID 0.122 (the previous folder
 0.133 there).
+
+**Official result (2026-11-13, kit commit `fb46189` = the files of `d5de34a`, withheld scenes 30-59, NVIDIA L4, evaluator
+`5b304e5`):** failures 30/30 (1.000), feature failure rate 0.329, LBP 0.933, histogram intersection 0.784, KL 0.265,
+SSIM 0.517, KID 0.1233, FID 135.6, SAM IoU 0.708, CLIP diversity 0.099, feature diversity 0.234, 47.4 s/scene
+(runner-timed, incl. loading; was 69.2), 0 untranslated, 0 timeouts. Leaderboard: 1st (weighted score 0.514 vs 0.400 and
+0.300; realism normalised across teams 0.361 -> 0.368). The faster checks work on the L4, but KID barely moved
+(0.1244 -> 0.1233) although 0-29 suggested about 0.116: the KID gain measured on 0-29 does not carry over to the withheld
+scenes one to one. `d5de34a` itself was rejected (3 Track A evaluations per 24 h); `fb46189` is an empty commit on top of
+it that re-triggered the evaluation.
