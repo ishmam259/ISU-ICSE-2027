@@ -1,5 +1,15 @@
 # Team update: Ishmam (updated 2026-11-12)
 
+## Farhan (FYI, no tasks): Track A candidate with faster checks (2026-11-13)
+
+Nothing for you to do here.
+
+- **What:** the attack's checks now generate Qwen's answer only up to the values it flips (same verdict, ~30% faster per
+  scene), and the safety step of the shrink is checked too (an unchecked one lost a scene in a short-budget test).
+- **Scenes 0-29 through the kit's translate_cli:** 30/30 failures with Qwen in bf16 and fp32, with the normal and a
+  16 s budget; KID 0.116 (0.122 with the 16 s budget, was 0.133). Should keep more of the KID gain on the slower runner.
+  Scenes 30-59 never used. Details: `track_a/submission/README.md`.
+
 ## Farhan (FYI, no tasks): shrink submission official, still 1st (2026-11-13)
 
 Nothing for you to do here.

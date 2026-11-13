@@ -224,3 +224,24 @@ FID 135.6, SAM IoU 0.691, CLIP diversity 0.097, feature diversity 0.234, 69.2 s/
 0.337 -> 0.361). KID moved less than on 0-29 (0.130 -> 0.124, against 0.129 -> 0.114 there): on the slower L4 the 80 s
 budget probably ends before the shrink tries on many scenes, which then keep the full perturbation. Next: a cheaper
 shrink (fewer Qwen answers per scene), tuned on scenes 0-29 only.
+
+2026-11-13, **cheaper checks and a checked safety step (`ATTACK_CHECK_SLACK = 16`)**. The official `1aa2ef3` run took
+69 s/scene and KID only fell to 0.124: on the slower L4 the 80 s budget ends before the shrink tries. Each check now
+generates Qwen's answer only up to the flipped values (+16 tokens) instead of the whole answer; greedy decoding is a prefix
+process, so the verdict is the same (on 0-29 the full answer agreed on every final image). This also found a flaw: the
+multiple one grid step above the smallest verified one was never checked itself, and with a short budget scene 25 kept a
+0.5 multiple that Qwen did not answer YES on (29/30). The safety step is now checked too, walking up the grid, else the full
+perturbation is kept. Scenes 0-29 (s163, s164; budgets below 80 s stand in for a slower GPU):
+
+| variant | budget | Qwen failures bf16 / fp32 | KID | FID | s/scene (fast GPU) |
+|---|---|---|---|---|---|
+| full checks (1aa2ef3) | 80 s | 30 / 30 | 0.113 | 125.1 | 24.3 |
+| full checks (1aa2ef3) | 30 s | 30 / 30 | 0.116 | 126.8 | 23.0 |
+| short checks, unchecked safety step | 30 s | 29 / 29 | 0.112 | 125.0 | 16.4 |
+| **short checks, checked safety step (this)** | 80 s | **30 / 30** | 0.113 | 126.0 | 17.0 |
+| **short checks, checked safety step (this)** | 30 s | **30 / 30** | 0.113 | 126.6 | 17.6 |
+| **short checks, checked safety step (this)** | 20 s | **30 / 30** | 0.115 | 126.8 | 16.3 |
+
+Built folder through the kit's `translate_cli` (s165): 30/30 with the evaluator's Qwen in bf16 and in fp32, 13-29 s a scene
+(was 20-49), KID 0.116, FID 126.2; with the budget cut to 16 s: 30/30 in bf16 and fp32, KID 0.122 (the previous folder
+0.133 there).

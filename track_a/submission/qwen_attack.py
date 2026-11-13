@@ -51,12 +51,13 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
         self.scale = int(scale)  # >1: the perturbation lives on a grid `scale` times coarser, upsampled bilinearly (smooth)
         self.shrink = tuple(shrink)  # after a verified attack, try these multiples of the perturbation (ascending)
         self.shrink_safety = int(shrink_safety)
+        self.check_slack = int(check_slack)  # extra answer tokens generated past the flipped values when checking
         self.processor = AutoProcessor.from_pretrained(MODEL, revision=REVISION)
         self.model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             MODEL, revision=REVISION, dtype=torch.bfloat16, attn_implementation="sdpa", device_map=device).eval()
@@ -79,12 +80,22 @@ class QwenAttack:
         self.model.config.use_cache = on
         self.model.generation_config.use_cache = on
 
-    def answer(self, image):
+    def answer(self, image, max_new_tokens=512):
         self.model.eval(); self.model.gradient_checkpointing_disable(); self._cache(True)
         inputs = self.processor(text=[self._text(image)], images=[image], padding=True, return_tensors="pt").to(self.device)
         with torch.inference_mode():
-            out = self.model.generate(**inputs, max_new_tokens=512, do_sample=False)
+            out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
         return self.processor.batch_decode(out[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
+
+    def says_yes(self, image, flipped, n_tokens=512):
+        """Qwen's greedy answer reads YES for one of `flipped`. Greedy decoding is a prefix process, so the first
+        `n_tokens` of the answer are the same as in the full answer: only generate up to just past the flipped values."""
+        t = self.answer(image, n_tokens)
+        for k in flipped:
+            m = re.search(r'"%s"\s*:\s*\[?\s*"([^"]*)"' % re.escape(k), t)
+            if m and m.group(1).upper() == "YES":
+                return True
+        return False
 
     @staticmethod
     def parse(raw):
@@ -138,6 +149,7 @@ class QwenAttack:
         if len(ti) != len(oi):
             return image, info  # the flip changed the token count: no exact positions, leave the image alone
         dpos = (ti != oi).nonzero().flatten()
+        n_check = int(dpos.max()) - n_prompt + 1 + self.check_slack  # answer tokens up to the last flipped value, + slack
         labels = inp["input_ids"].clone(); labels[:, :n_prompt] = -100
         x = torch.tensor(np.asarray(image), dtype=torch.float32, device=self.device).permute(2, 0, 1)
         H, W = x.shape[1:]
@@ -166,11 +178,11 @@ class QwenAttack:
                 if gap > self.margin and info["steps"] >= next_check and left > check_s + 1:
                     cand = self._round(x, field())
                     tc = time.perf_counter()
-                    pred = self.parse(self.answer(cand)); info["checks"] += 1
+                    yes = self.says_yes(cand, flipped, n_check); info["checks"] += 1
                     check_s = time.perf_counter() - tc
                     self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
                     self.model.train(); self._cache(False)
-                    if any(pred.get(k) == "YES" for k in flipped):
+                    if yes:
                         info["verified"] = True
                         break
                     next_check = info["steps"] + 5
@@ -193,16 +205,24 @@ class QwenAttack:
         if info["verified"]:
             with torch.no_grad():
                 d = field().detach()
+            time_left = lambda: self.budget_s - (time.perf_counter() - started) >= check_s + 1  # noqa: E731
             for i, a in enumerate(self.shrink):  # smallest multiple of the (float) perturbation that still verifies
-                if self.budget_s - (time.perf_counter() - started) < check_s + 1:
+                if not time_left():
                     break
                 cand = self._round(x, a * d)
-                if any(self.parse(self.answer(cand)).get(k) == "YES" for k in flipped):
+                if self.says_yes(cand, flipped, n_check):
+                    if self.shrink_safety == 0:
+                        best, info["shrink"] = cand, a
+                        break
                     # the smallest one sits at the edge (another precision or GPU can undo it): keep `shrink_safety`
-                    # grid steps more
-                    j = i + self.shrink_safety
-                    a = self.shrink[j] if j < len(self.shrink) else 1.0
-                    best, info["shrink"] = (cand if j == i else self._round(x, a * d)), a
+                    # grid steps more, checked too (a larger multiple is not always YES); else the full perturbation
+                    for b in self.shrink[i + self.shrink_safety:]:
+                        if not time_left():
+                            break
+                        c2 = self._round(x, b * d)
+                        if self.says_yes(c2, flipped, n_check):
+                            best, info["shrink"] = c2, b
+                            break
                     break
         info["seconds"] = round(time.perf_counter() - started, 2)
         return best, info
