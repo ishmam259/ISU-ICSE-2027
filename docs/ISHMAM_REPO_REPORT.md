@@ -118,41 +118,6 @@ The final judging also uses a **secret BMW industrial VLM** that nobody has seen
 
 This is the opposite job. Build a system that looks at an in-car image (real or synthetic) and answers the questions **correctly**. It's scored on **accuracy** (the percentage of answers correct, over 23 features) and **speed** (latency per image).
 
-### Key dates
-
-| Date                | What                                                                                                           |
-| ------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Sep 2026            | Competition launch                                                                                             |
-| **27 Nov 2026**     | **Submission deadline** (code + Docker container, sent as an encrypted pull request to the organisers' GitHub) |
-| **4 Dec 2026**      | **Solution paper deadline** (the best teams are published in the ICSE proceedings)                             |
-| 20 Jan 2027         | Camera-ready paper                                                                                             |
-| 25 Apr – 1 May 2027 | Conference in Dublin                                                                                           |
-
-## 2. How the rules changed along the way (important context)
-
-The rules were not fixed at the start. The team had to adapt several times:
-
-1. **3 Oct, organiser email.** The list of 20 facts that must not change was given. Changing **shirt colour is allowed**. This became the team's main trick (see §4).
-2. **14 Oct, organiser reply.**
-    - The structural check (SAM, see the glossary) has no pass/fail threshold, but every image will also be **checked by a human**.
-    - The final judge includes the secret BMW VLM.
-3. **22 Oct, the big one (Lev answered 11 questions):**
-    - Teams may learn from **only the first 30 real photos (0–29)**. Photos 30–59 plus a hidden set are kept for the final test. Anything the team had trained on photos 30–59 had to be redone.
-    - Real photos may **not** be read while generating.
-    - Submission = code + a **Docker container** (a sealed, ready-to-run software box). It runs **offline** on a 24 GB GPU. Speed is measured **including model loading**.
-    - Track B is scored on 23 specific features.
-    - Contact moves from email to Discord.
-4. **26–27 Oct.** The organisers **re-rendered** (re-made) the synthetic images for scenes 0–29 without announcing it loudly. Farhan noticed. Everything had to be rebuilt and re-measured.
-5. **31 Oct (Discord):**
-    - The hidden test has at most 100 images and the same helper images.
-    - Scenes 0–29 **will be re-rendered again "soon"**. This is still pending as of 5 Nov.
-6. **3–4 Nov, starter-kit update (kit commit `7039980`):**
-    - The 2-hour limit for the whole run was replaced by **per-scene limits**, timed by the organisers' runner from outside the container: **15 minutes** to load the model, then at most **2 minutes per Track A scene** and **30 s per Track B image**.
-    - A scene that crashes or runs over keeps the plain render. After 3 restarts, the remaining scenes stay untranslated.
-    - A quick "preflight" test on `sample_00000` runs first. If it rejects the submission, that **doesn't use up** one of the 3 evaluations per track per 24 h.
-    - The answer options in the failure prompt are now fixed, and `evaluator_cli.py` gained a `--data-dir` option.
-    - Every new push to a submission PR is re-evaluated automatically, and the result appears as a PR comment and on the leaderboard.
-
 ---
 
 ## 2A. The 42 scene features: which must stay unchanged, and which may change
