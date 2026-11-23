@@ -104,6 +104,7 @@ def apply_camera(img, cam, seed=0):
         out += cam["sharpen"] * (out - cv2.GaussianBlur(out, (0, 0), 1.0))
     if cam.get("curve") is not None:  # per-channel colour curve (knots), in float before noise and JPEG: no histogram comb
         out = np.stack([np.interp(out[..., c], *cam["curve"][c]).astype(np.float32) for c in range(3)], -1)
+    pre = out
     if cam.get("setting_gain") is not None:  # brightness map of the scene's lighting setting (illumination only), in float
         h, w = out.shape[:2]
         out = out * cv2.resize(cam["setting_gain"], (w, h), interpolation=cv2.INTER_LINEAR)
@@ -111,6 +112,9 @@ def apply_camera(img, cam, seed=0):
         q = np.linspace(0, 1, cam["setting_target"].shape[1])
         out = np.stack([np.interp(out[..., c], *_unique_knots(np.quantile(out[..., c], q), cam["setting_target"][c]))
                         .astype(np.float32) for c in range(3)], -1)
+    if cam.get("setting_detail") is not None:  # (sigma, k): the mapping changes only the low frequencies; fine detail is
+        sig, k = cam["setting_detail"]        # k x the image's own before the map (the map otherwise over-sharpens texture)
+        out = cv2.GaussianBlur(out, (0, 0), sig) + k * (pre - cv2.GaussianBlur(pre, (0, 0), sig))
     noise = np.asarray(cam["noise"])
     out += _sensor_noise(out.shape, seed, noise.tobytes(), noise.dtype.str)
     out = np.clip(out, 0, 255).astype(np.uint8)

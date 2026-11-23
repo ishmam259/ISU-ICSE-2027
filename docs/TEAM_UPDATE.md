@@ -1,5 +1,19 @@
 # Team update: Ishmam (updated 2026-11-23)
 
+## Farhan (FYI, no tasks): Track A texture fix for the brightness map (2026-11-23, evening)
+
+Nothing for you to do here.
+
+- **Why:** the official result of `2b4af3e` (brightness map) improved the paired and histogram metrics (MSE 2596 -> 2113,
+  KL 0.18 -> 0.04) but texture got worse (GLCM 3.5 -> 10.7, VGG 0.71 -> 0.76, LBP 0.925 -> 0.903): the map and the colour
+  target stretched fine texture as well (GLCM contrast 51 vs the real photos' 37).
+- **What:** the map now changes only the low frequencies (Gaussian sigma 1.5); fine detail is 0.85 x the image's own from
+  before the map (`SETTING_DETAIL` in `track_a/submission/translator.py`). Appearance only; scenes 30-59 never used.
+- **Scenes 0-29, kit translate_cli + evaluator_cli (Qwen), vs `2b4af3e`:** 30/30 failures (also 30/30 under the stricter
+  failure rule on the kit branch `levs/adjust-track-a-fail-metric`); GLCM 7.0 -> 3.5, VGG 0.694 -> 0.629, LBP 0.894 ->
+  0.902, MSE 1832 -> 1800; KID 0.113 -> 0.118, FID 128.3 -> 129.5; SAM IoU 0.679 -> 0.654. JPEG 70 on top was rejected
+  (SAM 0.642).
+
 ## Farhan (FYI, no tasks): Track A candidate with a brightness map per lighting setting (2026-11-23)
 
 Nothing for you to do here.

@@ -68,6 +68,11 @@ SETTING_LIGHT = "light_gain_first30_lum_s32.npz"  # 2026-11-23: per lighting set
 #   one gain for R, G and B, as a per-channel map put colour blotches of other scenes' objects on the seats) and the
 #   image's own per-channel quantiles mapped to that setting's real-photo quantiles; replaces COLOUR_CURVE for those scenes.
 #   0-29 leave-one-scene-out (no attack): MSE 2393 -> 1899, correlation 0.754 -> 0.803, Wasserstein 12.6 -> 5.3, KID 0.106 -> 0.112
+SETTING_DETAIL = (1.5, 0.85)  # 2026-11-23: the map above stretched fine texture too (GLCM contrast 51 vs the real photos' 37;
+#   official GLCM 3.5 -> 10.7, VGG 0.71 -> 0.76): it now changes only the low frequencies (Gaussian sigma 1.5) and the fine
+#   detail is 0.85 x the image's own from before the map; 0-29 (no attack), vs the 2b4af3e camera: GLCM 6.8 -> 3.5,
+#   VGG 0.717 -> 0.647, LBP 0.921 -> 0.910, MSE 1831 -> 1799, kit SAM matched IoU 0.682 -> 0.669 (JPEG 70 on top was
+#   rejected: VGG 0.636 but SAM 0.634)
 
 
 class IUTTranslator(Translator):
@@ -157,6 +162,7 @@ class IUTTranslator(Translator):
         setting = self.setting_light.get(key) if str(label.get("env", "")).upper() == ATTACK_ENV else None
         self.camera["curve"] = None if setting else self.curve
         self.camera["setting_gain"], self.camera["setting_target"] = setting or (None, None)
+        self.camera["setting_detail"] = SETTING_DETAIL if setting else None
         out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True,
                            light_gain=LIGHT_GAIN, belt_guard=BELT_GUARD)
         return Image.fromarray(out)

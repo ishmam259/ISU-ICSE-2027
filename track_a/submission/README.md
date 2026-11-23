@@ -298,3 +298,23 @@ The paired and histogram numbers on 0-29 are in-sample (the maps are fitted on t
 numbers above are the honest estimate. SAM without the attack on 0-29: 0.671 (curve) -> 0.680 (this). The attack verified
 on all 30 scenes; 18.3 s/scene on the fast GPU. With a 4 s budget the attack verifies nothing and only 23/30 fail, so the
 80 s budget stays. Scenes 30-59 never used.
+
+2026-11-23, **texture fix for the brightness map (`SETTING_DETAIL`)**. The official result of `2b4af3e` (withheld scenes)
+kept 30/30 and moved the paired and histogram metrics (MSE 2596 -> 2113, correlation 0.740 -> 0.789, histogram 0.818 ->
+0.919, KL 0.184 -> 0.044, Wasserstein 10.0 -> 4.96) but texture got worse (GLCM 3.53 -> 10.70, VGG 0.708 -> 0.761, LBP
+0.925 -> 0.903, FID 145 -> 147). The kit's GLCM distance is mostly the difference in GLCM contrast, and ours was too high
+(scenes 0-29, distance 1: 51 vs the real photos' 37): the multiplicative map and the quantile stretch amplify fine texture
+as well as the light. After the map and the colour target, `apply_camera` now keeps only their low frequencies (Gaussian
+sigma 1.5) and adds back 0.85 x the fine detail of the image from before the map. Tested on the recorded camera inputs of
+scenes 0-29 (no attack; sigma 1-6, detail 0.7-1.0, JPEG 40-85); sigma 1.5 / 0.85 with the normal JPEG 85 was the best
+trade against SAM (JPEG 70 on top: VGG 0.636 but SAM 0.634). Built folder through the kit's `translate_cli` and
+`evaluator_cli` (Qwen) on scenes 0-29, attack budget 80 s:
+
+| folder | Qwen failures | histogram | KL | Wasserstein | MSE | correlation | SSIM | GLCM | LBP | VGG | KID | FID | SAM IoU |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| brightness map (`2b4af3e`) | 30 | 0.921 | 0.036 | 4.65 | 1832 | 0.810 | 0.547 | 7.00 | 0.894 | 0.694 | 0.1132 | 128.3 | 0.679 |
+| **this** | **30** | 0.919 | 0.035 | 4.67 | 1800 | 0.813 | 0.554 | 3.47 | 0.902 | 0.629 | 0.1177 | 129.5 | 0.654 |
+
+Also 30/30 under the stricter failure rule on the kit branch `levs/adjust-track-a-fail-metric` (a feature fails only if
+Qwen is right on the real photo and wrong on ours): `passenger_codriver` (always NO) is flipped in every scene. The attack
+verified all 30; 19.2 s/scene on the fast GPU. Scenes 30-59 never used.
