@@ -1,4 +1,20 @@
-# Team update: Ishmam (updated 2026-11-23)
+# Team update: Ishmam (updated 2026-11-24)
+
+## Farhan (FYI, no tasks): Track A precomputed perturbation instead of the per-scene attack (2026-11-24)
+
+Nothing for you to do here.
+
+- **Why:** the official result of `a8de16c` kept 30/30 (KID 0.124, FID 138.1) but took 48.7 s/scene on the evaluation GPU,
+  so it sits on the second Pareto front behind entries at 7-17 s. Smaller attack budgets don't help (the first Qwen answer
+  alone takes most of a 4 s budget; 2.3-2.8 s budgets gave 23/30, the un-attacked count).
+- **What:** the attack is done once, offline. One smooth perturbation (grid 8x coarser than the image, |d| <= 4/255) is
+  fitted on scenes 0-29 (`track_a/submission/fit_uap.py`) and the translator just adds it to every garage scene
+  (`weights/uap_first30_eps4_s8.npy`). No Qwen at run time, and the Dockerfile no longer downloads it. Appearance only;
+  the other 1,000 scenes are unchanged; scenes 30-59 never used.
+- **Held out on 0-29 (fit on one half, score the other), kit evaluator (Qwen):** 28/30 failures (none: 23/30), KID 0.127,
+  FID 134.3, VGG 0.611, SAM IoU 0.637. eps 3/6/8 and a coarser grid were worse (table in `track_a/submission/README.md`).
+- **Built folder, kit translate_cli + evaluator_cli on 0-29 (in-sample: the field is fitted on these):** 30/30 failures,
+  0.55 s/scene on a fast GPU (was ~19 s), KID 0.138, FID 137.1, VGG 0.616, GLCM 3.47, LBP 0.888, MSE 1803, SAM IoU 0.653.
 
 ## Farhan (FYI, no tasks): Track A texture fix for the brightness map (2026-11-23, evening)
 

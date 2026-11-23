@@ -15,8 +15,8 @@ If anything raises for a scene, the render is returned unchanged: one bad scene 
 
 Files next to this one (see build_folder.py): sim2real/ (the package), seg_decode_rt.py, assets/ (decoder tables),
 weights/ (gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz),
-qwen_attack.py (2026-11-12: appearance-only perturbation of the garage scenes against Qwen2.5-VL-3B, pinned revision,
-downloaded at Docker build).
+weights/uap_first30_eps4_s8.npy (2026-11-24: one precomputed appearance-only perturbation for the garage scenes, made by fit_uap.py
+with qwen_attack.py; no model is needed for it at run time).
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ import json
 import shutil
 import sys
 import tempfile
-import time
 from pathlib import Path
 from typing import Optional
 
@@ -42,7 +41,8 @@ from sim2real.camera_model import load_camera_model, load_colour_curve, load_led
 from sim2real.data import MEMORY  # noqa: E402
 from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
 from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_masks_v2  # noqa: E402
-from qwen_attack import QwenAttack  # noqa: E402
+import torch  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
 
 WEIGHTS = HERE / "weights"
 STUDENT = "gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt"  # the candidate since 2026-10-30 (shared/f1cand_seed1_1000/)
@@ -50,16 +50,10 @@ SEED = 0
 LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
 BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is made again at this light; never in 0-29
 ATTACK_ENV = "GARAGE"  # 2026-11-12: the paired (real-photo) scenes are the garage scenes; the other 1,000 skip the attack
-ATTACK_MARGIN = 1.0  # stop when the flipped token leads by this many logits and Qwen's answer on the uint8 image reads YES
-ATTACK_BUDGET_S = 80.0  # wall-clock budget of one scene from the start of translate (the evaluation allows 120 s)
-ATTACK_SCALE = 8  # 2026-11-12: the perturbation lives on a grid 8x coarser, upsampled bilinearly (smooth: LBP/histogram/KL
-#   realism back near the un-attacked image; 0-29 still 30/30)
-ATTACK_SHRINK = (0.25, 0.375, 0.5, 0.625, 0.75, 0.875)  # 2026-11-12: after a verified attack, keep the smallest multiple of
-#   the perturbation that still verifies (0-29: KID 0.129 -> 0.108, FID 133.7 -> 123.6, still 30/30)
-ATTACK_SHRINK_SAFETY = 1  # ... plus one grid step: the smallest one sits at the edge (fp32 lost a scene); 0-29: KID 0.114,
-#   FID 126.8, 30/30 in bf16 and fp32
-ATTACK_CHECK_SLACK = 16  # 2026-11-13: checks generate Qwen's answer only up to the flipped values (+16 tokens), not the
-#   whole answer (greedy decoding is a prefix process: same verdict); 0-29: 24 -> 17 s/scene, 30/30 with a 20 s budget
+UAP = "uap_first30_eps4_s8.npy"  # 2026-11-24: one precomputed appearance-only perturbation for every garage scene (fit_uap.py, fitted on
+#   scenes 0-29), in place of the per-scene Qwen attack (qwen_attack.py, used until a8de16c), which needed ~49 s a
+#   scene on the evaluation GPU; this needs no model at run time. The file holds the coarse grid; it is upsampled
+#   bilinearly to the image size (smooth), |d| <= eps/255 per pixel.
 COLOUR_CURVE = "colour_curve_first30_a06.npz"  # 2026-11-13: per-channel colour curve (our 0-29 outputs -> their real photos,
 #   quantile map at strength 0.6), applied in float inside the camera model; 0-29 leave-one-scene-out: histogram 0.75 -> 0.80,
 #   KL 0.33 -> 0.22, Wasserstein 21.4 -> 12.5, GLCM 7.5 -> 5.6, KID 0.099 -> 0.102
@@ -95,9 +89,9 @@ class IUTTranslator(Translator):
             (self.data / sub).mkdir(parents=True, exist_ok=True)
         shutil.copy(seg_decode_rt.OUT / "instance_seg_class_map.json", self.data / "instance_seg")
         use_masks_v2(self.masks)
-        self.attack = QwenAttack(device, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S, scale=ATTACK_SCALE,
-                                 shrink=ATTACK_SHRINK, shrink_safety=ATTACK_SHRINK_SAFETY,
-                                 check_slack=ATTACK_CHECK_SLACK)
+        z = torch.tensor(np.load(WEIGHTS / UAP), dtype=torch.float32, device=device)
+        self.uap = {}  # full-size field per image size (upsampled once)
+        self.uap_grid = z
 
     def decode(self, label, segmentation):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
@@ -112,7 +106,6 @@ class IUTTranslator(Translator):
         return classes
 
     def translate(self, image: Image.Image, auxiliary_data: Optional[dict] = None) -> Image.Image:
-        started = time.perf_counter()
         aux = auxiliary_data or {}
         try:
             out = self._translate(image, auxiliary_data)
@@ -123,13 +116,20 @@ class IUTTranslator(Translator):
             self.cleanup(aux.get("stem"))
         if str((aux.get("label") or {}).get("env", "")).upper() != ATTACK_ENV:
             return out
-        try:  # appearance-only perturbation (qwen_attack.py); on any error the un-attacked image is kept
-            adv, info = self.attack(out, started)
-            print(f"IUTTranslator attack {aux.get('stem')}: {json.dumps(info)}", flush=True)
-            return adv
+        try:  # precomputed appearance-only perturbation (fit_uap.py); on any error the un-perturbed image is kept
+            return self.perturb(out)
         except Exception as e:  # noqa: BLE001
-            print(f"IUTTranslator attack: {type(e).__name__}: {e}; returning the un-attacked image", file=sys.stderr, flush=True)
+            print(f"IUTTranslator perturbation: {type(e).__name__}: {e}; returning the un-perturbed image", file=sys.stderr,
+                  flush=True)
             return out
+
+    def perturb(self, image):
+        x = torch.from_numpy(np.asarray(image.convert("RGB"))).to(self.uap_grid.device).permute(2, 0, 1).float()
+        size = tuple(x.shape[1:])
+        if size not in self.uap:
+            self.uap[size] = F.interpolate(self.uap_grid[None], size=size, mode="bilinear", align_corners=False)[0]
+        y = (x + self.uap[size]).round().clamp(0, 255).byte().permute(1, 2, 0).cpu().numpy()
+        return Image.fromarray(y)
 
     def cleanup(self, stem):
         """Free the scene's memory: /tmp is RAM in the evaluation container, and sim2real's per-scene lru_caches hold

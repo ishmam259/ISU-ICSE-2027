@@ -10,8 +10,9 @@ Source of the official submission folder (starter kit `release-fixes`, "Official
 | `assets/` | The decoder's colour table, fitted model and class map (copied from masks_v2 and the dataset) |
 | `check_decoder.py` | Checks `seg_decode_rt.py` against masks_v2 (old-format PNGs): identical on scenes 0-29 of the old renders (2026-10-26) |
 | `build_folder.py` | Assembles the folder (adds `sim2real/` and `weights/`, checks the weights' sha256) into `track_a/submissions/IUT_event_horizon/` (gitignored) |
-| `qwen_attack.py` | 2026-11-12: appearance-only adversarial perturbation of the garage scenes against Qwen2.5-VL-3B-Instruct (revision `66285546`), see below |
-| `Dockerfile` | Adds `opencv-python-headless` to the base image and downloads Qwen2.5-VL-3B-Instruct at the pinned revision at build time (offline at run time) |
+| `qwen_attack.py` | 2026-11-12: appearance-only adversarial perturbation of the garage scenes against Qwen2.5-VL-3B-Instruct (revision `66285546`), see below. Since 2026-11-24 only used by `fit_uap.py`; not in the folder |
+| `fit_uap.py` | 2026-11-24: fits the one precomputed perturbation (`weights/uap_first30_eps4_s8.npy`) that `translator.py` adds to every garage scene, on scenes 0-29 only, see below |
+| `Dockerfile` | Adds `opencv-python-headless` to the base image (since 2026-11-24 nothing else: no model is needed for the perturbation at run time) |
 | `recheck.py` | Re-checks the built folder on a new dataset release: what changed, render shift on 0-29 (refit the camera/LED models?), masks, translation (Docker or in-process), mask check, copy check, and a `dev30/` folder for the official evaluator. Dry run on the current data (2026-10-31): nothing changed, 1,000 translated without fallback, 74 flagged (0-29: 2), max SSIM 0.457 |
 
 Build and test (from the repo root):
@@ -318,3 +319,32 @@ trade against SAM (JPEG 70 on top: VGG 0.636 but SAM 0.634). Built folder throug
 Also 30/30 under the stricter failure rule on the kit branch `levs/adjust-track-a-fail-metric` (a feature fails only if
 Qwen is right on the real photo and wrong on ours): `passenger_codriver` (always NO) is flipped in every scene. The attack
 verified all 30; 19.2 s/scene on the fast GPU. Scenes 30-59 never used.
+
+2026-11-24, **one precomputed perturbation instead of the per-scene attack (`fit_uap.py`, `UAP`)**. The official result of
+`a8de16c` (withheld scenes): 30/30, KID 0.124, FID 138.1, GLCM 4.13, VGG 0.690, but 48.7 s/scene on the evaluation GPU, which
+put it on the second Pareto front. A smaller attack budget does not help: the first Qwen answer and the checks alone take
+about 4 s on the fast GPU (2.3 and 2.8 s budgets: no gradient step, 23/30 = the un-attacked result). So the attack is now
+done once, offline: one perturbation field on a grid 8x coarser than the image (upsampled bilinearly, smooth),
+|d| <= 4/255, fitted by signed-gradient steps on the summed cross-entropy of the flipped tokens over the scenes (target =
+Qwen's own answer on our image with presence NO -> YES, as in `qwen_attack.py`; 80 steps). At run time the translator only
+adds it to the garage scenes: no Qwen, about 0.2 s/scene on a laptop GPU. The other 1,000 scenes are unchanged.
+
+Held out on scenes 0-29 (fit on 0-14, score 15-29 and the other way round), kit evaluator with Qwen; realism of all 30:
+
+| perturbation | Qwen failures | KID | FID | VGG | LBP | SAM IoU |
+|---|---|---|---|---|---|---|
+| none | 23 | – | – | – | – | – |
+| eps 3, grid 8 | 22 | 0.123 | 132.0 | 0.622 | 0.898 | 0.653 |
+| **eps 4, grid 8** | **28** | 0.127 | 134.3 | 0.611 | 0.887 | 0.637 |
+| eps 6, grid 8 | 26 | 0.158 | 148.1 | 0.618 | 0.870 | 0.647 |
+| eps 8, grid 8 | 29 | 0.163 | 151 | – | – | 0.618 |
+| eps 4, grid 16 | 21 | 0.133 | 138.3 | 0.637 | 0.908 | 0.655 |
+
+eps 4 on the 8x grid gives the most failures for its realism cost (the counts are noisy: Qwen flips 5-11 of 43 scenes on
+invisible edits). A per-scene attack on top (1.5-3.5 s budgets) reached 28-30/30 but costs 1.4-2.7 s/scene on the fast GPU,
+several times that on the evaluation GPU. The submitted field is fitted on all of 0-29 (`--eps 4 --scale 8 --iters 80`, input:
+the un-perturbed outputs of this translator). Scenes 30-59 never used.
+
+Built folder (field sha256 `92b50dd8...`) through the kit's `translate_cli` and `evaluator_cli` (Qwen) on scenes 0-29
+(in-sample for the perturbation): 30/30 failures, 16.4 s for the 30 scenes on the fast GPU (0.55 s/scene, model loading
+included), no fallbacks; KID 0.1375, FID 137.1, VGG 0.616, GLCM 3.47, LBP 0.888, MSE 1803, SAM IoU 0.653.

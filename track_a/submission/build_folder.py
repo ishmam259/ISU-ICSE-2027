@@ -21,6 +21,8 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     "colour_curve_first30_a06.npz": "bdd81953aead2ca3d8407670ed94aa8997cb8e80d7a9ae7bff502d1b462d19cf",
     # brightness map (luminance only) + colour target per lighting setting, fitted on scenes 0-29 only (sigma 32), 2026-11-23
     "light_gain_first30_lum_s32.npz": "1c9d7279586b1e5f663d71631f4d921b5e75e42f23efb780905e44af2a291c2b",
+    # precomputed appearance-only perturbation of the garage scenes (fit_uap.py, scenes 0-29 only, eps 4, grid 8), 2026-11-24
+    "uap_first30_eps4_s8.npy": "92b50dd8fe1bb08fe705f671b98ca077568e149c480cd6fd0a6ac1531f441633",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 
@@ -38,7 +40,7 @@ def main():
         shutil.rmtree(a.out)
     (a.out / "sim2real").mkdir(parents=True)
     (a.out / "weights").mkdir()
-    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py", "qwen_attack.py"):
+    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py"):  # qwen_attack.py/fit_uap.py only make the perturbation
         shutil.copy(HERE / f, a.out / f)
     shutil.copytree(HERE / "assets", a.out / "assets")
     for f in SIM2REAL:
