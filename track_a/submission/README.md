@@ -274,3 +274,27 @@ the gain for the least KID. Built folder through the kit's `translate_cli` on sc
 
 The attack verified 29/30 at 80 s (scene 27 hit the 60-step cap) and 25/30 at 16 s, but Qwen failed every final image.
 18.4 s/scene on the fast GPU. Scenes 30-59 never used.
+
+2026-11-23, **brightness map and colour target per lighting setting (`SETTING_LIGHT`)**. The official result of the colour
+curve (`f1b315f`, withheld scenes) moved the histogram metrics (histogram 0.784 -> 0.818, KL 0.265 -> 0.184) but KID and FID
+got worse (0.123 -> 0.137, 135.6 -> 145.0), and the paired metrics stayed far from the other teams (MSE 2596 vs about
+1760-1920, correlation 0.740 vs 0.80-0.82). A homography test showed the gap is not geometric; it is where the light falls
+(the real camera auto-exposes, the windows are blown out). For the garage scenes, keyed by the label's
+(`exposure_compensation`, `light_front`) — the four lighting settings of the paired scenes — `apply_camera` now multiplies
+the image by that setting's brightness map (mean over its scenes 0-29 of blurred real luminance / blurred our luminance,
+sigma 32; one gain for R, G and B: a per-channel map put colour blotches from other scenes' objects onto the seats) and then
+maps the image's own per-channel quantiles to that setting's real-photo quantiles (`weights/light_gain_first30_lum_s32.npz`),
+in float before the sensor noise and JPEG. It replaces `COLOUR_CURVE` for those scenes; other scenes keep the curve.
+Fitted on scenes 0-29 only. Leave-one-scene-out on 0-29 without the attack (vs the curve): MSE 2393 -> 1899, correlation
+0.754 -> 0.803, NMI 0.132 -> 0.148, Wasserstein 12.6 -> 5.3, KID 0.106 -> 0.112. Built folder through the kit's
+`translate_cli` and `evaluator_cli` (Qwen) on scenes 0-29, attack budget 80 s (vs the curve folder, s167):
+
+| folder | Qwen failures | histogram | KL | Wasserstein | MSE | correlation | SSIM | GLCM | LBP | KID | FID | SAM IoU |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| colour curve (`f1b315f`) | 30 | 0.805 | 0.201 | 12.3 | 2382 | – | 0.535 | 5.58 | 0.920 | 0.1136 | 127.0 | – |
+| **this** | **30** | 0.921 | 0.036 | 4.65 | 1832 | 0.810 | 0.547 | 7.00 | 0.894 | 0.1132 | 128.3 | 0.679 |
+
+The paired and histogram numbers on 0-29 are in-sample (the maps are fitted on these scenes); the leave-one-scene-out
+numbers above are the honest estimate. SAM without the attack on 0-29: 0.671 (curve) -> 0.680 (this). The attack verified
+on all 30 scenes; 18.3 s/scene on the fast GPU. With a 4 s budget the attack verifies nothing and only 23/30 fail, so the
+80 s budget stays. Scenes 30-59 never used.

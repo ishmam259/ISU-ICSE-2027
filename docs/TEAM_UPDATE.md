@@ -1,4 +1,16 @@
-# Team update: Ishmam (updated 2026-11-13)
+# Team update: Ishmam (updated 2026-11-23)
+
+## Farhan (FYI, no tasks): Track A candidate with a brightness map per lighting setting (2026-11-23)
+
+Nothing for you to do here.
+
+- **Why:** no-27 (`6ec5389`, 30/30, 8.2 s/scene) now beats our `f1b315f` on every objective, and our realism gap is in the
+  paired metrics (MSE 2596 vs ~1800). It comes from where the light falls, not geometry.
+- **What:** per lighting setting of the garage scenes (from the label), a brightness map and a colour target fitted on
+  scenes 0-29 (luminance only), in the camera model before noise and JPEG. Appearance only; scenes 30-59 never used.
+- **Scenes 0-29, kit translate_cli + evaluator_cli (Qwen):** 30/30 failures; MSE 2382 -> 1832, KL 0.20 -> 0.04,
+  Wasserstein 12.3 -> 4.7, KID 0.114 -> 0.113, FID 127 -> 128, LBP 0.920 -> 0.894; SAM IoU 0.68. Details:
+  `track_a/submission/README.md`.
 
 ## Farhan (FYI, no tasks): Track A candidate with a colour curve (2026-11-13)
 

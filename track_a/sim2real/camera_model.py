@@ -104,6 +104,13 @@ def apply_camera(img, cam, seed=0):
         out += cam["sharpen"] * (out - cv2.GaussianBlur(out, (0, 0), 1.0))
     if cam.get("curve") is not None:  # per-channel colour curve (knots), in float before noise and JPEG: no histogram comb
         out = np.stack([np.interp(out[..., c], *cam["curve"][c]).astype(np.float32) for c in range(3)], -1)
+    if cam.get("setting_gain") is not None:  # brightness map of the scene's lighting setting (illumination only), in float
+        h, w = out.shape[:2]
+        out = out * cv2.resize(cam["setting_gain"], (w, h), interpolation=cv2.INTER_LINEAR)
+    if cam.get("setting_target") is not None:  # this image's own per-channel quantiles -> the setting's real-photo quantiles
+        q = np.linspace(0, 1, cam["setting_target"].shape[1])
+        out = np.stack([np.interp(out[..., c], *_unique_knots(np.quantile(out[..., c], q), cam["setting_target"][c]))
+                        .astype(np.float32) for c in range(3)], -1)
     noise = np.asarray(cam["noise"])
     out += _sensor_noise(out.shape, seed, noise.tobytes(), noise.dtype.str)
     out = np.clip(out, 0, 255).astype(np.uint8)
@@ -113,6 +120,19 @@ def apply_camera(img, cam, seed=0):
 
 def save_camera_model(cam, path):
     np.savez(path, **{k: np.asarray(v) for k, v in cam.items()})
+
+
+def _unique_knots(x, y):
+    x, i = np.unique(x, return_index=True)
+    return x, y[i]
+
+
+def load_light_model(path):
+    """Per lighting setting (exposure_compensation, light_front): {key: (gain map 135x240x3, target quantiles 3xN)}."""
+    z = np.load(path)
+    n = sum(1 for k in z.files if k.startswith("key"))
+    return {tuple(float(v) for v in z[f"key{i}"]): (z[f"gain{i}"].astype(np.float32), z[f"target{i}"].astype(np.float64))
+            for i in range(n)}
 
 
 def load_colour_curve(path):

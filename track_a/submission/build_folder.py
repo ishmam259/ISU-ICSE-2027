@@ -19,6 +19,8 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     "led_model_first30.npz": "ba7458ad63fed4a70d15384c8d027626bc489c6086f11822dde1e067469948eb",
     # colour curve fitted on scenes 0-29 only (strength 0.6), 2026-11-13
     "colour_curve_first30_a06.npz": "bdd81953aead2ca3d8407670ed94aa8997cb8e80d7a9ae7bff502d1b462d19cf",
+    # brightness map (luminance only) + colour target per lighting setting, fitted on scenes 0-29 only (sigma 32), 2026-11-23
+    "light_gain_first30_lum_s32.npz": "1c9d7279586b1e5f663d71631f4d921b5e75e42f23efb780905e44af2a291c2b",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 

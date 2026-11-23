@@ -38,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import seg_decode_rt  # noqa: E402
-from sim2real.camera_model import load_camera_model, load_colour_curve, load_led_model  # noqa: E402
+from sim2real.camera_model import load_camera_model, load_colour_curve, load_led_model, load_light_model  # noqa: E402
 from sim2real.data import MEMORY  # noqa: E402
 from sim2real.pipeline2 import load_student, pipeline2_v3d  # noqa: E402
 from sim2real.segmentation import _class_map_cached, _protect_mask_cached, use_masks_v2  # noqa: E402
@@ -63,6 +63,11 @@ ATTACK_CHECK_SLACK = 16  # 2026-11-13: checks generate Qwen's answer only up to 
 COLOUR_CURVE = "colour_curve_first30_a06.npz"  # 2026-11-13: per-channel colour curve (our 0-29 outputs -> their real photos,
 #   quantile map at strength 0.6), applied in float inside the camera model; 0-29 leave-one-scene-out: histogram 0.75 -> 0.80,
 #   KL 0.33 -> 0.22, Wasserstein 21.4 -> 12.5, GLCM 7.5 -> 5.6, KID 0.099 -> 0.102
+SETTING_LIGHT = "light_gain_first30_lum_s32.npz"  # 2026-11-23: per lighting setting (exposure_compensation, light_front) of
+#   the garage scenes: a brightness map (blurred real / blurred ours luminance, sigma 32, mean over that setting's scenes 0-29;
+#   one gain for R, G and B, as a per-channel map put colour blotches of other scenes' objects on the seats) and the
+#   image's own per-channel quantiles mapped to that setting's real-photo quantiles; replaces COLOUR_CURVE for those scenes.
+#   0-29 leave-one-scene-out (no attack): MSE 2393 -> 1899, correlation 0.754 -> 0.803, Wasserstein 12.6 -> 5.3, KID 0.106 -> 0.112
 
 
 class IUTTranslator(Translator):
@@ -70,7 +75,8 @@ class IUTTranslator(Translator):
         self.device = device
         self.net = load_student(WEIGHTS / STUDENT, device)
         self.camera = load_camera_model(WEIGHTS / "camera_model_first30_blur0.npz")
-        self.camera["curve"] = load_colour_curve(WEIGHTS / COLOUR_CURVE)
+        self.curve = load_colour_curve(WEIGHTS / COLOUR_CURVE)
+        self.setting_light = load_light_model(WEIGHTS / SETTING_LIGHT)
         self.led = load_led_model(WEIGHTS / "led_model_first30.npz")
         self.seg_model = json.loads((seg_decode_rt.OUT / "seg_model.json").read_text())
         legend = json.loads((seg_decode_rt.OUT / "instance_seg_class_map.json").read_text())
@@ -147,6 +153,10 @@ class IUTTranslator(Translator):
         self.put(self.data / "instance_seg" / f"{stem}_instance_seg.png",  # protect_mask reads it too
                  np.asarray(aux["segmentation"].convert("RGB")))
         self.put(self.masks / f"{stem}_mask.png", self.decode(label, aux["segmentation"]))
+        key = (float(label.get("exposure_compensation", -1)), float(label.get("light_front", -1)))
+        setting = self.setting_light.get(key) if str(label.get("env", "")).upper() == ATTACK_ENV else None
+        self.camera["curve"] = None if setting else self.curve
+        self.camera["setting_gain"], self.camera["setting_target"] = setting or (None, None)
         out = pipeline2_v3d(self.net, self.camera, self.led, self.data, stem, seed=SEED, shirt="v3e", e110=True,
                            light_gain=LIGHT_GAIN, belt_guard=BELT_GUARD)
         return Image.fromarray(out)
