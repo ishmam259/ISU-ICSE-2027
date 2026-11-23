@@ -4,6 +4,9 @@
 
 Nothing for you to do here.
 
+- **Repo:** `CLAUDE.md` is back at the repo root (the 2026-11-23 reorganisation had moved it to `docs/`); Claude Code only
+  reads it from the root.
+
 - **Why:** no-27 (`6ec5389`, 30/30, 8.2 s/scene) now beats our `f1b315f` on every objective, and our realism gap is in the
   paired metrics (MSE 2596 vs ~1800). It comes from where the light falls, not geometry.
 - **What:** per lighting setting of the garage scenes (from the label), a brightness map and a colour target fitted on
