@@ -75,7 +75,7 @@ Sections, in this order:
 1. **Goal and clock**: deadline (UTC and local), hours left, submissions left, compute available.
 2. **Competition facts that shape the plan**: metric, format, rules quoted with file and line, data facts measured.
 3. **Validation**: folds, metric code, how local scores map to the leaderboard, how finals are selected.
-3a. **Data phase**: what the deep dive found (or must still check), the cleaning steps to test, the augmentations to
+   3a. **Data phase**: what the deep dive found (or must still check), the cleaning steps to test, the augmentations to
    try, the datasets to build in `Processed Dataset/`, each with its test and keep/drop rule. In PLAN V1 this comes
    before any model beyond the baseline.
 4. **Experiments**: a table (Version, Owner, Idea, Hypothesis, Expected gain, Cost in GPU-hours, Success threshold,
