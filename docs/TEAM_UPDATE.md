@@ -16,6 +16,9 @@ Nothing for you to do here.
 - **Built folder, kit translate_cli + evaluator_cli on 0-29 (in-sample: the field is fitted on these):** 30/30 failures,
   0.55 s/scene on a fast GPU (was ~19 s), KID 0.138, FID 137.1, VGG 0.616, GLCM 3.47, LBP 0.888, MSE 1803, SAM IoU 0.653.
 
+- **Update (07:15 BDT):** official `50b6c4a` (eps 4): 26/30, 0.70 s/scene, KID 0.136, rank 4 on front 1. A second held-out
+  split gave eps 5 29/30 vs eps 4 25/30, so the field is now eps 5 (`uap_first30_eps5_s8.npy`; 0-29 in-sample: 30/30, KID 0.158).
+
 ## Farhan (FYI, no tasks): Track A texture fix for the brightness map (2026-11-23, evening)
 
 Nothing for you to do here.

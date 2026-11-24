@@ -21,8 +21,9 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     "colour_curve_first30_a06.npz": "bdd81953aead2ca3d8407670ed94aa8997cb8e80d7a9ae7bff502d1b462d19cf",
     # brightness map (luminance only) + colour target per lighting setting, fitted on scenes 0-29 only (sigma 32), 2026-11-23
     "light_gain_first30_lum_s32.npz": "1c9d7279586b1e5f663d71631f4d921b5e75e42f23efb780905e44af2a291c2b",
-    # precomputed appearance-only perturbation of the garage scenes (fit_uap.py, scenes 0-29 only, eps 4, grid 8), 2026-11-24
-    "uap_first30_eps4_s8.npy": "92b50dd8fe1bb08fe705f671b98ca077568e149c480cd6fd0a6ac1531f441633",
+    # precomputed appearance-only perturbation of the garage scenes (fit_uap.py, scenes 0-29 only, eps 5, grid 8), 2026-11-24
+    # (eps 4, 50b6c4a: uap_first30_eps4_s8.npy, sha256 92b50dd8...1633)
+    "uap_first30_eps5_s8.npy": "de653f5e7607b9b5826cb9600a1c26ba7986d80b204840283912bcb7456086c5",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 

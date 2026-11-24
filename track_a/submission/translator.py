@@ -15,7 +15,7 @@ If anything raises for a scene, the render is returned unchanged: one bad scene 
 
 Files next to this one (see build_folder.py): sim2real/ (the package), seg_decode_rt.py, assets/ (decoder tables),
 weights/ (gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz),
-weights/uap_first30_eps4_s8.npy (2026-11-24: one precomputed appearance-only perturbation for the garage scenes, made by fit_uap.py
+weights/uap_first30_eps5_s8.npy (2026-11-24: one precomputed appearance-only perturbation for the garage scenes, made by fit_uap.py
 with qwen_attack.py; no model is needed for it at run time).
 """
 
@@ -50,7 +50,7 @@ SEED = 0
 LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
 BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is made again at this light; never in 0-29
 ATTACK_ENV = "GARAGE"  # 2026-11-12: the paired (real-photo) scenes are the garage scenes; the other 1,000 skip the attack
-UAP = "uap_first30_eps4_s8.npy"  # 2026-11-24: one precomputed appearance-only perturbation for every garage scene (fit_uap.py, fitted on
+UAP = "uap_first30_eps5_s8.npy"  # 2026-11-24: one precomputed appearance-only perturbation for every garage scene (fit_uap.py, fitted on
 #   scenes 0-29), in place of the per-scene Qwen attack (qwen_attack.py, used until a8de16c), which needed ~49 s a
 #   scene on the evaluation GPU; this needs no model at run time. The file holds the coarse grid; it is upsampled
 #   bilinearly to the image size (smooth), |d| <= eps/255 per pixel.

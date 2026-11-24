@@ -348,3 +348,10 @@ the un-perturbed outputs of this translator). Scenes 30-59 never used.
 Built folder (field sha256 `92b50dd8...`) through the kit's `translate_cli` and `evaluator_cli` (Qwen) on scenes 0-29
 (in-sample for the perturbation): 30/30 failures, 16.4 s for the 30 scenes on the fast GPU (0.55 s/scene, model loading
 included), no fallbacks; KID 0.1375, FID 137.1, VGG 0.616, GLCM 3.47, LBP 0.888, MSE 1803, SAM IoU 0.653.
+
+Official result of the eps 4 field (`50b6c4a`, withheld scenes, L4): 26/30 failures, 0.70 s/scene, KID 0.136, FID 141.9, VGG
+0.683, SAM IoU 0.664 (front 1). A second held-out split of 0-29 (even / odd scenes) gave eps 4 25/30 and eps 5 29/30 (KID
+0.124 / 0.146), so the field is now **eps 5** (`uap_first30_eps5_s8.npy`, sha256 `de653f5e...`, fitted on all of 0-29).
+Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-sample): 30/30, 0.55 s/scene on the fast
+GPU, KID 0.158, FID 149.8, VGG 0.609, LBP 0.877, SAM IoU 0.629.
+
