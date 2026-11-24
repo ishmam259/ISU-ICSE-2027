@@ -15,8 +15,9 @@ If anything raises for a scene, the render is returned unchanged: one bad scene 
 
 Files next to this one (see build_folder.py): sim2real/ (the package), seg_decode_rt.py, assets/ (decoder tables),
 weights/ (gan_st6k_lrd4e-4_keep0.5_ema_first30_seed1.pt, camera_model_first30_blur0.npz, led_model_first30.npz),
-weights/uap_first30_eps5_s8.npy (2026-11-24: one precomputed appearance-only perturbation for the garage scenes, made by fit_uap.py
-with qwen_attack.py; no model is needed for it at run time).
+weights/corr_luma_first30_k12.npy (2026-11-24: one luma correction map toward the real photos for the garage scenes, fitted on
+scenes 0-29) and weights/uap_first30corr_eps5_s8_i160.npy (2026-11-24: one precomputed appearance-only perturbation for the
+garage scenes, fitted on scenes 0-29 after the correction; no model is needed for either at run time).
 """
 
 from __future__ import annotations
@@ -50,10 +51,17 @@ SEED = 0
 LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
 BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is made again at this light; never in 0-29
 ATTACK_ENV = "GARAGE"  # 2026-11-12: the paired (real-photo) scenes are the garage scenes; the other 1,000 skip the attack
-UAP = "uap_first30_eps5_s8.npy"  # 2026-11-24: one precomputed appearance-only perturbation for every garage scene (fit_uap.py, fitted on
-#   scenes 0-29), in place of the per-scene Qwen attack (qwen_attack.py, used until a8de16c), which needed ~49 s a
+UAP = "uap_first30corr_eps5_s8_i160.npy"  # 2026-11-24: one precomputed appearance-only perturbation for every garage scene
+#   (fitted on scenes 0-29), in place of the per-scene Qwen attack (qwen_attack.py, used until a8de16c), which needed ~49 s a
 #   scene on the evaluation GPU; this needs no model at run time. The file holds the coarse grid; it is upsampled
-#   bilinearly to the image size (smooth), |d| <= eps/255 per pixel.
+#   bilinearly to the image size (smooth), |d| <= eps/255 per pixel. f05710b: uap_first30_eps5_s8.npy (80 sign steps on the
+#   uncorrected outputs); now 160 steps on the corrected outputs (held out on 0-29, 80 -> 160 steps took the presence
+#   flips from 20 to 29 of 30).
+CORR = "corr_luma_first30_k12.npy"  # 2026-11-24: universal correction toward the real photos for the garage scenes: the mean
+#   (real - ours) over scenes 0-29 (real photo resized to 960x540), averaged over 12x12-pixel cells, upsampled bilinearly,
+#   BT.601 luma only (the colour part left ghosts); added at CORR_STRENGTH before the perturbation. Held out on 0-29 (each
+#   half corrected with the map fitted on the other half): MSE 1832 -> 1457, correlation 0.81 -> 0.85, SSIM 0.556 -> 0.581
+CORR_STRENGTH = 0.3
 COLOUR_CURVE = "colour_curve_first30_a06.npz"  # 2026-11-13: per-channel colour curve (our 0-29 outputs -> their real photos,
 #   quantile map at strength 0.6), applied in float inside the camera model; 0-29 leave-one-scene-out: histogram 0.75 -> 0.80,
 #   KL 0.33 -> 0.22, Wasserstein 21.4 -> 12.5, GLCM 7.5 -> 5.6, KID 0.099 -> 0.102
@@ -92,6 +100,8 @@ class IUTTranslator(Translator):
         z = torch.tensor(np.load(WEIGHTS / UAP), dtype=torch.float32, device=device)
         self.uap = {}  # full-size field per image size (upsampled once)
         self.uap_grid = z
+        self.corr_map = np.load(WEIGHTS / CORR).astype(np.float32)  # (540, 960) luma map, added to R, G and B
+        self.corr = {}  # CORR_STRENGTH x map per image size
 
     def decode(self, label, segmentation):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
@@ -116,12 +126,27 @@ class IUTTranslator(Translator):
             self.cleanup(aux.get("stem"))
         if str((aux.get("label") or {}).get("env", "")).upper() != ATTACK_ENV:
             return out
+        try:  # luma correction toward the real photos; on any error the uncorrected image is kept
+            out = self.correct(out)
+        except Exception as e:  # noqa: BLE001
+            print(f"IUTTranslator correction: {type(e).__name__}: {e}; keeping the uncorrected image", file=sys.stderr,
+                  flush=True)
         try:  # precomputed appearance-only perturbation (fit_uap.py); on any error the un-perturbed image is kept
             return self.perturb(out)
         except Exception as e:  # noqa: BLE001
             print(f"IUTTranslator perturbation: {type(e).__name__}: {e}; returning the un-perturbed image", file=sys.stderr,
                   flush=True)
             return out
+
+    def correct(self, image):
+        x = np.asarray(image.convert("RGB"), dtype=np.float32)
+        size = x.shape[:2]
+        if size not in self.corr:
+            c = self.corr_map
+            if c.shape != size:
+                c = F.interpolate(torch.from_numpy(c)[None, None], size=size, mode="bilinear", align_corners=False)[0, 0].numpy()
+            self.corr[size] = CORR_STRENGTH * c[..., None]
+        return Image.fromarray(np.clip(np.round(x + self.corr[size]), 0, 255).astype(np.uint8))
 
     def perturb(self, image):
         x = torch.from_numpy(np.asarray(image.convert("RGB"))).to(self.uap_grid.device).permute(2, 0, 1).float()

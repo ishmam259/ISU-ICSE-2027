@@ -21,9 +21,12 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     "colour_curve_first30_a06.npz": "bdd81953aead2ca3d8407670ed94aa8997cb8e80d7a9ae7bff502d1b462d19cf",
     # brightness map (luminance only) + colour target per lighting setting, fitted on scenes 0-29 only (sigma 32), 2026-11-23
     "light_gain_first30_lum_s32.npz": "1c9d7279586b1e5f663d71631f4d921b5e75e42f23efb780905e44af2a291c2b",
-    # precomputed appearance-only perturbation of the garage scenes (fit_uap.py, scenes 0-29 only, eps 5, grid 8), 2026-11-24
-    # (eps 4, 50b6c4a: uap_first30_eps4_s8.npy, sha256 92b50dd8...1633)
-    "uap_first30_eps5_s8.npy": "de653f5e7607b9b5826cb9600a1c26ba7986d80b204840283912bcb7456086c5",
+    # luma correction toward the real photos for the garage scenes (scenes 0-29 only, 12-px cells), 2026-11-24
+    "corr_luma_first30_k12.npy": "3c58c9734369b5d49cae40173593e0b68d8d85c42a90e58aaf44ceb0ae84bdf7",
+    # precomputed appearance-only perturbation of the garage scenes (scenes 0-29 only, after the correction, eps 5, grid 8,
+    # 160 sign steps), 2026-11-24 (f05710b: uap_first30_eps5_s8.npy, sha256 de653f5e...86c5, 80 steps without the
+    # correction; 50b6c4a: uap_first30_eps4_s8.npy, sha256 92b50dd8...1633)
+    "uap_first30corr_eps5_s8_i160.npy": "a040b59e1acad2ba8cbafa2ad94146f5d50bbd7fe5e1e2499097c9c722618770",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 

@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-24)
 
+## Farhan (FYI, no tasks): Track A luma correction + longer field fit (2026-11-24, evening)
+
+Nothing for you to do here.
+
+- **What:** the translator adds one luma correction map toward the real photos (fitted on scenes 0-29, 12-px cells,
+  strength 0.3) to the garage scenes before the perturbation, and the perturbation is refitted on the corrected outputs
+  for 160 steps instead of 80. Details in `track_a/submission/README.md`.
+- **Held out on 0-29:** 30/30 Qwen failures (28/30 under the proposed rule), MSE 1799 -> 1497, SSIM 0.556 -> 0.570; cost:
+  KID 0.144 -> 0.150 vs the f05710b field.
+- **Kit:** `a09e68a` pushed to `team-3-track-a` at 23:44 BDT on 24 Nov (replaced the queued f05710b re-trigger `3a85816`). Scored with the organisers' new failure rule (evaluator `2c0e786`): a feature fails only if Qwen is right on the real photo and wrong on ours.
+
 ## Farhan (FYI, no tasks): Track B C26, faster predict with the same answers (2026-11-24)
 
 Nothing for you to do here.

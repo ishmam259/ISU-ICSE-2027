@@ -355,3 +355,24 @@ Official result of the eps 4 field (`50b6c4a`, withheld scenes, L4): 26/30 failu
 Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-sample): 30/30, 0.55 s/scene on the fast
 GPU, KID 0.158, FID 149.8, VGG 0.609, LBP 0.877, SAM IoU 0.629.
 
+
+### Luma correction toward the real photos + longer field fit (2026-11-24, kit `a09e68a`)
+
+Two changes for the garage scenes, both fitted on scenes 0-29 only (30-59 never used):
+
+1. **Luma correction** (`weights/corr_luma_first30_k12.npy`, sha256 `3c58c973...`): the mean (real − ours) over scenes 0-29
+   (real photo resized to 960x540, ours = this translator without the perturbation), averaged over 12x12-pixel cells,
+   upsampled bilinearly, BT.601 luma only, added at strength 0.3 before the perturbation. The colour part was dropped
+   (blue tint from the jeans, red smear from the baby seat). Held out (even/odd halves, each corrected with the map fitted
+   on the other half), kit evaluator: MSE 1799 → 1457, correlation 0.813 → 0.85, SSIM 0.556 → 0.579, SAM IoU 0.671; but
+   KID 0.1115 → 0.1266 and FID 128.6 → 136.8.
+2. **Field refitted on the corrected outputs for 160 sign steps** (was 80; `weights/uap_first30corr_eps5_s8_i160.npy`, sha256
+   `a040b59e...`, eps 5, grid 8). Held out on 0-29, flips grow with fit length: the eps-5 recipe gives 26/30 failures at 80
+   steps and 30/30 at 160. A field fitted on uncorrected outputs loses flips on corrected ones (30 → 24/30), so it is refitted.
+
+Held out on 0-29 (correction and field both fitted on the other half), kit evaluator (Qwen): **30/30** failures (28/30 under
+the proposed rule "real answer = label and ours differs"), KID 0.150, FID 148.0, SSIM 0.570, MSE 1497, SAM IoU 0.647.
+Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-sample): 30/30 under both rules, 0.57
+s/scene on the fast GPU, no fallbacks, outputs bit-identical to the offline construction; KID 0.153, FID 146.9, SAM IoU
+0.647; highest SSIM against any real photo 0.643. Board what-if (realism deltas vs eps 4 added to the official `50b6c4a`
+metrics): score 0.663 → 0.747 at 30/30.
