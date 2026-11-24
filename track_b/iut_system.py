@@ -573,11 +573,13 @@ class IUTSystem(ISUSystem):
         return ("YES" if float(p[0]) > PHONE_THRESHOLD else "NO"), float(p[1])
 
     @torch.inference_mode()
-    def _margin(self, image: Image.Image, feature: str, backend: str = "main", x=None) -> float:
-        """logit(first answer word) - logit(second) at the first answer token. `x`: its inputs, already prepared (C20)."""
+    def _margin(self, image: Image.Image, feature: str, backend: str = "main", x=None, pos=None) -> float:
+        """logit(first answer word) - logit(second) at the first answer token. `x`: its inputs, already prepared (C20).
+        `pos`: its rope position ids, made on the CPU by the worker (C25; the model would make the same ones)."""
         vlm, _, answer_ids = self.backends[backend]
         x = self._inputs(image, feature, backend) if x is None else x
-        logits = vlm(**x, logits_to_keep=1).logits[0, -1].float()
+        extra = {} if pos is None else {"position_ids": pos}
+        logits = vlm(**x, logits_to_keep=1, **extra).logits[0, -1].float()
         first, second = answer_ids[feature]
         return float(logits[first] - logits[second])
 
@@ -625,26 +627,28 @@ class IUTSystem(ISUSystem):
 
     @torch.inference_mode()
     def _shared_margins(self, image: Image.Image, features: list[str], backend: str = "main",
-                        xs: dict | None = None) -> dict[str, float]:
+                        xs: dict | None = None, plan: dict | None = None) -> dict[str, float]:
         """_margin for several questions on the same view, encoding the image once (C11): the common token prefix
         (chat header, image, shared words) is run once and its KV cache kept; each question's own suffix runs on it,
         with the position ids of its full sequence, and the cache is cropped back after it. On real 0-29 (x12 image
         changes) and garage renders 0-29 no answer differs from one pass per question (max |margin change| 0.625, bf16)."""
         vlm, _, answer_ids = self.backends[backend]
+        if plan is not None:
+            pos = {k: v.to(self.device) for k, v in plan["pos"].items()}
         if len(features) == 1:
-            return {features[0]: self._margin(image, features[0], backend, None if xs is None else xs[features[0]])}
+            return {features[0]: self._margin(image, features[0], backend, None if xs is None else xs[features[0]],
+                                              None if plan is None else pos[features[0]])}
         xs = self._inputs_shared(image, features, backend) if xs is None else xs
-        ids = [xs[k]["input_ids"][0] for k in features]
-        n = min(len(i) for i in ids)
-        for i in ids[1:]:
-            diff = (i[:n] != ids[0][:n]).nonzero()
-            if len(diff):
-                n = int(diff[0])
-        first = xs[features[0]]
-        if int((first["input_ids"][0] == vlm.config.image_token_id).nonzero().max()) >= n - 1:
+        if plan is None:
+            n, fallback = self._prefix(xs, features, vlm)
+        else:
+            n, fallback = plan["n"], plan["fallback"]
+        if fallback:
             return {k: self._margin(image, k, backend) for k in features}
-        pos = {k: vlm.model.get_rope_index(xs[k]["input_ids"], xs[k]["image_grid_thw"], None,
-                                           xs[k]["attention_mask"])[0] for k in features}
+        first = xs[features[0]]
+        if plan is None:
+            pos = {k: vlm.model.get_rope_index(xs[k]["input_ids"], xs[k]["image_grid_thw"], None,
+                                               xs[k]["attention_mask"])[0] for k in features}
         cache = vlm(input_ids=first["input_ids"][:, :n], attention_mask=first["attention_mask"][:, :n],
                     pixel_values=first["pixel_values"], image_grid_thw=first["image_grid_thw"],
                     position_ids=pos[features[0]][..., :n], use_cache=True, logits_to_keep=1).past_key_values
@@ -652,7 +656,7 @@ class IUTSystem(ISUSystem):
         for k in features:
             length = xs[k]["input_ids"].shape[1]
             mask = xs[k]["attention_mask"]
-            if self.suffix_mask and bool(mask.all()):  # C22: the causal mask transformers would build (vmap on the
+            if self.suffix_mask and (plan["ones"][k] if plan is not None else bool(mask.all())):  # C22: the causal mask transformers would build (vmap on the
                 # CPU, ~5 ms a call): suffix token i sees cache positions 0..n+i; a 4-D mask is passed through as is
                 mask = torch.ones(length - n, length, dtype=torch.bool, device=self.device).tril(n)[None, None]
             logits = vlm(input_ids=xs[k]["input_ids"][:, n:], attention_mask=mask,
@@ -660,9 +664,39 @@ class IUTSystem(ISUSystem):
                          cache_position=torch.arange(n, length, device=self.device), use_cache=True,
                          logits_to_keep=1).logits[0, -1].float()
             a, b = answer_ids[k]
-            out[k] = float(logits[a] - logits[b])
+            out[k] = logits[a] - logits[b]  # C25: read back once for the group, not once per question
             cache.crop(n)
-        return out
+        return dict(zip(out, torch.stack(list(out.values())).tolist()))
+
+    @staticmethod
+    def _prefix(xs, features, vlm):
+        """The questions' common token prefix length, and whether it ends before the last image token (no sharing)."""
+        ids = [xs[k]["input_ids"][0] for k in features]
+        n = min(len(i) for i in ids)
+        for i in ids[1:]:
+            diff = (i[:n] != ids[0][:n]).nonzero()
+            if len(diff):
+                n = int(diff[0])
+        first = xs[features[0]]
+        return n, int((first["input_ids"][0] == vlm.config.image_token_id).nonzero().max()) >= n - 1
+
+    def _prep_group(self, image, features, backend):
+        """C25 worker job: a group's inputs (CPU, as C20) and its plan: rope position ids per question (the same integer
+        maths on the CPU: identical on 210 of 210, s219), the shared prefix, and whether each mask is all ones."""
+        xs = self._inputs_shared(image, features, backend, True)
+        vlm = self.backends[backend][0]
+        plan = {"pos": {k: vlm.model.get_rope_index(xs[k]["input_ids"], xs[k]["image_grid_thw"], None,
+                                                    xs[k]["attention_mask"])[0] for k in features},
+                "ones": {k: bool(xs[k]["attention_mask"].all()) for k in features}, "n": None, "fallback": False}
+        if len(features) > 1:
+            plan["n"], plan["fallback"] = self._prefix(xs, features, vlm)
+        return xs, plan
+
+    def _prep_one(self, image, feature, backend):
+        """C25 worker job for one question (the belt mix): its CPU inputs and rope position ids."""
+        x = self._inputs(image, feature, backend, True)
+        vlm = self.backends[backend][0]
+        return x, vlm.model.get_rope_index(x["input_ids"], x["image_grid_thw"], None, x["attention_mask"])[0]
 
     def _groups(self, skip, real) -> dict:
         groups = {}
@@ -677,10 +711,10 @@ class IUTSystem(ISUSystem):
         would build them), in _ask_vlm's order, so group 2 is prepared while the GPU answers group 1; then the 2B belt
         close-up the belt mix may ask for (waited for only if it does)."""
         mix = None
-        fut = {key: self._pool.submit(self._inputs_shared, image, features, key[0], True)
+        fut = {key: self._pool.submit(self._prep_group, image, features, key[0])
                for key, features in self._groups(skip, real).items()}
         if real and self.belt_mix and "real" in self.backends and "driver_safety_belt" in self.vocabulary:
-            mix = self._pool.submit(self._inputs, image, "driver_safety_belt", "real", True)
+            mix = self._pool.submit(self._prep_one, image, "driver_safety_belt", "real")
         return fut, mix
 
     def _upload(self, xs: dict) -> dict:
@@ -706,14 +740,15 @@ class IUTSystem(ISUSystem):
         out = {}
         for key, features in self._groups(skip, real).items():
             backend = key[0]
-            xs = None
+            xs = plan = None
             if pre is not None and key in pre:
                 try:
-                    xs = self._upload(pre[key].result())
+                    xs, plan = pre[key].result()
+                    xs = self._upload(xs)
                 except Exception:  # noqa: BLE001 - _shared_margins prepares them in this thread (same inputs)
-                    xs = None
+                    xs = plan = None
             try:
-                margins = self._shared_margins(image, features, backend, xs)
+                margins = self._shared_margins(image, features, backend, xs, plan)
             except Exception:  # noqa: BLE001 - e.g. out of memory: keep the classifier's answers
                 continue
             for k, m in margins.items():
@@ -722,13 +757,14 @@ class IUTSystem(ISUSystem):
                 if (k == "driver_safety_belt" and real and self.belt_mix and "real" in self.backends
                         and abs(m - threshold) < BELT_MIX_WINDOW):
                     try:
-                        x = None
+                        x = pos = None
                         if mix is not None:
                             try:
-                                x = self._to_device(mix.result())
+                                x, pos = mix.result()
+                                x, pos = self._to_device(x), pos.to(self.device)
                             except Exception:  # noqa: BLE001 - _margin prepares it itself
-                                x = None
-                        m = BELT_MIX[0] * m + BELT_MIX[1] * self._margin(image, k, "real", x)
+                                x = pos = None
+                        m = BELT_MIX[0] * m + BELT_MIX[1] * self._margin(image, k, "real", x, pos)
                         threshold = BELT_MIX[2]
                     except Exception:  # noqa: BLE001 - keep the 4B answer
                         pass
