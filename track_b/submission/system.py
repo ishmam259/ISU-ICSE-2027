@@ -41,4 +41,4 @@ def create_system(device: str) -> IUTSystem:
                      real_gate=WEIGHTS / "real_gate.json", real_vlm=True, belt_mix=True,
                      fast=True, warm_up=True, real_gate_b17=WEIGHTS / "real_gate_b17.json",
                      fast_load=True, fast_inputs=True, graph_nets=True,
-                     packed={"main": PACKED / "qwen3vl4b", "real": PACKED / "qwen3vl2b"})
+                     packed={"main": PACKED / "qwen3vl4b", "real": PACKED / "qwen3vl2b"}, prefetch=True)

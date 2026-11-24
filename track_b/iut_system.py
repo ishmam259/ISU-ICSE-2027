@@ -249,7 +249,7 @@ class IUTSystem(ISUSystem):
                  real_gate: str | Path | None = None, real_vlm: bool = False, belt_mix: bool = False,
                  fast: bool = False, warm_up: bool = False, real_gate_b17: str | Path | None = None,
                  fast_load: bool = False, fast_inputs: bool = False, graph_nets: bool = False,
-                 packed: dict[str, str | Path] | None = None, vlm_first: bool | None = None):
+                 packed: dict[str, str | Path] | None = None, vlm_first: bool | None = None, prefetch: bool = False):
         """`weights`: one classifier state dict, or a list of them (an ensemble: the heads' softmax probabilities are
         averaged). The garage gate reads the pooled features of the first len(coef) / 768 classifiers, concatenated in
         list order (here the b17 three: their gate generalises better to an unseen driver, 54/60 vs 47/60 for b18's)."""
@@ -272,6 +272,13 @@ class IUTSystem(ISUSystem):
         # overwrites every weight) takes milliseconds instead of ~16 s on 4 CPU cores (s125: the SigLIP2 towers 13.7 s)
         self.fast_load = fast_load and str(device).startswith("cuda")
         self.fast_inputs = fast_inputs  # C16: the image preprocessed once per view, not once per question
+        # C20: the VLM inputs (CPU: crop, resize, patches, tokens) are prepared in a worker thread while the GPU runs
+        # the classifiers, phone towers and suitcase nets; the same tensors as without it, so the same answers
+        self.prefetch = prefetch
+        self._pool = None
+        if prefetch:
+            from concurrent.futures import ThreadPoolExecutor
+            self._pool = ThreadPoolExecutor(1)
         self.graph_nets = graph_nets and str(device).startswith("cuda")  # C17: classifiers replayed as CUDA graphs
         # C19: with fast_load the state dicts are read straight onto the GPU (no CPU float copies; same values)
         self._map = device if self.fast_load else "cpu"
@@ -501,14 +508,15 @@ class IUTSystem(ISUSystem):
         return ("YES" if float(p[0]) > PHONE_THRESHOLD else "NO"), float(p[1])
 
     @torch.inference_mode()
-    def _margin(self, image: Image.Image, feature: str, backend: str = "main") -> float:
-        """logit(first answer word) - logit(second) at the first answer token."""
+    def _margin(self, image: Image.Image, feature: str, backend: str = "main", x=None) -> float:
+        """logit(first answer word) - logit(second) at the first answer token. `x`: its inputs, already prepared (C20)."""
         vlm, _, answer_ids = self.backends[backend]
-        logits = vlm(**self._inputs(image, feature, backend), logits_to_keep=1).logits[0, -1].float()
+        x = self._inputs(image, feature, backend) if x is None else x
+        logits = vlm(**x, logits_to_keep=1).logits[0, -1].float()
         first, second = answer_ids[feature]
         return float(logits[first] - logits[second])
 
-    def _inputs(self, image: Image.Image, feature: str, backend: str = "main"):
+    def _inputs(self, image: Image.Image, feature: str, backend: str = "main", cpu: bool = False):
         image = VIEWS[feature](image) if feature in VIEWS else image
         if backend == "real" and feature not in VIEWS and image.width > REAL_VLM_WIDTH:
             image = image.resize((REAL_VLM_WIDTH, round(image.height * REAL_VLM_WIDTH / image.width)), Image.Resampling.BICUBIC)
@@ -517,18 +525,21 @@ class IUTSystem(ISUSystem):
         x = self.backends[backend][1].apply_chat_template(messages, add_generation_prompt=True, tokenize=True,
                                                           return_dict=True, return_tensors="pt")
         self._check_ids(x["input_ids"], backend)
+        return x if cpu else self._to_device(x)
+
+    def _to_device(self, x):
         x = x.to(self.device)
         x["pixel_values"] = x["pixel_values"].to(torch.bfloat16)
         return x
 
-    def _inputs_shared(self, image: Image.Image, features: list[str], backend: str = "main") -> dict:
+    def _inputs_shared(self, image: Image.Image, features: list[str], backend: str = "main", cpu: bool = False) -> dict:
         """_inputs for several questions on the same view. C16 (fast_inputs): the image is preprocessed once (for the
         first question) and each other question's text is tokenised with the image placeholder expanded to the same
         number of image tokens, as the processor does; its pixel values and grid are shared (inputs identical to
         _inputs per question, s129). Saves the CPU preprocessing of the 2nd and 3rd question (4 cores on the runner)."""
-        first = self._inputs(image, features[0], backend)
+        first = self._inputs(image, features[0], backend, cpu)
         if not self.fast_inputs:
-            return {features[0]: first, **{k: self._inputs(image, k, backend) for k in features[1:]}}
+            return {features[0]: first, **{k: self._inputs(image, k, backend, cpu) for k in features[1:]}}
         proc = self.backends[backend][1]
         n = int(first["image_grid_thw"][0].prod()) // proc.image_processor.merge_size ** 2
         out = {features[0]: first}
@@ -536,27 +547,28 @@ class IUTSystem(ISUSystem):
             messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": QUESTIONS[k][0]}]}]
             text = proc.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
             if text.count(proc.image_token) != 1:
-                out[k] = self._inputs(image, k, backend)
+                out[k] = self._inputs(image, k, backend, cpu)
                 continue
             text = text.replace(proc.image_token, "<|placeholder|>" * n, 1).replace("<|placeholder|>", proc.image_token)
             x = proc(text=[text], return_tensors="pt")
             self._check_ids(x["input_ids"], backend)
-            x = x.to(self.device)
+            x = x if cpu else x.to(self.device)
             x["pixel_values"] = first["pixel_values"]
             x["image_grid_thw"] = first["image_grid_thw"]
             out[k] = x
         return out
 
     @torch.inference_mode()
-    def _shared_margins(self, image: Image.Image, features: list[str], backend: str = "main") -> dict[str, float]:
+    def _shared_margins(self, image: Image.Image, features: list[str], backend: str = "main",
+                        xs: dict | None = None) -> dict[str, float]:
         """_margin for several questions on the same view, encoding the image once (C11): the common token prefix
         (chat header, image, shared words) is run once and its KV cache kept; each question's own suffix runs on it,
         with the position ids of its full sequence, and the cache is cropped back after it. On real 0-29 (x12 image
         changes) and garage renders 0-29 no answer differs from one pass per question (max |margin change| 0.625, bf16)."""
         vlm, _, answer_ids = self.backends[backend]
         if len(features) == 1:
-            return {features[0]: self._margin(image, features[0], backend)}
-        xs = self._inputs_shared(image, features, backend)
+            return {features[0]: self._margin(image, features[0], backend, None if xs is None else xs[features[0]])}
+        xs = self._inputs_shared(image, features, backend) if xs is None else xs
         ids = [xs[k]["input_ids"][0] for k in features]
         n = min(len(i) for i in ids)
         for i in ids[1:]:
@@ -583,17 +595,56 @@ class IUTSystem(ISUSystem):
             cache.crop(n)
         return out
 
-    def _ask_vlm(self, image: Image.Image, skip: set[str] = frozenset(), real: bool = False) -> dict[str, str]:
-        """Each question to its model (C12: REAL_VLM_FEATURES on real photos to the small VLM, with its thresholds),
-        grouped by model and view so each group's image is encoded once."""
-        out, groups = {}, {}
+    def _groups(self, skip, real) -> dict:
+        groups = {}
         for k in QUESTIONS:
             if k in self.vocabulary and k not in skip:
                 backend = "real" if real and k in REAL_VLM_FEATURES and "real" in self.backends else "main"
                 groups.setdefault((backend, k in VIEWS), []).append(k)  # the full image vs the belt close-up
-        for (backend, _), features in groups.items():
+        return groups
+
+    def _submit(self, image: Image.Image, skip, real):
+        """C20: one worker job per question group (CPU only: every VLM input _ask_vlm will need, built exactly as it
+        would build them), in _ask_vlm's order, so group 2 is prepared while the GPU answers group 1; then the 2B belt
+        close-up the belt mix may ask for (waited for only if it does)."""
+        mix = None
+        fut = {key: self._pool.submit(self._inputs_shared, image, features, key[0], True)
+               for key, features in self._groups(skip, real).items()}
+        if real and self.belt_mix and "real" in self.backends and "driver_safety_belt" in self.vocabulary:
+            mix = self._pool.submit(self._inputs, image, "driver_safety_belt", "real", True)
+        return fut, mix
+
+    def _upload(self, xs: dict) -> dict:
+        """One group's prepared inputs on the GPU; questions sharing a view share one copy of its pixels, as without C20."""
+        out, first = {}, None
+        shared = xs[next(iter(xs))]["pixel_values"]  # (BatchFeature.to moves in place: keep the CPU tensor's identity)
+        for k, x in xs.items():
+            if first is None:
+                first = out[k] = self._to_device(x)
+            elif x["pixel_values"] is shared:  # C16's shared view: text only
+                del x["pixel_values"], x["image_grid_thw"]
+                x = x.to(self.device)
+                x["pixel_values"], x["image_grid_thw"] = first["pixel_values"], first["image_grid_thw"]
+                out[k] = x
+            else:
+                out[k] = self._to_device(x)
+        return out
+
+    def _ask_vlm(self, image: Image.Image, skip: set[str] = frozenset(), real: bool = False, pre=None,
+                 mix=None) -> dict[str, str]:
+        """Each question to its model (C12: REAL_VLM_FEATURES on real photos to the small VLM, with its thresholds),
+        grouped by model and view so each group's image is encoded once. `pre`: each group's worker job (C20)."""
+        out = {}
+        for key, features in self._groups(skip, real).items():
+            backend = key[0]
+            xs = None
+            if pre is not None and key in pre:
+                try:
+                    xs = self._upload(pre[key].result())
+                except Exception:  # noqa: BLE001 - _shared_margins prepares them in this thread (same inputs)
+                    xs = None
             try:
-                margins = self._shared_margins(image, features, backend)
+                margins = self._shared_margins(image, features, backend, xs)
             except Exception:  # noqa: BLE001 - e.g. out of memory: keep the classifier's answers
                 continue
             for k, m in margins.items():
@@ -602,7 +653,13 @@ class IUTSystem(ISUSystem):
                 if (k == "driver_safety_belt" and real and self.belt_mix and "real" in self.backends
                         and abs(m - threshold) < BELT_MIX_WINDOW):
                     try:
-                        m = BELT_MIX[0] * m + BELT_MIX[1] * self._margin(image, k, "real")
+                        x = None
+                        if mix is not None:
+                            try:
+                                x = self._to_device(mix.result())
+                            except Exception:  # noqa: BLE001 - _margin prepares it itself
+                                x = None
+                        m = BELT_MIX[0] * m + BELT_MIX[1] * self._margin(image, k, "real", x)
                         threshold = BELT_MIX[2]
                     except Exception:  # noqa: BLE001 - keep the 4B answer
                         pass
@@ -612,8 +669,13 @@ class IUTSystem(ISUSystem):
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
             raise RuntimeError("Prompt not set. Call set_prompt() first.")
+        fut = mix = None
+        if self._pool is not None and self.vlm is not None and image.size != RENDER_SIZE:  # C20: a real photo for sure
+            fut, mix = self._submit(image, {"driver_phone"} if self.phone_nets else set(), True)
         pred, garage, real = self._classify(image)
         real = real or image.size != RENDER_SIZE  # real photos: any size but the renders', or the real gate
+        if self._pool is not None and self.vlm is not None and fut is None and (real or garage):
+            fut, mix = self._submit(image, {"driver_phone"} if self.phone_nets and real else set(), real)
         # The VLM helps on the garage scenes and hurts on the others (2026-10-31, driver_phone / driver_emotion right):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
@@ -625,7 +687,7 @@ class IUTSystem(ISUSystem):
                 pred["driver_phone"], p_happy = self._phone(image)
                 skip.add("driver_phone")
             if self.vlm is not None:
-                pred.update(self._ask_vlm(image, skip, real))
+                pred.update(self._ask_vlm(image, skip, real, fut, mix))
             if p_happy is not None and p_happy > EMOTION_HAPPY_THRESHOLD:  # C9: the head catches smiles Qwen can't see
                 pred["driver_emotion"] = "HAPPY"
         return {k: v for k, v in pred.items() if k in self.vocabulary and normalize(v) in self.vocabulary[k]}
