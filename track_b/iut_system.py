@@ -247,6 +247,33 @@ class _PhoneGraphs:
         return out
 
 
+class _SuitGraphs:
+    """C26: the suitcase-pose specialists captured as CUDA graphs (bf16 autocast, as eager) reading one static fp32
+    1x3x176x256 input. Same kernels on the same input: P bit-identical to eager on 545 crops (renders 0-29, 60-1029
+    every 2nd, real 0-29; s227), nets 6.2 -> 3.2 ms on the fast GPU."""
+
+    def __init__(self, nets, shape):
+        self.x = torch.zeros(shape, device="cuda")
+        self.graphs = []
+        with torch.inference_mode():
+            for net in nets:
+                side = torch.cuda.Stream()
+                side.wait_stream(torch.cuda.current_stream())
+                with torch.cuda.stream(side), torch.autocast("cuda", dtype=torch.bfloat16):
+                    net(self.x)
+                torch.cuda.current_stream().wait_stream(side)
+                g = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(g), torch.autocast("cuda", dtype=torch.bfloat16):
+                    y = net(self.x)
+                self.graphs.append((g, y))
+
+    def __call__(self, x):
+        self.x.copy_(x)
+        for g, y in self.graphs:
+            g.replay()
+            yield y
+
+
 class _GraphNet:
     """C17: a classifier captured once as a CUDA graph (static 1x3x512x512 input) and replayed for every image: the
     same network on the same input, without launching its ~200 kernels one by one from the CPU (renders 0.0177 ->
@@ -310,7 +337,7 @@ class IUTSystem(ISUSystem):
         self._pool = self._rpool = None
         if prefetch:
             from concurrent.futures import ThreadPoolExecutor
-            self._pool = ThreadPoolExecutor(1)
+            self._pool = ThreadPoolExecutor(1)  # 2 workers: no faster (s228)
             self._rpool = ThreadPoolExecutor(RESIZE_STRIPS)  # C24
         self.graph_nets = graph_nets and str(device).startswith("cuda")  # C17: classifiers replayed as CUDA graphs
         # C19: with fast_load the state dicts are read straight onto the GPU (no CPU float copies; same values)
@@ -338,7 +365,7 @@ class IUTSystem(ISUSystem):
             net = self._new(CropNet)
             net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location=self._map).items()})
             self.suit_nets.append(net.to(device).eval())
-        self.phone_nets, self._phone_graphs = [], None
+        self.phone_nets, self._phone_graphs, self._suit_graphs = [], None, None
         if phone:
             config = SiglipVisionConfig.from_dict(json.loads(Path(phone_config).read_text()))
             for w in phone:
@@ -433,6 +460,13 @@ class IUTSystem(ISUSystem):
                 print(f"CUDA graphs off ({type(e).__name__}: {e})", flush=True)
                 self.nets = [n.net if isinstance(n, _GraphNet) else n for n in self.nets]
                 torch.cuda.synchronize()
+            if self.suit_nets and self._suit_graphs is None:
+                try:
+                    self._suit_graphs = _SuitGraphs(self.suit_nets, (1, 3, SUIT_SIZE[1], SUIT_SIZE[0]))
+                except Exception as e:  # never fatal: the eager nets give the same answers
+                    print(f"suitcase CUDA graphs off ({type(e).__name__}: {e})", flush=True)
+                    self._suit_graphs = None
+                    torch.cuda.synchronize()
             if self.phone_nets and self._phone_graphs is None:
                 try:
                     self._phone_graphs = _PhoneGraphs(self.phone_nets)
@@ -537,18 +571,28 @@ class IUTSystem(ISUSystem):
                 return None
         return ans
 
+    @staticmethod
+    def _suit_rgb(image: Image.Image) -> torch.Tensor:
+        """The rear-seat crop as a uint8 1x3xHxW CPU tensor (in the worker it made real photos slower: s228)."""
+        im = image if image.mode == "RGB" else image.convert("RGB")
+        w, h = im.size
+        box = (round(SUIT_BOX[0] * w), round(SUIT_BOX[1] * h), round(SUIT_BOX[2] * w), round(SUIT_BOX[3] * h))
+        rgb = np.asarray(im.crop(box).resize(SUIT_SIZE, Image.Resampling.BILINEAR))
+        return torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None]
+
     @torch.inference_mode()
     def _suitcase_pose(self, image: Image.Image) -> str:
         """The specialists' averaged answer on the rear-seat crop."""
-        im = image.convert("RGB"); w, h = im.size
-        box = (round(SUIT_BOX[0] * w), round(SUIT_BOX[1] * h), round(SUIT_BOX[2] * w), round(SUIT_BOX[3] * h))
-        rgb = np.asarray(im.crop(box).resize(SUIT_SIZE, Image.Resampling.BILINEAR))
-        x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
+        x = self._suit_rgb(image).to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
         p = 0
-        for net in self.suit_nets:
-            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
-                p = p + net(x).float().softmax(1)[0, 1]
+        if self._suit_graphs is not None:
+            for y in self._suit_graphs(x):
+                p = p + y.float().softmax(1)[0, 1]
+        else:
+            for net in self.suit_nets:
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
+                    p = p + net(x).float().softmax(1)[0, 1]
         return SUIT_CLASSES[int(float(p) / len(self.suit_nets) > 0.5)]
 
     @staticmethod
