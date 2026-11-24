@@ -216,6 +216,35 @@ class PhoneNet(nn.Module):
 GRAPH_WARMUP = 1
 
 
+class _PhoneGraphs:
+    """C21: the phone towers captured as CUDA graphs reading one static fp16 1x3x512x512 input (one warm-up pass each on a
+    side stream first). Same kernels on the same input: P(phone), P(happy) bit-identical to eager mode on real 0-29
+    and garage renders 0-29 (s215), towers 47.0 -> 40.2 ms on the fast GPU."""
+
+    def __init__(self, nets):
+        self.x = torch.zeros(1, 3, 512, 512, device="cuda", dtype=torch.half)
+        self.graphs = []
+        with torch.inference_mode():
+            for net in nets:
+                side = torch.cuda.Stream()
+                side.wait_stream(torch.cuda.current_stream())
+                with torch.cuda.stream(side):
+                    net(self.x)
+                torch.cuda.current_stream().wait_stream(side)
+                g = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(g):
+                    y = net(self.x)
+                self.graphs.append((g, y))
+
+    def __call__(self, x):
+        self.x.copy_(x)
+        out = []
+        for g, y in self.graphs:
+            g.replay()
+            out.append(y.float().softmax(-1)[0, :, 1])
+        return out
+
+
 class _GraphNet:
     """C17: a classifier captured once as a CUDA graph (static 1x3x512x512 input) and replayed for every image: the
     same network on the same input, without launching its ~200 kernels one by one from the CPU (renders 0.0177 ->
@@ -305,7 +334,7 @@ class IUTSystem(ISUSystem):
             net = self._new(CropNet)
             net.net.load_state_dict({k: v.float() for k, v in torch.load(w, map_location=self._map).items()})
             self.suit_nets.append(net.to(device).eval())
-        self.phone_nets = []
+        self.phone_nets, self._phone_graphs = [], None
         if phone:
             config = SiglipVisionConfig.from_dict(json.loads(Path(phone_config).read_text()))
             for w in phone:
@@ -400,6 +429,13 @@ class IUTSystem(ISUSystem):
                 print(f"CUDA graphs off ({type(e).__name__}: {e})", flush=True)
                 self.nets = [n.net if isinstance(n, _GraphNet) else n for n in self.nets]
                 torch.cuda.synchronize()
+            if self.phone_nets and self._phone_graphs is None:
+                try:
+                    self._phone_graphs = _PhoneGraphs(self.phone_nets)
+                except Exception as e:  # never fatal: the eager towers give the same answers
+                    print(f"phone CUDA graphs off ({type(e).__name__}: {e})", flush=True)
+                    self._phone_graphs = None
+                    torch.cuda.synchronize()
             gc.unfreeze()
         if self.warm_up:
             self._warm_up()
@@ -497,14 +533,25 @@ class IUTSystem(ISUSystem):
                 p = p + net(x).float().softmax(1)[0, 1]
         return SUIT_CLASSES[int(float(p) / len(self.suit_nets) > 0.5)]
 
-    @torch.inference_mode()
-    def _phone(self, image: Image.Image) -> tuple[str, float]:
-        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD, and their averaged P(happy)."""
+    @staticmethod
+    def _phone_rgb(image: Image.Image) -> torch.Tensor:
+        """The phone towers' 512x512 uint8 input on the CPU (C21: the CPU worker makes it while the classifiers run)."""
         rgb = np.asarray(image.convert("RGB").resize(RENDER_SIZE, Image.Resampling.BILINEAR))
         rgb = np.asarray(Image.fromarray(rgb).resize((512, 512), Image.Resampling.BICUBIC))
-        x = torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None].to(self.device).float() / 255
+        return torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None]
+
+    @torch.inference_mode()
+    def _phone(self, image: Image.Image, rgb=None) -> tuple[str, float]:
+        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD, and their averaged P(happy)."""
+        if rgb is not None:
+            try:
+                rgb = rgb.result()
+            except Exception:  # noqa: BLE001 - made here instead (same input)
+                rgb = None
+        x = (self._phone_rgb(image) if rgb is None else rgb).to(self.device).float() / 255
         x = ((x - 0.5) / 0.5).half()
-        p = sum(net(x).float().softmax(-1)[0, :, 1] for net in self.phone_nets).cpu() / len(self.phone_nets)
+        outs = self._phone_graphs(x) if self._phone_graphs is not None else             [net(x).float().softmax(-1)[0, :, 1] for net in self.phone_nets]
+        p = sum(outs).cpu() / len(self.phone_nets)
         return ("YES" if float(p[0]) > PHONE_THRESHOLD else "NO"), float(p[1])
 
     @torch.inference_mode()
@@ -669,7 +716,9 @@ class IUTSystem(ISUSystem):
     def predict(self, image: Image.Image) -> dict[str, Any]:
         if self.vocabulary is None:
             raise RuntimeError("Prompt not set. Call set_prompt() first.")
-        fut = mix = None
+        fut = mix = rgb = None
+        if self._pool is not None and self.phone_nets and image.size != RENDER_SIZE:  # C21: first in the worker's queue
+            rgb = self._pool.submit(self._phone_rgb, image)
         if self._pool is not None and self.vlm is not None and image.size != RENDER_SIZE:  # C20: a real photo for sure
             fut, mix = self._submit(image, {"driver_phone"} if self.phone_nets else set(), True)
         pred, garage, real = self._classify(image)
@@ -684,7 +733,7 @@ class IUTSystem(ISUSystem):
                 pred["suitcase_pose"] = self._suitcase_pose(image)
             skip, p_happy = set(), None
             if self.phone_nets and real:  # real photos only; garage renders keep Qwen's phone
-                pred["driver_phone"], p_happy = self._phone(image)
+                pred["driver_phone"], p_happy = self._phone(image, rgb)
                 skip.add("driver_phone")
             if self.vlm is not None:
                 pred.update(self._ask_vlm(image, skip, real, fut, mix))
