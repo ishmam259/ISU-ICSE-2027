@@ -115,6 +115,8 @@ VIEWS = {"driver_safety_belt": belt_band}  # feature: what the VLM sees instead 
 # Suitcase pose specialists: crop box (fractions of width, height) and input size, as trained (s77, 2026-11-08).
 SUIT_BOX, SUIT_SIZE, SUIT_CLASSES = (0.15, 0.0, 0.62, 0.55), (256, 176), ("FLAT", "UPWARDS")
 RENDER_SIZE = (960, 540)  # the dataset's renders; the organisers' real photos are 1920x1080
+STRIP_SIZES = {(960, 540), (1920, 1080)}  # C24: sizes whose strip resize is bit-identical to one call
+RESIZE_STRIPS = 3
 # Phone specialists (C8): SigLIP2-so400m-512 vision tower, fine-tuned whole with phone + emotion heads on renders 0-29 and
 # 60-1029 plus real 0-29. Input: the image at 960x540 (bilinear), then 512x512 (bicubic), scaled to [-1, 1]. On real
 # 0-29 with scene folds (6 x 5 photos held out, the held-out scenes' renders left out too), five seeds averaged: phone
@@ -304,10 +306,12 @@ class IUTSystem(ISUSystem):
         # C20: the VLM inputs (CPU: crop, resize, patches, tokens) are prepared in a worker thread while the GPU runs
         # the classifiers, phone towers and suitcase nets; the same tensors as without it, so the same answers
         self.prefetch = prefetch
-        self._pool = None
+        self.suffix_mask = True
+        self._pool = self._rpool = None
         if prefetch:
             from concurrent.futures import ThreadPoolExecutor
             self._pool = ThreadPoolExecutor(1)
+            self._rpool = ThreadPoolExecutor(RESIZE_STRIPS)  # C24
         self.graph_nets = graph_nets and str(device).startswith("cuda")  # C17: classifiers replayed as CUDA graphs
         # C19: with fast_load the state dicts are read straight onto the GPU (no CPU float copies; same values)
         self._map = device if self.fast_load else "cpu"
@@ -461,7 +465,7 @@ class IUTSystem(ISUSystem):
     def _classify(self, image: Image.Image) -> tuple[dict[str, str], bool, bool]:
         """The classifier's answers, whether the scene looks like a garage (the gate's probability >= threshold) and
         whether it looks like a real photo (the real gate's probability >= its threshold)."""
-        rgb = np.asarray(image.convert("RGB").resize(INPUT_SIZE, Image.Resampling.BILINEAR))
+        rgb = self._resize_input(image if image.mode == "RGB" else image.convert("RGB"))
         x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
         probs, feats = None, []
@@ -489,6 +493,20 @@ class IUTSystem(ISUSystem):
             logit = float(np.concatenate(feats) @ np.asarray(self.real_gate["coef"])) + self.real_gate["intercept"]
             real = 1 / (1 + np.exp(-logit)) >= self.real_gate["threshold"]
         return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage, real
+
+    def _resize_input(self, image: Image.Image) -> np.ndarray:
+        """The classifiers' bilinear resize to INPUT_SIZE. C24: for 960x540 and 1920x1080 in RESIZE_STRIPS row strips on
+        threads (PIL lets go of the GIL), each strip the same filter rows as the one call: the scale (1.875, 3.75) and
+        every strip's start are exact in binary, so the pixels are bit-identical (s222: 254 renders and real photos;
+        3.0 -> 1.85 ms on the fast GPU's CPU). Any other size: one call."""
+        if self._rpool is None or image.size not in STRIP_SIZES:
+            return np.asarray(image.resize(INPUT_SIZE, Image.Resampling.BILINEAR))
+        w, h = image.size
+        sy = h / INPUT_SIZE[1]
+        cuts = [INPUT_SIZE[1] * j // RESIZE_STRIPS for j in range(RESIZE_STRIPS + 1)]
+        jobs = [self._rpool.submit(image.resize, (INPUT_SIZE[0], b - a), Image.Resampling.BILINEAR, (0, a * sy, w, b * sy))
+                for a, b in zip(cuts, cuts[1:])]
+        return np.concatenate([np.asarray(j.result()) for j in jobs])
 
     def _b17_sure(self, probs, feats) -> dict[str, str] | None:
         """C14: the b17 three's answers if they alone are sure about an outdoor render, else None (run the rest)."""
@@ -633,7 +651,11 @@ class IUTSystem(ISUSystem):
         out = {}
         for k in features:
             length = xs[k]["input_ids"].shape[1]
-            logits = vlm(input_ids=xs[k]["input_ids"][:, n:], attention_mask=xs[k]["attention_mask"],
+            mask = xs[k]["attention_mask"]
+            if self.suffix_mask and bool(mask.all()):  # C22: the causal mask transformers would build (vmap on the
+                # CPU, ~5 ms a call): suffix token i sees cache positions 0..n+i; a 4-D mask is passed through as is
+                mask = torch.ones(length - n, length, dtype=torch.bool, device=self.device).tril(n)[None, None]
+            logits = vlm(input_ids=xs[k]["input_ids"][:, n:], attention_mask=mask,
                          position_ids=pos[k][..., n:], past_key_values=cache,
                          cache_position=torch.arange(n, length, device=self.device), use_cache=True,
                          logits_to_keep=1).logits[0, -1].float()
