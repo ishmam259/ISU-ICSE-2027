@@ -379,6 +379,21 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C20-C26: exact speed-ups of predict (2026-11-24, `iut_system.py`, `prefetch=True` in `submission/system.py`).** A CPU
+worker prepares each question group's VLM inputs, rope position ids, shared prefix and mask check while the GPU runs the
+classifiers and earlier groups (C20, C25); the phone towers and the suitcase-pose specialists run as CUDA graphs (C21,
+C26); the shared-prefix suffix calls get the causal mask prebuilt (C22); the classifiers' resize runs in 3 row strips on
+threads for 960x540 and 1920x1080 inputs (C24); each group's margins are read back once (C25). Everything checked is
+bit-identical (margins, pixels, net outputs), and the answers are identical to C19 on 545 images (real 0-29, garage
+renders 0-29, renders 60-1029 every 2nd). Fast GPU: real photos 366 -> 235 ms, garage renders 269 -> 198 ms, outdoor
+renders 10.5 -> 9.1 ms. Kit evaluator on the built folder, 4 CPU cores: 21,046/21,046, predictions identical to C19 on
+all 1,030 scenes, 0.029 -> 0.022 s/scene. Rejected: a CUDA graph for the classifier's last step (0.08 ms), two CPU
+workers, the suitcase crop in the worker (no faster).
+**C26 official result (kit `d17e28a`, 2026-11-24): 10,749 of 10,749, all 530 scenes exact, latency 0.0642 s/image
+(C19 0.0740, C18 0.0704), whole run 86.7 s, 0.164 s per scene** (C19 re-run `8de715d`: 76.3 s, 0.144). The per-image
+latency is our best so far; the time outside predict grew from about 37 s to 53 s (the extra graph captures and thread
+pools at start-up, plus runner noise). The site orders Track B by accuracy, then by the newest entry.
+
 **C19: faster start-up, every weight and graph output bit-identical (2026-11-12).** The classifier and tower state
 dicts are read straight onto the GPU (no CPU float copies), each classifier gets one warm-up pass before its CUDA graph
 is captured instead of three (`GRAPH_WARMUP`), Python's garbage collector is frozen during capture, and the page-cache

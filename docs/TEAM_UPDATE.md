@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-24)
 
+## Farhan (FYI, no tasks): Track B C26, faster predict with the same answers (2026-11-24)
+
+Nothing for you to do here.
+
+- **What:** exact speed-ups in `track_b/iut_system.py` (C20-C26): a CPU worker prepares the VLM inputs while the GPU
+  runs, the phone and suitcase nets run as CUDA graphs, the causal mask is prebuilt, the resize runs on threads. Answers
+  identical to C19 on 545 images; kit evaluator 21,046/21,046 with predictions identical to C19 on all 1,030 scenes.
+  Details in `track_b/README.md`.
+- **Official (kit `d17e28a`):** 10,749/10,749, latency 0.0642 s/image (C19 0.0740), whole run 0.164 s/scene (C19
+  re-run 0.144: start-up got slower). The site lists Track B by accuracy, then newest, so we are listed 1st.
+- **Repo:** branch `c20-prefetch` is merged into `main`.
+
 ## Farhan (FYI, no tasks): Track A precomputed perturbation instead of the per-scene attack (2026-11-24)
 
 Nothing for you to do here.
