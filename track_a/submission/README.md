@@ -453,3 +453,34 @@ Official (`3e375d4`, withheld 30-59, L4, evaluator `2c0e786`): **23/30** (70/285
 failures than `529da88` (26/30) although every scene had verified on our GPU: a flip found by the top-up stops just past
 the decision boundary, and the L4's numerics (bf16, other kernels) can push it back. Next: test the flips under other
 numerics (eager attention, fp16, fp32) as a proxy, and keep stepping past the first verified point.
+
+### Sturdier flips (2026-11-26, night, kit `96612fb`)
+
+Why `3e375d4` lost 7 scenes: (1) a YES caused by the field alone was trusted, and its logit gap over NO was tiny (about
++-0.1); re-asking Qwen on our held-out outputs with eager attention / fp16 / fp32 flipped exactly those scenes back; (2) the
+20 s budget is wall-clock, and the evaluation GPU is about 2.3x slower than ours, so the 6 of 30 top-ups that took more
+than about 8.7 s here were cut before they verified. Top-up flips (checked at gap > 1) held under every other numeric
+setting.
+
+Changes: `ATTACK_PRE_MARGIN = 1.0` (a field-alone YES is kept only if its gap over NO exceeds 1, else topped up),
+`ATTACK_CKPT = False` (no gradient checkpointing in the top-up: 10.1 -> 6.0 s/scene held out, peak 16.5 GB),
+`ATTACK_BUDGET_S = 45`, field eps 3 (`weights/uap_first30corr_j3_eps3_s8_i160.npy`, sha256 `184ca71b...f453`).
+
+Held out on 0-29 (fields fitted on the other half), answers that still fail under bf16-sdpa / bf16-eager / fp16 / fp32:
+
+| Variant | Failures (new rule) | Robust | KID | FID | s/scene (fast GPU) |
+|---|---|---|---|---|---|
+| eps 5, as `3e375d4` (no ckpt) | 30/30 | 30/27/28/28 | 0.133 | 140.4 | 4.3 |
+| eps 3, no pre-margin | 30/30 | 30/28/30/30 | 0.131 | 138.5 | 6.0 |
+| **eps 3 + pre-margin 1** | **30/30** | **30/30/29/30** | 0.129 | 137.5 | 6.1 |
+| eps 3, top-up margin 3 / 6 | 22/30, 17/30 | | | | 14.0 (budget runs out) |
+| eps 3, step size 1.0 | 29/30 | | 0.135 | 140.9 | 11.0 |
+
+In-sample kit check of the folder (`translate_cli` + `evaluator_cli`, field fitted on all 30): 30/30 under both rules,
+30/30 verified, 0 fallbacks, 150 s for 30 scenes including model loading; KID 0.130, FID 139.0, LBP 0.903, VGG 0.629, SSIM
+0.578, MSE 1485; highest SSIM against any real photo 0.646.
+
+Board simulation (our `lbsim.py`, Pareto over every entry): at 30/30 with this realism, an entry slower than about 7 s/scene
+on L4 is dominated by no-27's 8a1d0bb (6.96 s, higher realism), so the best realistic outcome of this push is information
+(do the sturdier flips hold on L4?); the rank moves only with a realism gain in the generator itself (top entries: KID
+about 0.116, LBP about 0.93; ours 0.144, 0.90).

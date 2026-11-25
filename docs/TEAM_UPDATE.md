@@ -1,5 +1,19 @@
 # Team update: Ishmam (updated 2026-11-26)
 
+## Farhan (FYI, no tasks): Track A sturdier flips (2026-11-26, early morning)
+
+Nothing for you to do here.
+
+- **What:** `3e375d4` lost 7 withheld scenes because (1) a YES from the field alone was trusted although it was shallow, and
+  (2) the 20 s top-up budget ran out on the slower evaluation GPU. Now a field-alone YES must lead NO by a logit gap of 1
+  (else it is topped up), the budget is 45 s, the top-up runs without gradient checkpointing (~40% faster), field eps 3.
+- **Held out on 0-29:** 30/30, and 119/120 answers unchanged when Qwen runs with eager attention / fp16 / fp32 (the old
+  eps 5 setup: 113/120). In-sample kit check 30/30, KID 0.130.
+- **Kit:** `96612fb` pushed to `team-3-track-a` at about 04:40 BDT on 26 Nov (third evaluation in 24 h).
+- **Rank:** even at 30/30 this should not beat `a09e68a` (rank 4): slower than about 7 s/scene, an entry with our realism is
+  dominated by no-27. The real gap is generator realism (KID 0.144 vs about 0.116 for the top teams). Details in
+  `track_a/submission/README.md`.
+
 ## Farhan (FYI, no tasks): Track A hybrid field + run-time check (2026-11-26, night)
 
 Nothing for you to do here.

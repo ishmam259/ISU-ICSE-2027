@@ -52,9 +52,10 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True, pre_margin=None):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
+        self.pre_margin = pre_margin  # hybrid: None = trust a YES from the field alone; a number = accept it only above this logit gap
         self.lr, self.ckpt = float(lr), bool(ckpt)  # hybrid top-up: step size (pixel units per signed-gradient step), gradient checkpointing on/off
         self.scale = int(scale)  # >1: the perturbation lives on a grid `scale` times coarser, upsampled bilinearly (smooth)
         self.shrink = tuple(shrink)  # after a verified attack, try these multiples of the perturbation (ascending)
@@ -251,17 +252,27 @@ class QwenAttack:
             y0 = self._round(x, field())
         raw = self.answer(y0, max_new_tokens)  # greedy: a shorter max_new_tokens gives a prefix of the same answer
         info = {"steps": 0, "checks": 0, "verified": False, "pre": False}
-        if any(self._value(raw, k) == "YES" for k in allowed):
-            info.update(pre=True, verified=True, seconds=round(time.perf_counter() - started, 2))
-            return y0, info
-        keys = [k for k in SAFE if k in allowed]
-        t, flipped = raw, []
-        for k in keys:
-            if len(flipped) >= self.keys:
-                break
-            pat = re.compile(r'("%s"\s*:\s*\[?\s*")NO(")' % re.escape(k))
-            if pat.search(t):
-                t = pat.sub(r"\1YES\2", t, count=1); flipped.append(k)
+        pre_keys = [k for k in allowed if self._value(raw, k) == "YES"]
+        base = raw
+        if pre_keys:
+            info["pre"] = True
+            if self.pre_margin is None:
+                info.update(verified=True, seconds=round(time.perf_counter() - started, 2))
+                return y0, info
+            # 2026-11-26: a YES from the field alone can be shallow and flip back under other numerics (other GPUs);
+            # measure its logit gap against the same answer with NO there, and top it up when the gap is small.
+            t, flipped = raw, pre_keys
+            for k in pre_keys:
+                base = re.sub(r'("%s"\s*:\s*\[?\s*")YES(")' % re.escape(k), r"\1NO\2", base, count=1)
+        else:
+            keys = [k for k in SAFE if k in allowed]
+            t, flipped = raw, []
+            for k in keys:
+                if len(flipped) >= self.keys:
+                    break
+                pat = re.compile(r'("%s"\s*:\s*\[?\s*")NO(")' % re.escape(k))
+                if pat.search(t):
+                    t = pat.sub(r"\1YES\2", t, count=1); flipped.append(k)
         info["flipped"] = flipped
         if not flipped:
             info["seconds"] = round(time.perf_counter() - started, 2)
@@ -269,7 +280,7 @@ class QwenAttack:
         text = self._text(y0)
         n_prompt = self.processor(text=[text], images=[y0], return_tensors="pt")["input_ids"].shape[1]
         inp = self.processor(text=[text + t + "<|im_end|>"], images=[y0], return_tensors="pt").to(self.device)
-        oi = self.processor(text=[text + raw + "<|im_end|>"], images=[y0], return_tensors="pt")["input_ids"][0].to(self.device)
+        oi = self.processor(text=[text + base + "<|im_end|>"], images=[y0], return_tensors="pt")["input_ids"][0].to(self.device)
         ti = inp["input_ids"][0]
         if len(ti) != len(oi):
             info["seconds"] = round(time.perf_counter() - started, 2)
@@ -294,7 +305,13 @@ class QwenAttack:
                     other = lg.clone(); other.scatter_(1, ti[dpos][:, None], -1e9)
                     gap = float((tl - other.max(1).values).max())
                 left = self.budget_s - (time.perf_counter() - started)
-                if gap > self.margin and info["steps"] >= next_check and left > check_s + 1:
+                if info["pre"] and info["steps"] == 0:
+                    info["pre_gap"] = round(gap, 2)
+                    if gap > self.pre_margin:
+                        info["verified"] = True
+                        break
+                thr = max(self.margin, self.pre_margin) if info["pre"] else self.margin
+                if gap > thr and info["steps"] >= next_check and left > check_s + 1:
                     with torch.no_grad():
                         cand = self._round(x, field())
                     tc = time.perf_counter()

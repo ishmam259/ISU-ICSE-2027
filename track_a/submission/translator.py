@@ -53,8 +53,8 @@ SEED = 0
 LIGHT_GAIN = 1.2  # R1 (2026-10-31): cabin 1.2x brighter, closer to the real photos' histogram
 BELT_GUARD = 1.6  # 2026-10-31: a belt that turns invisible (Farhan's check) is made again at this light; never in 0-29
 ATTACK_ENV = "GARAGE"  # 2026-11-12: the paired (real-photo) scenes are the garage scenes; the other 1,000 skip the attack
-UAP = "uap_first30corr_j3_eps5_s8_i160.npy"  # 2026-11-26: texture-masked (JND below), eps 5, 160 sign steps on all 30
-#   corrected outputs, topped up at run time by the Qwen check (HYBRID); 529da88: uap_first30corr_j3_eps7_s8_i240.npy (eps 7,
+UAP = "uap_first30corr_j3_eps3_s8_i160.npy"  # 2026-11-26 (night): texture-masked (JND below), eps 3, 160 sign steps on all 30
+#   corrected outputs, topped up at run time by the Qwen check (HYBRID); 3e375d4: uap_first30corr_j3_eps5_s8_i160.npy (eps 5); 529da88: uap_first30corr_j3_eps7_s8_i240.npy (eps 7,
 #   240 steps, no check); a09e68a: uap_first30corr_eps5_s8_i160.npy (unmasked, eps 5, 160 steps). 2026-11-24: one precomputed appearance-only perturbation for every garage scene
 #   (fitted on scenes 0-29), in place of the per-scene Qwen attack (qwen_attack.py, used until a8de16c), which needed ~49 s a
 #   scene on the evaluation GPU; this needs no model at run time. The file holds the coarse grid; it is upsampled
@@ -70,10 +70,13 @@ HYBRID = True  # 2026-11-26: run-time check on top of the precomputed field (qwe
 #   the field (masked, |d| <= ATTACK_EPS), checked with Qwen's greedy answer, within ATTACK_BUDGET_S from the start of
 #   translate. With HYBRID = False the field alone is added (no model at run time, as in 529da88).
 ATTACK_EPS = 7.0
-ATTACK_BUDGET_S = 20.0
+ATTACK_BUDGET_S = 45.0  # 2026-11-26: was 20 s (3e375d4); the evaluation GPU is ~2.3x slower than ours, so 20 s cut 6 of 30 top-ups before they verified
 ATTACK_MARGIN = 1.0
 ATTACK_CHECK_SLACK = 16
 ATTACK_PRE_TOKENS = 150  # 2026-11-26: the first answer stops after the presence features (about 141 of 188 tokens); greedy, so same verdict
+ATTACK_PRE_MARGIN = 1.0  # 2026-11-26: a YES from the field alone is kept only if its logit gap over NO exceeds this, else topped up
+#   (3e375d4 trusted it; such shallow YESes flipped back under other numerics: eager attention / fp16 / fp32)
+ATTACK_CKPT = False  # 2026-11-26: no gradient checkpointing in the top-up steps (10.1 -> 6.0 s/scene held out, peak 16.5 GB)
 CORR = "corr_luma_first30_k12.npy"  # 2026-11-24: universal correction toward the real photos for the garage scenes: the mean
 #   (real - ours) over scenes 0-29 (real photo resized to 960x540), averaged over 12x12-pixel cells, upsampled bilinearly,
 #   BT.601 luma only (the colour part left ghosts); added at CORR_STRENGTH before the perturbation. Held out on 0-29 (each
@@ -120,7 +123,8 @@ class IUTTranslator(Translator):
         self.corr_map = np.load(WEIGHTS / CORR).astype(np.float32)  # (540, 960) luma map, added to R, G and B
         self.corr = {}  # CORR_STRENGTH x map per image size
         self.attack = (QwenAttack(device, eps=ATTACK_EPS, margin=ATTACK_MARGIN, budget_s=ATTACK_BUDGET_S, scale=8,
-                                  check_slack=ATTACK_CHECK_SLACK) if HYBRID else None)
+                                  check_slack=ATTACK_CHECK_SLACK, ckpt=ATTACK_CKPT, pre_margin=ATTACK_PRE_MARGIN)
+                       if HYBRID else None)
 
     def decode(self, label, segmentation):
         """Class ids from the instance_seg image: exact legend colours, or the masks_v2 decoder for the old format."""
