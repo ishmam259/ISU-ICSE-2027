@@ -8,9 +8,9 @@ Our team, IUT\_event\_horizon, entered both tracks. This paper describes what we
 
 \paragraph{Contributions.}
 \begin{itemize}
-	\item A layered, appearance-only Track~A generator that combines a camera model fitted on real photographs, a distilled diffusion-plus-GAN student, label-aware shirt and light changes with copy-back of protected regions, and an optional smooth, bounded perturbation (Section~\ref{sec:method-a}).
+	\item A layered, appearance-only Track~A generator that combines a camera model fitted on real photographs, a distilled diffusion-plus-GAN student, label-aware shirt and light changes with copy-back of protected regions, and a texture-masked, bounded perturbation with a run-time check (Section~\ref{sec:method-a}).
 	\item An evaluation protocol that does not rely on the official structural score alone: a stricter in-house mask-based validity check, a panel of 19 VLMs from more than five model families as stand-ins for the unseen industrial system, and a held-out discipline that fits every learned component on scenes 0--29 only (Section~\ref{sec:protocol}).
-	\item Official results on 30 withheld scenes for 7 successive Track~A variants, including negative results (Section~\ref{sec:results-a}).
+	\item Official results on 30 withheld scenes for ten successive Track~A variants, including negative results and the realism cost of each step (Section~\ref{sec:results-a}).
 	\item A Track~B system that combines a ConvNeXt ensemble with a small VLM for hard questions and reaches 99.98\% feature accuracy at 0.064~s per image (Sections~\ref{sec:method-b} and~\ref{sec:results-b}).
 \end{itemize}
 
