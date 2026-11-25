@@ -447,3 +447,9 @@ Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-s
 under both rules**, 29 scenes pass on the field alone, 112 s for 30 scenes including model loading, no fallbacks; KID
 0.128, FID 136.9, LBP 0.894, VGG 0.608, SSIM 0.576, MSE 1486 (`529da88` in-sample: KID 0.131, FID 139.2, LBP 0.885, VGG
 0.613); highest SSIM against any real photo 0.646. The 1,000 non-garage scenes are unchanged.
+
+Official (`3e375d4`, withheld 30-59, L4, evaluator `2c0e786`): **23/30** (70/285 features), KID 0.144, FID 151.3, LBP
+0.901, SSIM 0.553, MSE 1777, VGG 0.667, SAM matched IoU 0.676, **14.08 s/scene** (about 2.3x our held-out time). Fewer
+failures than `529da88` (26/30) although every scene had verified on our GPU: a flip found by the top-up stops just past
+the decision boundary, and the L4's numerics (bf16, other kernels) can push it back. Next: test the flips under other
+numerics (eager attention, fp16, fp32) as a proxy, and keep stepping past the first verified point.

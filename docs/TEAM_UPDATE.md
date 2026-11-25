@@ -11,6 +11,8 @@ Nothing for you to do here.
 - **Held out on 0-29:** 30/30 under the new rule (field alone 19/30), KID 0.134, 6 s/scene on the fast GPU. In-sample kit
   check: 30/30, KID 0.131 -> 0.128, FID 139.2 -> 136.9.
 - **Kit:** `3e375d4` pushed to `team-3-track-a` at 01:05 BDT on 26 Nov.
+- **Official (02:30 BDT):** 23/30, KID 0.144, 14.1 s/scene on L4. Worse than `529da88` (26/30): the flips verified on our
+  GPU are too shallow and some revert on the L4. Our best entry stays `a09e68a` (30/30, rank 4). Working on deeper flips.
 
 ## Farhan (FYI, no tasks): Track A texture-masked perturbation (2026-11-25, evening)
 

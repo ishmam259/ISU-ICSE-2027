@@ -52,9 +52,10 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
+        self.lr, self.ckpt = float(lr), bool(ckpt)  # hybrid top-up: step size (pixel units per signed-gradient step), gradient checkpointing on/off
         self.scale = int(scale)  # >1: the perturbation lives on a grid `scale` times coarser, upsampled bilinearly (smooth)
         self.shrink = tuple(shrink)  # after a verified attack, try these multiples of the perturbation (ascending)
         self.shrink_safety = int(shrink_safety)
@@ -97,6 +98,11 @@ class QwenAttack:
             if m and m.group(1).upper() == "YES":
                 return True
         return False
+
+    @staticmethod
+    def _value(text, key):
+        m = re.search(r'"%s"\s*:\s*\[?\s*"([^"]*)"' % re.escape(key), text)
+        return m.group(1).upper() if m else None
 
     @staticmethod
     def parse(raw):
@@ -243,10 +249,9 @@ class QwenAttack:
         field = lambda: F.interpolate(z[None], size=(H, W), mode="bilinear", align_corners=False)[0] * mask  # noqa: E731
         with torch.no_grad():
             y0 = self._round(x, field())
-        raw = self.answer(y0, max_new_tokens)
+        raw = self.answer(y0, max_new_tokens)  # greedy: a shorter max_new_tokens gives a prefix of the same answer
         info = {"steps": 0, "checks": 0, "verified": False, "pre": False}
-        vals = self.parse(raw)
-        if any(vals.get(k) == "YES" for k in allowed):
+        if any(self._value(raw, k) == "YES" for k in allowed):
             info.update(pre=True, verified=True, seconds=round(time.perf_counter() - started, 2))
             return y0, info
         keys = [k for k in SAFE if k in allowed]
@@ -273,7 +278,8 @@ class QwenAttack:
         n_check = int(dpos.max()) - n_prompt + 1 + self.check_slack
         labels = inp["input_ids"].clone(); labels[:, :n_prompt] = -100
         thw = inp["image_grid_thw"][0]
-        self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        if self.ckpt:
+            self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         self.model.train(); self._cache(False)
         step_s, check_s, next_check, best = 0.0, 0.0, 0, y0
         try:
@@ -294,7 +300,8 @@ class QwenAttack:
                     tc = time.perf_counter()
                     yes = self.says_yes(cand, flipped, n_check); info["checks"] += 1
                     check_s = time.perf_counter() - tc
-                    self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+                    if self.ckpt:
+                        self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
                     self.model.train(); self._cache(False)
                     if yes:
                         info["verified"], best = True, cand
@@ -304,7 +311,7 @@ class QwenAttack:
                     break
                 (F.cross_entropy(lg, ti[dpos]) + 0.2 * out.loss).backward()
                 with torch.no_grad():
-                    z -= 0.5 * z.grad.sign()
+                    z -= self.lr * z.grad.sign()
                     z.clamp_(-self.eps, self.eps)
                 z.grad = None
                 info["steps"] += 1

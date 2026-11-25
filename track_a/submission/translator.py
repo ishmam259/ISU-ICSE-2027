@@ -73,6 +73,7 @@ ATTACK_EPS = 7.0
 ATTACK_BUDGET_S = 20.0
 ATTACK_MARGIN = 1.0
 ATTACK_CHECK_SLACK = 16
+ATTACK_PRE_TOKENS = 150  # 2026-11-26: the first answer stops after the presence features (about 141 of 188 tokens); greedy, so same verdict
 CORR = "corr_luma_first30_k12.npy"  # 2026-11-24: universal correction toward the real photos for the garage scenes: the mean
 #   (real - ours) over scenes 0-29 (real photo resized to 960x540), averaged over 12x12-pixel cells, upsampled bilinearly,
 #   BT.601 luma only (the colour part left ghosts); added at CORR_STRENGTH before the perturbation. Held out on 0-29 (each
@@ -186,7 +187,7 @@ class IUTTranslator(Translator):
         if not allowed:
             return Image.fromarray(y)
         try:
-            out, info = self.attack.hybrid(image, self.uap_grid, m, allowed, started)
+            out, info = self.attack.hybrid(image, self.uap_grid, m, allowed, started, ATTACK_PRE_TOKENS)
             print(f"IUTTranslator hybrid: {json.dumps(info)}", file=sys.stderr, flush=True)
             return out
         except Exception as e:  # noqa: BLE001
