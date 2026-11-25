@@ -52,9 +52,10 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True, pre_margin=None):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True, pre_margin=None, chroma=False):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
+        self.chroma = bool(chroma)  # hybrid: perturb colour only (luma part removed)
         self.pre_margin = pre_margin  # hybrid: None = trust a YES from the field alone; a number = accept it only above this logit gap
         self.lr, self.ckpt = float(lr), bool(ckpt)  # hybrid top-up: step size (pixel units per signed-gradient step), gradient checkpointing on/off
         self.scale = int(scale)  # >1: the perturbation lives on a grid `scale` times coarser, upsampled bilinearly (smooth)
@@ -247,7 +248,13 @@ class QwenAttack:
         x = torch.tensor(np.asarray(image.convert("RGB")), dtype=torch.float32, device=self.device).permute(2, 0, 1)
         H, W = x.shape[1:]
         z = z0.detach().clone().to(self.device).requires_grad_(True)
-        field = lambda: F.interpolate(z[None], size=(H, W), mode="bilinear", align_corners=False)[0] * mask  # noqa: E731
+        lw = torch.tensor([0.299, 0.587, 0.114], device=self.device)[:, None, None]
+
+        def field():
+            f = F.interpolate(z[None], size=(H, W), mode="bilinear", align_corners=False)[0] * mask
+            if self.chroma:  # 2026-11-26: colour only: remove the BT.601 luma part, so grey-level texture (LBP) is untouched
+                f = f - (f * lw).sum(0, keepdim=True)
+            return f
         with torch.no_grad():
             y0 = self._round(x, field())
         raw = self.answer(y0, max_new_tokens)  # greedy: a shorter max_new_tokens gives a prefix of the same answer

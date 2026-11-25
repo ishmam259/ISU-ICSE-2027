@@ -484,3 +484,9 @@ Board simulation (our `lbsim.py`, Pareto over every entry): at 30/30 with this r
 on L4 is dominated by no-27's 8a1d0bb (6.96 s, higher realism), so the best realistic outcome of this push is information
 (do the sturdier flips hold on L4?); the rank moves only with a realism gain in the generator itself (top entries: KID
 about 0.116, LBP about 0.93; ours 0.144, 0.90).
+
+Official (`96612fb`, withheld 30-59, L4, evaluator `2c0e786`): **30/30**, feature diversity 0.234, KID 0.140, FID 149.1,
+LBP 0.906, SSIM 0.554, MSE 1775, VGG 0.685, **17.99 s/scene**, 0 timeouts. The sturdier flips hold on the L4. Board
+simulation: realism normalised over all entries 0.831; the entry is dominated only by team-36's `26a95dd` (17.09 s, 0.842).
+The same metrics under 17.09 s/scene would rank 1st, so the next step is speed with identical outputs (the total includes
+model loading, divided over the 30 scenes).

@@ -10,6 +10,8 @@ Nothing for you to do here.
 - **Held out on 0-29:** 30/30, and 119/120 answers unchanged when Qwen runs with eager attention / fp16 / fp32 (the old
   eps 5 setup: 113/120). In-sample kit check 30/30, KID 0.130.
 - **Kit:** `96612fb` pushed to `team-3-track-a` at about 04:40 BDT on 26 Nov (third evaluation in 24 h).
+- **Official (05:00 BDT):** 30/30, KID 0.140, 17.99 s/scene. Only team-36's `26a95dd` (17.09 s, slightly better realism)
+  dominates it; about 1 s/scene faster would put us 1st. Working on speed.
 - **Rank:** even at 30/30 this should not beat `a09e68a` (rank 4): slower than about 7 s/scene, an entry with our realism is
   dominated by no-27. The real gap is generator realism (KID 0.144 vs about 0.116 for the top teams). Details in
   `track_a/submission/README.md`.
