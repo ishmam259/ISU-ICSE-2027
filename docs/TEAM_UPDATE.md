@@ -1,4 +1,16 @@
-# Team update: Ishmam (updated 2026-11-25)
+# Team update: Ishmam (updated 2026-11-26)
+
+## Farhan (FYI, no tasks): Track A hybrid field + run-time check (2026-11-26, night)
+
+Nothing for you to do here.
+
+- **What:** the translator adds a texture-masked field (eps 5) and asks Qwen once; if no failure, a few gradient steps top
+  it up (eps 7, 20 s budget). Details in `track_a/submission/README.md`.
+- **Why:** `529da88` scored 26/30 officially (KID 0.148): a fixed field misses withheld scenes. The check makes the failure
+  per scene instead of hoped-for.
+- **Held out on 0-29:** 30/30 under the new rule (field alone 19/30), KID 0.134, 6 s/scene on the fast GPU. In-sample kit
+  check: 30/30, KID 0.131 -> 0.128, FID 139.2 -> 136.9.
+- **Kit:** `3e375d4` pushed to `team-3-track-a` at 01:05 BDT on 26 Nov.
 
 ## Farhan (FYI, no tasks): Track A texture-masked perturbation (2026-11-25, evening)
 

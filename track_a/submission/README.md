@@ -414,3 +414,36 @@ Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-s
 s/scene on the fast GPU, no fallbacks, outputs bit-identical to the offline construction (corrected image + masked field);
 KID 0.131, FID 139.2, LBP 0.885, SSIM 0.574, MSE 1487 (`a09e68a` in-sample: KID 0.153, FID 146.9, LBP 0.860); highest SSIM
 against any real photo 0.645. Board what-if in-sample: realism 0.708 → 0.807.
+
+**Official (`529da88`, organisers' runner, new failure rule):** 26/30 scenes, 72/285 features, KID 0.148, FID 154.3, LBP
+0.893, SSIM 0.5505, MSE 1776, VGG 0.675, SAM IoU 0.645, 0.708 s/scene; realism on our re-ranking 0.731. The field alone
+lost four withheld scenes, and both the held-out failure count (28) and the realism what-if (0.764) were optimistic.
+
+### Hybrid: precomputed field + run-time check (2026-11-26, kit `3e375d4`)
+
+A fixed field cannot be sure to cause a failure on a scene it was not fitted on, so the translator now checks. For each
+garage scene, `qwen_attack.QwenAttack.hybrid` adds the masked field (eps 5, 160 steps, `weights/uap_first30corr_j3_eps5_s8_i160.npy`,
+sha256 `8516404b...`) and asks Qwen2.5-VL-3B (the reference VLM, revision pinned, weights baked into the image) the
+evaluator's question once. If a presence feature whose label is NO already reads YES, that image is returned. Otherwise
+the field is the starting point for a few signed-gradient steps (same grid, same texture mask, |field| <= 7/255) toward
+Qwen's own answer with up to two such features switched to YES, verified on the rounded image within a 20 s budget; if
+nothing verifies, image + field is returned. Constants: `translator.HYBRID`, `ATTACK_EPS`, `ATTACK_BUDGET_S`,
+`ATTACK_MARGIN`, `ATTACK_CHECK_SLACK`.
+
+Bug fixed on the way: the fallback feature list in `qwen_attack.py` (used when the kit's `track_a_metrics` is not
+importable) was the old 12-feature list with UNKNOWN; Qwen then answered UNKNOWN to everything and the check never ran. It
+now equals the kit's `TRACK_A_FEATURE_VALUES`.
+
+Held out on 0-29 (fields fitted on the other half, kit evaluator, failures under the old / new rule):
+
+| Variant | Failures | KID | FID | LBP | s/scene (fast GPU) |
+|---|---|---|---|---|---|
+| masked eps 5 field alone | 25 / 19 | 0.132 | 139.4 | 0.894 | |
+| **field + check (hybrid)** | **30 / 30** | 0.1335 | 140.4 | 0.893 | 6.1 mean, 12.5 max |
+
+12 of 30 scenes passed on the field alone; the other 18 verified after 6-17 steps.
+
+Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-sample, field fitted on all 30): **30/30
+under both rules**, 29 scenes pass on the field alone, 112 s for 30 scenes including model loading, no fallbacks; KID
+0.128, FID 136.9, LBP 0.894, VGG 0.608, SSIM 0.576, MSE 1486 (`529da88` in-sample: KID 0.131, FID 139.2, LBP 0.885, VGG
+0.613); highest SSIM against any real photo 0.646. The 1,000 non-garage scenes are unchanged.

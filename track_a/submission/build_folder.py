@@ -27,8 +27,10 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     # 160 sign steps), 2026-11-24 (f05710b: uap_first30_eps5_s8.npy, sha256 de653f5e...86c5, 80 steps without the
     # correction; 50b6c4a: uap_first30_eps4_s8.npy, sha256 92b50dd8...1633)
     # 2026-11-25: the same kind of field fitted with texture masking (translator.JND = 3), eps 7, 240 sign steps (a09e68a:
-    # uap_first30corr_eps5_s8_i160.npy, sha256 a040b59e...8770, unmasked eps 5, 160 steps)
-    "uap_first30corr_j3_eps7_s8_i240.npy": "c7218b27900431cab453f30b2df8c92a0c441ea6935b230945baae2ce95fb883",
+    # uap_first30corr_eps5_s8_i160.npy, sha256 a040b59e...8770, unmasked eps 5, 160 steps; 529da88:
+    # uap_first30corr_j3_eps7_s8_i240.npy, sha256 c7218b27...b883, masked eps 7, 240 steps)
+    # 2026-11-26: masked field at eps 5, 160 sign steps, topped up at run time by the Qwen check (translator.HYBRID)
+    "uap_first30corr_j3_eps5_s8_i160.npy": "8516404bed5d10777fe8efaf00814097898f5728d2a20207ab0e47a263c16383",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 
@@ -46,7 +48,7 @@ def main():
         shutil.rmtree(a.out)
     (a.out / "sim2real").mkdir(parents=True)
     (a.out / "weights").mkdir()
-    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py"):  # qwen_attack.py/fit_uap.py only make the perturbation
+    for f in ("translator.py", "Dockerfile", "seg_decode_rt.py", "qwen_attack.py"):  # fit_uap.py only makes the field
         shutil.copy(HERE / f, a.out / f)
     shutil.copytree(HERE / "assets", a.out / "assets")
     for f in SIM2REAL:

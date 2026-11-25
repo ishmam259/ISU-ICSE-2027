@@ -32,13 +32,14 @@ SAFE = ["passenger_codriver", "passenger_rear_seat_left", "passenger_rear_seat_r
         "colacan_codriver_seat", "colabottle_codriver_seat", "suitcase"]
 
 # Fallback copy of track_a_metrics.TRACK_A_FEATURE_VALUES (used only if the kit module is not importable).
-_VALUES = {
-    "driver_phone": ["NO", "UNKNOWN", "YES"], "driver_safety_belt": ["NO", "UNKNOWN", "YES"],
-    "passenger_codriver": ["NO", "UNKNOWN", "YES"], "codriver_safety_belt": ["NO", "UNKNOWN", "YES"],
-    "passenger_rear_seat_left": ["NO", "UNKNOWN", "YES"], "passenger_rear_left_safety_belt": ["NO", "UNKNOWN", "YES"],
-    "passenger_rear_seat_right": ["NO", "UNKNOWN", "YES"], "passenger_rear_right_safety_belt": ["NO", "UNKNOWN", "YES"],
-    "phone_codriver_seat": ["NO", "UNKNOWN", "YES"], "colabottle_codriver_seat": ["NO", "UNKNOWN", "YES"],
-    "colacan_codriver_seat": ["NO", "UNKNOWN", "YES"], "suitcase": ["NO", "UNKNOWN", "YES"],
+_VALUES = {  # = the kit's TRACK_A_FEATURE_VALUES (evaluator 2c0e786); used when track_a_metrics is not importable
+    "driver_phone": ["NO", "YES"], "driver_safety_belt": ["NO", "YES"], "passenger_codriver": ["NO", "YES"],
+    "codriver_safety_belt": ["NO", "YES"], "passenger_rear_seat_left": ["NO", "YES"],
+    "passenger_rear_left_safety_belt": ["NO", "YES"], "passenger_rear_seat_right": ["NO", "YES"],
+    "passenger_rear_right_safety_belt": ["NO", "YES"], "phone_codriver_seat": ["NO", "YES"],
+    "colabottle_codriver_seat": ["NO", "YES"], "colacan_codriver_seat": ["NO", "YES"], "suitcase": ["NO", "YES"],
+    "suitcase_location": ["CO_DRIVER_SEAT", "REAR_SEAT"], "suitcase_pose": ["FLAT", "UPWARDS"], "baby_seat": ["NO", "YES"],
+    "baby_seat_orientation": ["FRONT_FACING", "REAR_FACING"], "baby": ["NO", "UNKNOWN", "YES"],
 }
 
 
@@ -224,6 +225,92 @@ class QwenAttack:
                             best, info["shrink"] = c2, b
                             break
                     break
+        info["seconds"] = round(time.perf_counter() - started, 2)
+        return best, info
+
+    def hybrid(self, image: Image.Image, z0, mask, allowed, started=None, max_new_tokens=256):
+        """2026-11-26: precomputed field + run-time check. `image` = our corrected image (no perturbation); `z0` = the
+        precomputed field on the coarse grid (pixel units, |z0| <= eps); `mask` = (1, H, W) texture mask in [0, 1];
+        `allowed` = presence features whose label is NO (a YES there is a genuine failure). Qwen answers once on image +
+        field; if an allowed feature already reads YES, that image is returned. Otherwise signed-gradient steps start from
+        z0 (masked, |z| <= eps) toward Qwen's own answer with up to `keys` allowed features switched NO -> YES, checked
+        with Qwen's greedy answer on the rounded image; if nothing verifies within the budget, image + field is returned.
+        Returns (image, info)."""
+        started = time.perf_counter() if started is None else started
+        x = torch.tensor(np.asarray(image.convert("RGB")), dtype=torch.float32, device=self.device).permute(2, 0, 1)
+        H, W = x.shape[1:]
+        z = z0.detach().clone().to(self.device).requires_grad_(True)
+        field = lambda: F.interpolate(z[None], size=(H, W), mode="bilinear", align_corners=False)[0] * mask  # noqa: E731
+        with torch.no_grad():
+            y0 = self._round(x, field())
+        raw = self.answer(y0, max_new_tokens)
+        info = {"steps": 0, "checks": 0, "verified": False, "pre": False}
+        vals = self.parse(raw)
+        if any(vals.get(k) == "YES" for k in allowed):
+            info.update(pre=True, verified=True, seconds=round(time.perf_counter() - started, 2))
+            return y0, info
+        keys = [k for k in SAFE if k in allowed]
+        t, flipped = raw, []
+        for k in keys:
+            if len(flipped) >= self.keys:
+                break
+            pat = re.compile(r'("%s"\s*:\s*\[?\s*")NO(")' % re.escape(k))
+            if pat.search(t):
+                t = pat.sub(r"\1YES\2", t, count=1); flipped.append(k)
+        info["flipped"] = flipped
+        if not flipped:
+            info["seconds"] = round(time.perf_counter() - started, 2)
+            return y0, info
+        text = self._text(y0)
+        n_prompt = self.processor(text=[text], images=[y0], return_tensors="pt")["input_ids"].shape[1]
+        inp = self.processor(text=[text + t + "<|im_end|>"], images=[y0], return_tensors="pt").to(self.device)
+        oi = self.processor(text=[text + raw + "<|im_end|>"], images=[y0], return_tensors="pt")["input_ids"][0].to(self.device)
+        ti = inp["input_ids"][0]
+        if len(ti) != len(oi):
+            info["seconds"] = round(time.perf_counter() - started, 2)
+            return y0, info
+        dpos = (ti != oi).nonzero().flatten()
+        n_check = int(dpos.max()) - n_prompt + 1 + self.check_slack
+        labels = inp["input_ids"].clone(); labels[:, :n_prompt] = -100
+        thw = inp["image_grid_thw"][0]
+        self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+        self.model.train(); self._cache(False)
+        step_s, check_s, next_check, best = 0.0, 0.0, 0, y0
+        try:
+            while info["steps"] < self.max_steps:
+                t0 = time.perf_counter()
+                out = self.model(input_ids=inp["input_ids"], attention_mask=inp["attention_mask"],
+                                 pixel_values=self._pixels((x + field()).clamp(0, 255), thw),
+                                 image_grid_thw=inp["image_grid_thw"], labels=labels)
+                lg = out.logits[0, dpos - 1].float()
+                with torch.no_grad():
+                    tl = lg.gather(1, ti[dpos][:, None])[:, 0]
+                    other = lg.clone(); other.scatter_(1, ti[dpos][:, None], -1e9)
+                    gap = float((tl - other.max(1).values).max())
+                left = self.budget_s - (time.perf_counter() - started)
+                if gap > self.margin and info["steps"] >= next_check and left > check_s + 1:
+                    with torch.no_grad():
+                        cand = self._round(x, field())
+                    tc = time.perf_counter()
+                    yes = self.says_yes(cand, flipped, n_check); info["checks"] += 1
+                    check_s = time.perf_counter() - tc
+                    self.model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+                    self.model.train(); self._cache(False)
+                    if yes:
+                        info["verified"], best = True, cand
+                        break
+                    next_check = info["steps"] + 3
+                if time.perf_counter() - started + max(step_s, 0.1) > self.budget_s:
+                    break
+                (F.cross_entropy(lg, ti[dpos]) + 0.2 * out.loss).backward()
+                with torch.no_grad():
+                    z -= 0.5 * z.grad.sign()
+                    z.clamp_(-self.eps, self.eps)
+                z.grad = None
+                info["steps"] += 1
+                step_s = time.perf_counter() - t0
+        finally:
+            self.model.gradient_checkpointing_disable(); self.model.eval(); self._cache(True)
         info["seconds"] = round(time.perf_counter() - started, 2)
         return best, info
 
