@@ -2,15 +2,128 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{2}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{2}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{2}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{2}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{2}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Limitations}{2}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8}Contribution}{2}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9}Code availability}{2}{section.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conflict of interest}{2}{section.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11}References}{3}{section.11}\protected@file@percent }
-\gdef \@abspage@last{3}
+\citation{sorokin2026isutest}
+\citation{isuchallenge2026}
+\citation{sorokin2026isutest}
+\citation{bai2025qwen25vl}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{3}{section.1}\protected@file@percent }
+\citation{chen2018metamorphic}
+\citation{tian2018deeptest}
+\citation{zhang2018deeproad}
+\citation{sorokin2026isutest}
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{4}{section*.1}\protected@file@percent }
+\citation{goodfellow2014gan}
+\citation{isola2017pix2pix}
+\citation{richter2022epe}
+\citation{rombach2022ldm}
+\citation{zhang2023controlnet}
+\citation{hinton2015distilling}
+\citation{ronneberger2015unet}
+\citation{he2016resnet}
+\citation{lambertenghi2024quality}
+\citation{heusel2017fid}
+\citation{binkowski2018kid}
+\citation{goodfellow2015fgsm}
+\citation{madry2018pgd}
+\citation{moosavi2017universal}
+\citation{zhao2023evaluating}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{5}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{5}{Related work}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Testing perception systems with generated inputs.}{5}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sim-to-real translation.}{5}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Adversarial perturbations of vision models.}{5}{section*.4}\protected@file@percent }
+\citation{bai2025qwen25vl}
+\citation{zhu2025internvl3}
+\citation{sorokin2026isutest}
+\citation{liu2022convnext}
+\@writefile{toc}{\contentsline {paragraph}{In-cabin perception.}{6}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{6}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{3}{6}{Methodology}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Data and the structure of the task}{6}{subsection.3.1}\protected@file@percent }
+\citation{kirillov2023sam}
+\citation{bai2025qwen25vl}
+\citation{heusel2017fid}
+\citation{binkowski2018kid}
+\citation{radford2021clip}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Scene \texttt  {sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator.}}{7}{figure.1}\protected@file@percent }
+\newlabel{fig:data}{{1}{7}{Scene \texttt {sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Evaluation protocol}{8}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:protocol}{{3.2}{8}{Evaluation protocol}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Official evaluator.}{8}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Held-out discipline.}{8}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Validity.}{8}{section*.8}\protected@file@percent }
+\citation{rombach2022ldm}
+\citation{zhang2023controlnet}
+\citation{richter2022epe}
+\@writefile{toc}{\contentsline {paragraph}{Stand-in judges.}{9}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Track A generator}{9}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:method-a}{{3.3}{9}{Track A generator}{subsection.3.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{1. Label-aware appearance edits.}{9}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{2. Distilled diffusion-plus-GAN student.}{9}{section*.11}\protected@file@percent }
+\citation{madry2018pgd}
+\@writefile{toc}{\contentsline {paragraph}{3. Camera model.}{10}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{4. Belt guard.}{10}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{5. Bounded perturbation (garage scenes only).}{10}{section*.14}\protected@file@percent }
+\citation{moosavi2017universal}
+\citation{liu2022convnext}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Track B system}{11}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:method-b}{{3.4}{11}{Track B system}{subsection.3.4}{}}
+\citation{zhu2025internvl3}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic.}}{13}{table.1}\protected@file@percent }
+\newlabel{tab:dev}{{1}{13}{Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{13}{section.4}\protected@file@percent }
+\newlabel{sec:results}{{4}{13}{Results}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Track A: development of the realism pipeline}{13}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:results-a-dev}{{4.1}{13}{Track A: development of the realism pipeline}{subsection.4.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Does the trick transfer to bigger VLMs?}{13}{section*.15}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants.}}{14}{table.2}\protected@file@percent }
+\newlabel{tab:judges}{{2}{14}{Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Track A: official results}{14}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:results-a}{{4.2}{14}{Track A: official results}{subsection.4.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). Failures are out of 30 under the evaluator of the time. Dashes: not recorded in our logs.}}{15}{table.3}\protected@file@percent }
+\newlabel{tab:official}{{3}{15}{Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). Failures are out of 30 under the evaluator of the time. Dashes: not recorded in our logs}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Track B}{16}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:results-b}{{4.3}{16}{Track B}{subsection.4.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Track B results. All use the 23 \texttt  {TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs); rows 4--5 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, and row 5 reuses the same images after repeated resubmissions.}}{17}{table.4}\protected@file@percent }
+\newlabel{tab:trackb}{{4}{17}{Track B results. All use the 23 \texttt {TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs); rows 4--5 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, and row 5 reuses the same images after repeated resubmissions}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{17}{section.5}\protected@file@percent }
+\newlabel{sec:discussion}{{5}{17}{Discussion}{section.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Realism and failure rate trade off.}{17}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the 30/30 means.}{17}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cost of failures in realism and time.}{18}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fitting on 30 photographs.}{18}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Track B.}{18}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{19}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Limitations}{19}{section.7}\protected@file@percent }
+\newlabel{sec:limitations}{{7}{19}{Limitations}{section.7}{}}
+\bibstyle{unsrt}
+\bibdata{references}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Contribution}{21}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Code availability}{21}{section.9}\protected@file@percent }
+\bibcite{sorokin2026isutest}{1}
+\bibcite{isuchallenge2026}{2}
+\bibcite{bai2025qwen25vl}{3}
+\bibcite{chen2018metamorphic}{4}
+\bibcite{tian2018deeptest}{5}
+\bibcite{zhang2018deeproad}{6}
+\bibcite{goodfellow2014gan}{7}
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conflict of interest}{22}{section.10}\protected@file@percent }
+\bibcite{isola2017pix2pix}{8}
+\bibcite{richter2022epe}{9}
+\bibcite{rombach2022ldm}{10}
+\bibcite{zhang2023controlnet}{11}
+\bibcite{hinton2015distilling}{12}
+\bibcite{ronneberger2015unet}{13}
+\bibcite{he2016resnet}{14}
+\bibcite{lambertenghi2024quality}{15}
+\bibcite{heusel2017fid}{16}
+\bibcite{binkowski2018kid}{17}
+\bibcite{goodfellow2015fgsm}{18}
+\bibcite{madry2018pgd}{19}
+\bibcite{moosavi2017universal}{20}
+\bibcite{zhao2023evaluating}{21}
+\bibcite{zhu2025internvl3}{22}
+\bibcite{liu2022convnext}{23}
+\bibcite{kirillov2023sam}{24}
+\bibcite{radford2021clip}{25}
+\gdef \@abspage@last{25}

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.10.26)  24 NOV 2026 19:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.10.26)  25 NOV 2026 22:32
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -504,47 +504,95 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
-(./sections/abstract.tex) (./sections/introduction.tex)
-(./sections/related_work.tex) (./sections/methodology.tex)
-(./sections/results.tex) (./sections/discussion.tex) (./sections/conclusion.tex
-) (./sections/limitations.tex) (./sections/contribution.tex)
-(./sections/code_availability.tex
+(./sections/abstract.tex [1
+
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
+dvips/cm-super/cm-super-t1.enc}])
+(./sections/introduction.tex [2] [3]) (./sections/related_work.tex [4{/usr/shar
+e/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}] [5])
+(./sections/methodology.tex [6]
+<images/images/sample_00000_sim.png, id=179, 963.6pt x 542.025pt>
+File: images/images/sample_00000_sim.png Graphic file (type png)
+<use images/images/sample_00000_sim.png>
+Package pdftex.def Info: images/images/sample_00000_sim.png  used on input line
+ 11.
+(pdftex.def)             Requested size: 137.60461pt x 77.3965pt.
+<images/real/sample_00000_real.jpg, id=180, 1927.2pt x 1084.05pt>
+File: images/real/sample_00000_real.jpg Graphic file (type jpg)
+<use images/real/sample_00000_real.jpg>
+Package pdftex.def Info: images/real/sample_00000_real.jpg  used on input line 
+14.
+(pdftex.def)             Requested size: 137.60461pt x 77.3965pt.
+<images/instance_seg/sample_00000_instance_seg.png, id=181, 963.6pt x 542.025pt
+>
+File: images/instance_seg/sample_00000_instance_seg.png Graphic file (type png)
+
+<use images/instance_seg/sample_00000_instance_seg.png>
+Package pdftex.def Info: images/instance_seg/sample_00000_instance_seg.png  use
+d on input line 17.
+(pdftex.def)             Requested size: 137.60461pt x 77.3965pt.
+<images/canny/sample_00000_canny.png, id=182, 963.6pt x 542.025pt>
+File: images/canny/sample_00000_canny.png Graphic file (type png)
+<use images/canny/sample_00000_canny.png>
+Package pdftex.def Info: images/canny/sample_00000_canny.png  used on input lin
+e 20.
+(pdftex.def)             Requested size: 137.60461pt x 77.3965pt.
+<images/depth/png/sample_00000_depth.png, id=183, 963.6pt x 542.025pt>
+File: images/depth/png/sample_00000_depth.png Graphic file (type png)
+<use images/depth/png/sample_00000_depth.png>
+Package pdftex.def Info: images/depth/png/sample_00000_depth.png  used on input
+ line 23.
+(pdftex.def)             Requested size: 137.60461pt x 77.3965pt.
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-) (./sections/conflict_of_interest.tex
-[1
+ [7 <./images/images/sample_00000_sim.png (PNG copy)> <./images/real/sample_000
+00_real.jpg> <./images/instance_seg/sample_00000_instance_seg.png> <./images/ca
+nny/sample_00000_canny.png (PNG copy)> <./images/depth/png/sample_00000_depth.p
+ng (PNG copy)>] [8] [9] [10] [11])
+(./sections/results.tex [12] [13] [14] [15]) (./sections/discussion.tex
+[16] [17]) (./sections/conclusion.tex [18]) (./sections/limitations.tex
+[19] [20]) (./sections/contribution.tex) (./sections/code_availability.tex)
+(./sections/conflict_of_interest.tex
+Overfull \hbox (0.62625pt too wide) in paragraph at lines 3--1
+\T1/cmr/m/n/12 (-20) The code of this study, in-clud-ing the Track A gen-er-a-t
+or (di-rec-to-ries \T1/cmtt/m/n/12 track_a/sim2real
+ []
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texmf/fonts/enc/
-dvips/cm-super/cm-super-t1.enc}]) (./sections/references.tex) [2] [3]
-(./main.aux)
+) (./sections/references.tex (./main.bbl [21] [22] [23] [24])) [25] (./main.aux
+)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: E2A6AB7D73B9A716E32BD63A3C77ABC5;1149.
+(rerunfilecheck)             Checksum: 721F99EBB755839822985A9449FD0D96;2323.
  ) 
 Here is how much of TeX's memory you used:
- 13341 strings out of 469438
- 206155 string characters out of 5468409
- 656257 words of memory out of 5000000
- 41714 multiletter control sequences out of 15000+600000
- 643401 words of font info for 111 fonts, out of 8000000 for 9000
+ 13710 strings out of 469438
+ 212127 string characters out of 5468409
+ 660666 words of memory out of 5000000
+ 41836 multiletter control sequences out of 15000+600000
+ 652788 words of font info for 196 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 69i,5n,79p,1001b,458s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/share/texmf/fonts/type1/public/cm-super/sfbx1095.pfb></usr/share/texmf/
-fonts/type1/public/cm-super/sfbx1728.pfb></usr/share/texmf/fonts/type1/public/c
-m-super/sfrm1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1095.pfb
-></usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf/f
-onts/type1/public/cm-super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/cm
--super/sfrm2074.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1200.pfb>
-
-Output written on main.pdf (3 pages, 144280 bytes).
+ 69i,9n,79p,2207b,577s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></us
+r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texm
+f/fonts/type1/public/cm-super/sfbx1000.pfb></usr/share/texmf/fonts/type1/public
+/cm-super/sfbx1095.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1200.p
+fb></usr/share/texmf/fonts/type1/public/cm-super/sfbx1440.pfb></usr/share/texmf
+/fonts/type1/public/cm-super/sfbx1728.pfb></usr/share/texmf/fonts/type1/public/
+cm-super/sfrm1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1095.pf
+b></usr/share/texmf/fonts/type1/public/cm-super/sfrm1200.pfb></usr/share/texmf/
+fonts/type1/public/cm-super/sfrm1440.pfb></usr/share/texmf/fonts/type1/public/c
+m-super/sfrm2074.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfti1200.pfb
+></usr/share/texmf/fonts/type1/public/cm-super/sftt1200.pfb>
+Output written on main.pdf (25 pages, 2234671 bytes).
 PDF statistics:
- 112 PDF objects out of 1000 (max. 8388607)
- 90 compressed objects within 1 object stream
- 15 named destinations out of 1000 (max. 500000)
- 29273 words of extra memory for PDF output out of 29859 (max. 10000000)
+ 406 PDF objects out of 1000 (max. 8388607)
+ 339 compressed objects within 4 object streams
+ 97 named destinations out of 1000 (max. 500000)
+ 41634 words of extra memory for PDF output out of 42996 (max. 10000000)
 

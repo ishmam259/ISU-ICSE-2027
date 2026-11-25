@@ -1,1 +1,101 @@
 \section{Results}
+\label{sec:results}
+
+All ``official'' numbers come from the organisers' runner (NVIDIA L4) on the 30 withheld scenes 30--59, which none of our components was fitted on. All ``development'' numbers use scenes 0--29 or all 60, with the caveats stated. Failure counts are out of 30 and, as stated in Section~\ref{sec:protocol}, are noisy by about $\pm$5.
+
+\subsection{Track A: development of the realism pipeline}
+\label{sec:results-a-dev}
+
+Table~\ref{tab:dev} follows the pipeline over the 60 scored scenes (Qwen2.5-VL-3B). The first lesson came from the camera model: it made the images more realistic but lowered the failure rate (0.82 $\to$ 0.73). Diffusion repainting (Pipeline~1) improved realism a lot (KID 0.136 $\to$ 0.098) but cost structure (SAM 0.56) and time. The distilled student kept most of the realism, was deterministic and ten times faster; v3c reached 56/60 failures but our stricter check then found that part of that lead was invalid (it included the suitcase camouflage and a leaking shirt edit), so v3d, the clean version, was used afterwards (50/60 failures, 60/60 passing the check).
+
+\begin{table}[t]
+	\centering
+	\setstretch{1.0}\footnotesize
+	\begin{tabular}{lcccc}
+		\hline
+		Variant (60 scenes, development) & Fail rate & KID $\downarrow$ & FID $\downarrow$ & SAM IoU $\uparrow$ \\
+		\hline
+		Untouched renders & 0.82 & 0.136 & 133 & 1.00 \\
+		Camera model only & 0.73 & -- & 132 & -- \\
+		Pipeline~1 (diffusion), no attacks & 0.70 & 0.098 & -- & 0.56 \\
+		Pipeline~1 + attacks & 0.79 & 0.102 & -- & 0.52 \\
+		Student v1 (distilled) & 0.80 & 0.123 & -- & 0.61 \\
+		Student v3c (GAN; partly invalid) & 0.93 & 0.116 & 120 & 0.61 \\
+		\hline
+	\end{tabular}
+	\caption{Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic.}
+	\label{tab:dev}
+\end{table}
+
+\paragraph{Does the trick transfer to bigger VLMs?} Table~\ref{tab:judges} shows that it does not reliably. On Qwen-7B more realism meant fewer failures (renders 36, v3d 30), darkening the cabin raised failures but ruined realism (KID 0.258; the real camera auto-exposes), and motion blur fooled the 3B model (+5) but helped the 7B model the opposite way ($-$7), so it was dropped. Sensor grain at half strength was the only edit that helped on both small models at no realism cost. The types of failure differ by size: the 3B model fails on belts and phones, the 7B on belts, and the 32B hallucinates passengers and suitcases. On the 19-VLM panel (scenes 0--29), the attack variants failed on average 21.9 of 30 scenes against 21.4 for the untouched renders, which is within noise; the dark-shirt belt effect transferred to some models (Llama's belt errors doubled). We concluded in October that realism and time, not failures, would have to carry appearance-only generation.
+
+\begin{table}[t]
+	\centering
+	\setstretch{1.0}\footnotesize
+	\begin{tabular}{lcccc}
+		\hline
+		Variant (60 scenes) & Qwen-3B & Qwen-7B & Qwen-32B & KID \\
+		\hline
+		Untouched renders & 52 & 36 & 52 & 0.137 \\
+		v3d & 50 & 30 & 57 & 0.113 \\
+		v3d + sensor grain (half strength) & 54 & 32 & 57 & 0.110 \\
+		Very dark cabin & 55 & 35 & 56 & 0.258 \\
+		Motion blur & 55 & 23 & -- & -- \\
+		\hline
+	\end{tabular}
+	\caption{Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants.}
+	\label{tab:judges}
+\end{table}
+
+\subsection{Track A: official results}
+\label{sec:results-a}
+
+Table~\ref{tab:official} lists the successive official results. The first submission (5 November) used only appearance edits and tied the untouched renders on failures (23/30) while improving KID (0.131 $\to$ 0.113), FID, CLIP diversity (0.071 $\to$ 0.090) and feature diversity. The realism gain was smaller than on our development scenes (KID 0.134 $\to$ 0.099 on 0--29), which we attribute to a generator fitted on only 30 photographs. After the organisers allowed bounded perturbations, the per-scene attack reached 30/30 failures. A first version lost realism on the paired pixel metrics (local-binary-pattern similarity 0.928 $\to$ 0.715), recovered by the smooth, coarser-grid perturbation (0.926), and KID/FID, which scale with the perturbation's size, were then reduced by shrinking; faster checks cut the time from 69 to 47 s per scene. Several entries held the first place on the organisers' leaderboard at the time (weighted score 0.514 against 0.400 and 0.300 for the next two teams on 13 November). The per-scene attack, however, is costly: 48.7~s per scene on the evaluation GPU placed one later variant (30/30, KID 0.124) on the second Pareto front behind entries that need 7--17~s.
+
+\begin{table}[t]
+	\centering
+	\setstretch{1.0}\footnotesize
+	\begin{tabular}{@{}lccccc@{}}
+		\hline
+		Variant (scenes 30--59) & Fail & KID & FID & SAM IoU & s/scene \\
+		\hline
+		Untouched renders (dry run) & 23 & 0.1307 & 132.6 & 1.000 & 0.31 \\
+		Student pipeline (appearance only) & 23 & 0.1132 & 129.8 & 0.719 & 0.53 \\
+		+ per-scene attack, full resolution & 30 & 0.1112 & 130.9 & 0.623 & 40.4 \\
+		+ smooth (8$\times$ grid) & 30 & 0.1300 & 137.4 & 0.674 & 42.0 \\
+		+ shrink after verified attack & 30 & 0.1244 & 135.6 & 0.691 & 69.2 \\
+		+ shorter checks & 30 & 0.1233 & 135.6 & 0.708 & 47.4 \\
+		+ brightness map, texture & 30 & 0.124 & 138.1 & -- & 48.7 \\
+		Precomputed field, $\epsilon$ = 4/255 & 26 & 0.136 & 141.9 & 0.664 & 0.70 \\
+		\hline
+	\end{tabular}
+	\caption{Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). Failures are out of 30 under the evaluator of the time. Dashes: not recorded in our logs.}
+	\label{tab:official}
+\end{table}
+
+To remove the run-time cost we replaced the per-scene attack by the precomputed field. Its first official run (26/30, 0.70~s per scene, KID 0.136) lost four scenes. A second cross-fit of scenes 0--29 (even against odd) preferred $\epsilon$ = 5/255 (29/30 against 25/30 at 4/255; KID 0.146 against 0.124), so the field moved to 5/255. The final submission adds the luma correction and the 160-step refit; held out on 0--29 (correction and field fitted on the other half) it gives 30/30 failures (28/30 under the stricter rule) with KID 0.150, FID 148.0, SSIM 0.570, paired MSE 1,497 (1,799 before the correction) and SAM IoU 0.647, and 0.57~s per scene in our run of the kit's tools. At the time of writing we have no official score for this last version, so we do not claim one. Moving along the trade-off in this way raised failures and speed while giving up realism: KID of 0.150 is worse than the untouched renders (about 0.13--0.134), so the final version is a deliberate choice for failure rate and time, not realism.
+
+\subsection{Track B}
+\label{sec:results-b}
+
+Table~\ref{tab:trackb} shows the progression. The organisers' baseline (Qwen2.5-VL-3B) answers 79.0\% of the 23 features correctly on real photographs 0--29, and takes 5.7~s per image. A classifier alone reached 87--92\% (with leave-one-driver-out as the honest estimate); adding the VLM for phone and emotion raised it to 96.8\% at about 0.1~s per image, with exact scene match 60\% against 1.7\% for the baseline. The first official result on 530 withheld images (30 real photographs and 500 synthetic scenes) was 99.98\% feature accuracy (10,747 of 10,749 answers), 99.58\% on real photographs with 28 of 30 scenes fully correct, and 100\% on synthetic scenes, at 0.094~s per image with 0 errors and 0 timeouts. Resubmissions (a belt close-up classifier ensemble, Qwen3-VL for emotion and belt, suitcase-pose specialists) left one error (10,748 of 10,749) and from candidate C9 on all 10,749 answers and all 530 scenes were correct. Because each resubmission was scored on the same withheld images, the later figures are not independent estimates (Section~\ref{sec:limitations}). The subsequent speed engineering of Section~\ref{sec:method-b} reduced the runner-timed latency from 0.19~s (C10) through 0.074~s (C19) to 0.0642~s per image (C26) with identical answers (whole-run time 0.164~s per scene), and the site ranks Track~B by accuracy and then recency, so we were listed first.
+
+\begin{table}[t]
+	\centering
+	\setstretch{1.0}\footnotesize
+	\begin{tabular}{@{}lcc@{}}
+		\hline
+		System & Feature accuracy & Latency (s/image) \\
+		\hline
+		Official baseline (Qwen2.5-VL-3B), real 0--29 & 79.0\% & 5.7 \\
+		Classifier only, real 0--29 (leave one driver out) & 92.1\% & 0.01 \\
+		Classifier + VLM, leave one driver out & 96.8\% & 0.06--0.11 \\
+		\textbf{Official, 530 withheld, 5 Nov} & \textbf{99.98\%} & \textbf{0.094} \\
+		Official, final (C26), same 530 images & 100\% & 0.064 \\
+		\hline
+	\end{tabular}
+	\caption{Track B results. All use the 23 \texttt{TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs); rows 4--5 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, and row 5 reuses the same images after repeated resubmissions.}
+	\label{tab:trackb}
+\end{table}
+
+The weakest features throughout were \texttt{driver\_emotion} (84--87\% for a classifier) and \texttt{suitcase\_pose} (73\% leave-one-driver-out), which is why a VLM and specialist networks handle them.
