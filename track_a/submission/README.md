@@ -376,3 +376,41 @@ Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-s
 s/scene on the fast GPU, no fallbacks, outputs bit-identical to the offline construction; KID 0.153, FID 146.9, SAM IoU
 0.647; highest SSIM against any real photo 0.643. Board what-if (realism deltas vs eps 4 added to the official `50b6c4a`
 metrics): score 0.663 → 0.747 at 30/30.
+
+**Official result (kit `a09e68a`, organisers' new failure rule, evaluator `2c0e786`):** 30/30 scenes, 88/285 features,
+KID 0.159, FID 154.8, MSE 1778, SAM IoU 0.643, 0.714 s/scene. On our re-ranking of the board this is rank 4 (score 0.643):
+failures and diversity tie the top teams, realism (0.708 vs 0.788 for the leader) is the gap; our weakest realism
+metrics are KID, FID, IS and LBP.
+
+**Smaller fields lose failures (2026-11-25, held out on 0-29, corrected inputs, kit evaluator, failures old / new rule):**
+correction only 22 / 11 (KID 0.127, LBP 0.911); eps 2, 240 steps 23 / 16 (KID 0.129); eps 3, 240 steps 25 / 21 (KID
+0.145, FID 145.1); eps 5, 160 steps 30 / 28 (KID 0.150). The realism cost is mostly the field (scaling the shipped field
+by 0.6 in-sample: KID 0.153 → 0.135, LBP 0.860 → 0.880), but the board only rewards it at 30/30, so the field size stays.
+
+### Texture-masked perturbation (2026-11-25, kit `529da88`)
+
+The precomputed field is now scaled per pixel by the image's own local contrast before it is added: `translator.JND = 3`,
+mask = clamp(std of BT.601 luma over a 5x5 window / 3, 0, 1). Flat areas (seat fabric, roof lining, blown-out windows) stay
+almost untouched and the field sits in texture, where it is hard to see; at the old setting the field left faint purple and
+green blotches on the flat seats. The mask uses only the image itself, no model and no realism metric. The field was refitted
+with the mask in the loop (`fit_uap.py --jnd 3`), eps 7, grid 8, 240 steps, on the corrected outputs of
+scenes 0-29 (`weights/uap_first30corr_j3_eps7_s8_i240.npy`, sha256 `c7218b27...`).
+
+Held out on 0-29 (fields fitted on the other half, kit evaluator, failures under the old / new rule):
+
+| Field | Failures | KID | FID | LBP |
+|---|---|---|---|---|
+| unmasked eps 5, 160 steps (`a09e68a`) | 30 / 28 | 0.150 | 148.0 | |
+| masked eps 5, 160 steps | 25 / 19 | 0.140 | 149.2 | 0.904 |
+| masked eps 6, 160 steps | 25 / 21 | 0.143 | 145.4 | 0.890 |
+| **masked eps 7, 240 steps** | 29 / 28 | 0.143 | 147.0 | 0.886 |
+| unmasked grid 16 / 32, eps 5 | 24 / 18, 23 / 14 | | | |
+| unmasked grid 4, eps 3 | 30 / 30 | 0.143 | 143.9 | 0.855 |
+
+Smaller fields (eps 2 / 3) and coarser grids lose failures; a finer grid keeps them but costs as much realism as before.
+Board what-if (realism deltas added to the official `a09e68a` metrics, at 30/30): 0.708 → 0.764 held out.
+
+Built folder through the kit's `translate_cli` and `evaluator_cli` on 0-29 (in-sample): **30/30 under both rules**, 0.57
+s/scene on the fast GPU, no fallbacks, outputs bit-identical to the offline construction (corrected image + masked field);
+KID 0.131, FID 139.2, LBP 0.885, SSIM 0.574, MSE 1487 (`a09e68a` in-sample: KID 0.153, FID 146.9, LBP 0.860); highest SSIM
+against any real photo 0.645. Board what-if in-sample: realism 0.708 → 0.807.

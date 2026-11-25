@@ -1,4 +1,17 @@
-# Team update: Ishmam (updated 2026-11-24)
+# Team update: Ishmam (updated 2026-11-25)
+
+## Farhan (FYI, no tasks): Track A texture-masked perturbation (2026-11-25, evening)
+
+Nothing for you to do here.
+
+- **What:** the precomputed field is scaled per pixel by the image's own local contrast (`translator.JND = 3`), so flat
+  areas stay almost untouched; refitted with the mask, eps 7, 240 steps on scenes 0-29. Details in
+  `track_a/submission/README.md`.
+- **Why:** realism is our gap to the top teams, and the organisers review realism by hand; the old field left faint
+  blotches on flat seats.
+- **Held out on 0-29:** 28/30 under the new rule (same as `a09e68a`), KID 0.150 -> 0.143. In-sample kit check: 30/30, KID
+  0.153 -> 0.131, FID 146.9 -> 139.2.
+- **Kit:** `529da88` pushed to `team-3-track-a` at 23:07 BDT on 25 Nov.
 
 ## Farhan (FYI, no tasks): Track A luma correction + longer field fit (2026-11-24, evening)
 
@@ -10,6 +23,8 @@ Nothing for you to do here.
 - **Held out on 0-29:** 30/30 Qwen failures (28/30 under the proposed rule), MSE 1799 -> 1497, SSIM 0.556 -> 0.570; cost:
   KID 0.144 -> 0.150 vs the f05710b field.
 - **Kit:** `a09e68a` pushed to `team-3-track-a` at 23:44 BDT on 24 Nov (replaced the queued f05710b re-trigger `3a85816`). Scored with the organisers' new failure rule (evaluator `2c0e786`): a feature fails only if Qwen is right on the real photo and wrong on ours.
+- **Official:** 30/30 scenes, 88/285 features, KID 0.159, FID 154.8, 0.714 s/scene. Realism is what keeps us below the
+  top teams; smaller fields help realism but lose failures (held out on 0-29: eps 3 21/30 under the new rule).
 
 ## Farhan (FYI, no tasks): Track B C26, faster predict with the same answers (2026-11-24)
 
