@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-26)
 
+## Farhan (FYI, no tasks): Track A colour-only run-time perturbation (2026-11-26, morning)
+
+Nothing for you to do here.
+
+- **What:** no precomputed field; each garage scene gets a small Qwen-verified top-up that changes colour only (brightness
+  and grey-level texture untouched), plus faster decoding for our own Qwen checks.
+- **Held out on 0-29:** 30/30, 120/120 answers unchanged under other numerics, KID 0.129 -> 0.126, LBP 0.900 -> 0.910.
+  In-sample kit check 30/30, KID 0.125.
+- **Kit:** `f40861d` committed; the push is timed for 23:15 BDT on 26 Nov (the 3-per-24-h limit). Our simulation of the
+  board puts it 1st (estimate).
+
 ## Farhan (FYI, no tasks): Track A sturdier flips (2026-11-26, early morning)
 
 Nothing for you to do here.

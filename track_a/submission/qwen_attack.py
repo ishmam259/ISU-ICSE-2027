@@ -52,9 +52,10 @@ def feature_values():
 
 
 class QwenAttack:
-    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True, pre_margin=None, chroma=False):
+    def __init__(self, device="cuda", eps=4.0, margin=3.0, max_steps=60, budget_s=80.0, keys=2, scale=1, shrink=(), shrink_safety=0, check_slack=512, lr=0.5, ckpt=True, pre_margin=None, chroma=False, pld=0):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
         self.device, self.eps, self.margin, self.max_steps, self.budget_s, self.keys = device, eps, margin, max_steps, budget_s, keys
+        self.pld = int(pld)  # 2026-11-26: prompt-lookup decoding (n draft tokens from the prompt) in answer(); 0 = plain greedy
         self.chroma = bool(chroma)  # hybrid: perturb colour only (luma part removed)
         self.pre_margin = pre_margin  # hybrid: None = trust a YES from the field alone; a number = accept it only above this logit gap
         self.lr, self.ckpt = float(lr), bool(ckpt)  # hybrid top-up: step size (pixel units per signed-gradient step), gradient checkpointing on/off
@@ -88,7 +89,8 @@ class QwenAttack:
         self.model.eval(); self.model.gradient_checkpointing_disable(); self._cache(True)
         inputs = self.processor(text=[self._text(image)], images=[image], padding=True, return_tensors="pt").to(self.device)
         with torch.inference_mode():
-            out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
+            kw = {"prompt_lookup_num_tokens": self.pld} if self.pld else {}
+            out = self.model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False, **kw)
         return self.processor.batch_decode(out[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
 
     def says_yes(self, image, flipped, n_tokens=512):

@@ -31,7 +31,7 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     # uap_first30corr_j3_eps7_s8_i240.npy, sha256 c7218b27...b883, masked eps 7, 240 steps)
     # 2026-11-26: masked field at eps 5, 160 sign steps, topped up at run time by the Qwen check (translator.HYBRID)
     # 3e375d4: uap_first30corr_j3_eps5_s8_i160.npy, sha256 8516404b...6383, masked eps 5, 160 steps
-    "uap_first30corr_j3_eps3_s8_i160.npy": "184ca71bd0810b0e286f753b851828e3fc0b6021339687f77fc02fcc1057f453",
+    # 96612fb: uap_first30corr_j3_eps3_s8_i160.npy, sha256 184ca71b...f453, masked eps 3, 160 steps (no field since 2026-11-26 morning)
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 

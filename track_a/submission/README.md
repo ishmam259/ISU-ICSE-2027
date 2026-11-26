@@ -490,3 +490,27 @@ LBP 0.906, SSIM 0.554, MSE 1775, VGG 0.685, **17.99 s/scene**, 0 timeouts. The s
 simulation: realism normalised over all entries 0.831; the entry is dominated only by team-36's `26a95dd` (17.09 s, 0.842).
 The same metrics under 17.09 s/scene would rank 1st, so the next step is speed with identical outputs (the total includes
 model loading, divided over the 30 scenes).
+
+### Colour-only run-time perturbation (2026-11-26, morning, kit `f40861d`, push timed for 23:15 BDT)
+
+No precomputed field any more (`UAP = None`). For each garage scene the hybrid starts from zero and the top-up changes colour
+only (`ATTACK_CHROMA`: the BT.601 luma part of the perturbation is removed, so grey-level texture and LBP stay as they are),
+texture-masked, |d| <= 5/255 (`ATTACK_EPS = 5`). Our own Qwen answers and checks use prompt-lookup decoding
+(`ATTACK_PLD = 10`: 2.85 -> 1.25 s per 150-token answer on our GPU). Prompt lookup gave the same text as plain greedy on 26
+of 30 images (bf16 numerics), which is safe here: a YES is accepted only above the teacher-forced logit gap, and the final
+images are re-checked with plain decoding.
+
+Held out on 0-29 (fast GPU); robust = scenes still failing under bf16-sdpa / bf16-eager / fp16 / fp32 with plain decoding:
+
+| Variant | Failures (new rule) | Robust | KID | FID | LBP | s/scene |
+|---|---|---|---|---|---|---|
+| eps 3 field + pre-margin (96612fb) | 30/30 | 30/30/29/30 | 0.129 | 137.5 | 0.900 | 6.1 |
+| no field, eps 4 (luma + colour) | 30/30 | 30/29/30/30 | 0.128 | 137.8 | 0.906 | 7.6 |
+| no field, colour only, eps 5 | 30/30 | 30/29/30/30 | 0.126 | 136.4 | 0.910 | 7.6 |
+| eps 3 field + prompt lookup | 30/30 | 30/30/30/30 | 0.130 | 138.1 | 0.900 | 5.8 |
+| **no field, colour only, eps 5, prompt lookup** | **30/30** | **30/30/30/30** | **0.126** | **135.7** | **0.910** | 5.9 |
+
+In-sample kit check of the folder: 30/30 under both rules, 30/30 verified, 0 fallbacks, 200.8 s for 30 scenes including
+loading (Qwen loads in 5.8 s); KID 0.125, FID 135.4, LBP 0.910, VGG 0.627, SSIM 0.578, MSE 1485; highest SSIM against any
+real photo 0.648. Expected on L4: about 18-20 s/scene. Board simulation (96612fb's official metrics scaled by the held-out
+ratios): realism 0.848 against 0.842 for team-36's `26a95dd`, not dominated up to 27 s/scene, rank 1 (an estimate).
