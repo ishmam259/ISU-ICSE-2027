@@ -394,6 +394,9 @@ on the VLM path), 15 ms instead of 210 ms each. Fast GPU: real photos 230 -> 218
 outdoor renders 7.6 ms (unchanged: they are GPU-bound). Kit evaluator on real 0-29 and renders 0-29, 60-1029: 21,046/21,046.
 The routing trusts the real gate, which was fitted with real photos 0-29: a new real photo scoring below 0.3 would lose
 the VLM answers.
+Official (kit `27b700e`; first rejected during the evaluator outage of 26 Nov, re-run by the organisers at 09:46 UTC):
+10,749/10,749, latency 0.0602 s/image (C27 0.0616), whole run 80.4 s. The same image ran cleanly in the official torch
+2.6 base image on a local GPU: trio graphs = eager on 157 images, batched VLM pass without errors.
 
 **C27: fewer b18 passes on outdoor renders (2026-11-26, `B18_SKIP_TAU` 0.995 -> 0.98).** Profile of C26 on 4 CPU
 cores (fast GPU): real photos 234 ms (2B gender/emotion pass 77, 4B belt close-up 67, phone towers 40, 2B belt second
