@@ -158,6 +158,15 @@ SUIT_SKIP_P = 0.05  # no suitcase-pose specialists when the classifiers' P(suitc
 # GATE_ROUTE (None: every such image does, as in C27). s310: real 0-29 >= 0.992 under 5 image changes, renders <= 0.019
 # (60-1029 every 5th upscaled to 1920x1080 / 1280x720: 0 errors of 8,072 answers, C27 31 on the VLM path).
 GATE_ROUTE = 0.3
+# C30 (2026-11-26): (B1) the warm-up's 1920x1080 noise image scores P(real) 0.028 < GATE_ROUTE, so C28's warm-up never
+# ran the real-photo path (2B VLM, phone towers): the first real photo paid their start-up; now GATE_ROUTE is off
+# during the warm-up. (B2) a question group in ONE VLM pass: [shared prefix | suffix 1 | suffix 2 ...] with a block
+# mask (prefix causal, each suffix sees the prefix and its own earlier tokens), no KV cache, so the weights are read
+# once instead of twice. (B4) the phone towers stop after two when the third cannot change either decision
+# (3 * PHONE_THRESHOLD and 3 * EMOTION_HAPPY_THRESHOLD on the sums).
+WARM_REAL_PATH = True
+TREE_PASS = True
+PHONE_BOUND = True
 
 
 def _parent(k: str) -> str | None:
@@ -257,10 +266,20 @@ class _PhoneGraphs:
     def __call__(self, x):
         self.x.copy_(x)
         out = []
-        for g, y in self.graphs:
+        for i, (g, y) in enumerate(self.graphs):
             g.replay()
             out.append(y.float().softmax(-1)[0, :, 1])
+            if PHONE_BOUND and i == len(self.graphs) - 2 and _phone_settled(sum(out).cpu(), len(self.graphs)):
+                break  # C30 (B4): the last tower cannot change either decision
         return out
+
+
+def _phone_settled(s, k: int) -> bool:
+    """Whether one more tower (P in [0, 1]) cannot move the k-tower means of P(phone) and P(happy) across their
+    thresholds (with a 1e-4 margin for rounding)."""
+    def fixed(v, thr):
+        return v > k * thr + 1e-4 or v + 1 < k * thr - 1e-4
+    return fixed(float(s[0]), PHONE_THRESHOLD) and fixed(float(s[1]), EMOTION_HAPPY_THRESHOLD)
 
 
 class _SuitGraphs:
@@ -565,7 +584,10 @@ class IUTSystem(ISUSystem):
         rng = np.random.default_rng(0)
         render = Image.fromarray(rng.integers(0, 256, (RENDER_SIZE[1], RENDER_SIZE[0], 3), dtype=np.uint8))
         photo = Image.fromarray(rng.integers(0, 256, (1080, 1920, 3), dtype=np.uint8))
-        with torch.inference_mode():
+        global GATE_ROUTE
+        route, GATE_ROUTE = GATE_ROUTE, (None if WARM_REAL_PATH else GATE_ROUTE)  # C30 (B1): the photo takes the real path
+        try:
+          with torch.inference_mode():
             for _ in range(1):  # C16: one pass is enough (s127: first timed calls at steady-state speed)
                 self.predict(render)
                 self.predict(photo)
@@ -573,6 +595,8 @@ class IUTSystem(ISUSystem):
                     self._ask_vlm(render)
                     if self.suit_nets:
                         self._suitcase_pose(render)
+        finally:
+            GATE_ROUTE = route
         if str(self.device).startswith("cuda"):
             torch.cuda.synchronize()
 
@@ -737,7 +761,11 @@ class IUTSystem(ISUSystem):
         x = (self._phone_rgb(image) if rgb is None else rgb).to(self.device).float() / 255
         x = ((x - 0.5) / 0.5).half()
         outs = self._phone_graphs(x) if self._phone_graphs is not None else             [net(x).float().softmax(-1)[0, :, 1] for net in self.phone_nets]
-        p = sum(outs).cpu() / len(self.phone_nets)
+        p = sum(outs).cpu()
+        if len(outs) < len(self.phone_nets):  # C30 (B4): stopped early; the decisions are those of the full mean
+            k = len(self.phone_nets)
+            return ("YES" if float(p[0]) > k * PHONE_THRESHOLD else "NO"), (1.0 if float(p[1]) > k * EMOTION_HAPPY_THRESHOLD else 0.0)
+        p = p / len(self.phone_nets)
         return ("YES" if float(p[0]) > PHONE_THRESHOLD else "NO"), float(p[1])
 
     @torch.inference_mode()
@@ -817,6 +845,12 @@ class IUTSystem(ISUSystem):
         if plan is None:
             pos = {k: vlm.model.get_rope_index(xs[k]["input_ids"], xs[k]["image_grid_thw"], None,
                                                xs[k]["attention_mask"])[0] for k in features}
+        if TREE_PASS and all(plan["ones"][k] if plan is not None else bool(xs[k]["attention_mask"].all())
+                             for k in features):
+            try:
+                return self._tree_pass(vlm, answer_ids, xs, features, pos, n, first)
+            except Exception:  # noqa: BLE001 - the two passes below (C28)
+                pass
         cache = vlm(input_ids=first["input_ids"][:, :n], attention_mask=first["attention_mask"][:, :n],
                     pixel_values=first["pixel_values"], image_grid_thw=first["image_grid_thw"],
                     position_ids=pos[features[0]][..., :n], use_cache=True, logits_to_keep=1).past_key_values
@@ -841,6 +875,28 @@ class IUTSystem(ISUSystem):
             out[k] = logits[a] - logits[b]  # C25: read back once for the group, not once per question
             cache.crop(n)
         return dict(zip(out, torch.stack(list(out.values())).tolist()))
+
+    def _tree_pass(self, vlm, answer_ids, xs, features, pos, n, first) -> dict[str, float]:
+        """C30 (B2): [shared prefix | every question's suffix] in one VLM pass without a cache: the prefix causal, each
+        suffix token sees the prefix and the earlier tokens of its own suffix (what the cached passes see), its own rope
+        position ids; the logits of each suffix's last token."""
+        lens = [xs[k]["input_ids"].shape[1] - n for k in features]
+        total = n + sum(lens)
+        mask = torch.zeros(total, total, dtype=torch.bool, device=self.device)
+        mask[:n, :n] = torch.ones(n, n, dtype=torch.bool, device=self.device).tril()
+        mask[n:, :n] = True
+        ends, s = [], n
+        for m in lens:
+            mask[s:s + m, s:s + m] = torch.ones(m, m, dtype=torch.bool, device=self.device).tril()
+            s += m
+            ends.append(s - 1)
+        ids = torch.cat([first["input_ids"][:, :n]] + [xs[k]["input_ids"][:, n:] for k in features], 1)
+        position_ids = torch.cat([pos[features[0]][..., :n]] + [pos[k][..., n:] for k in features], -1)
+        logits = vlm(input_ids=ids, attention_mask=mask[None, None], pixel_values=first["pixel_values"],
+                     image_grid_thw=first["image_grid_thw"], position_ids=position_ids, use_cache=False,
+                     logits_to_keep=torch.tensor(ends, device=self.device)).logits[0].float()
+        out = torch.stack([logits[j, answer_ids[k][0]] - logits[j, answer_ids[k][1]] for j, k in enumerate(features)])
+        return dict(zip(features, out.tolist()))
 
     def _batched_suffixes(self, vlm, answer_ids, xs, features, pos, n, cache) -> dict[str, float]:
         """C28: every question's suffix in one pass on the shared prefix's cache: the suffixes side by side, each with

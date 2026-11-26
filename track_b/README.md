@@ -379,6 +379,17 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C30: one VLM pass per question group, a real warm-up, two-tower phone stop (2026-11-26, `iut_system.py`, not pushed
+yet).** (B1) C28's warm-up photo (1920x1080 noise) scored P(real) 0.028 < `GATE_ROUTE`, so the warm-up never ran the
+real-photo path (2B VLM, phone towers); `WARM_REAL_PATH` turns the gate off during the warm-up. (B2) `TREE_PASS`: a
+question group's shared prefix and all its suffixes in one VLM pass without a cache (prefix causal, each suffix sees
+the prefix and its own earlier tokens), so the weights are read once, not twice; any error falls back to C28's passes.
+(B4) `PHONE_BOUND`: the third phone tower is skipped when it cannot move P(phone) or P(happy) across its threshold.
+Checks (s310 suite, 4 cores, fast GPU; scenes 30-59 never used): real 0-29, garage renders 0-29, renders 60-1029, clean
+and under 5 changes, and upscaled renders: 0 scored answers differ from C28 (51,078 answers), max |margin change| 0.75
+(C28's own batched pass: 0.75 vs C27). Real photos 218 -> 212 ms, garage renders 163 -> 155 ms, outdoor 7.7 ms
+(unchanged). Idea from Farhan's line (`farhan/candidates_2026_11_26`, plan v3).
+
 **C28: fewer GPU calls, and routing by the real gate (2026-11-26, `iut_system.py`).** (1) Each classifier trio runs as
 one CUDA graph together with the input scaling, the per-head softmax and the probability sums, in _classify's order of
 additions (`_TrioGraph`; the buffers the graphs share are allocated before capture). (2) A question group's suffixes run
