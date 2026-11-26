@@ -146,7 +146,10 @@ REAL_VLM_WIDTH = 1280
 # b17-only real gate under its threshold, and every scorable head's b17 mean top probability >= B18_SKIP_TAU (s120: on
 # renders 60-1029 under clean + 13 image changes, 0.995 adds no error over the six; b18 still runs on 41.5% of clean
 # renders). Anything else runs all six exactly as before (same answers, bit for bit).
-B18_SKIP_TAU = 0.995
+# C27 (2026-11-26, s301): 0.995 -> 0.98. On renders 60-1029 clean and under 5 changes (JPEG 70, brightness 0.8 / 1.2,
+# blur 1, noise 5), no scored answer differs from running all six at any threshold down to 0.8; at 0.98 b18 still runs
+# on 7% of renders (41.5% at 0.995), 9.5 -> 7.6 ms per render on 4 cores. Real photos and garage renders always run six.
+B18_SKIP_TAU = 0.98
 
 
 def _parent(k: str) -> str | None:
