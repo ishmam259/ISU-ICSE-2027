@@ -1,18 +1,5 @@
-"""Stage 0: a camera model fitted on the synthetic/real pairs.
-
-The pairs show the same scene but are not pixel-aligned (poses differ, the real lens is
-wider), so everything is fitted from statistics pooled over the pairs. Every step changes
-appearance only, never geometry.
-
-    colour/tone  per-channel CDF matching (synthetic -> real histograms)
-    vignetting   radial brightness falloff ratio, real vs synthetic
-    blur         Gaussian sigma that matches real sharpness (Laplacian variance)
-    sharpen      optional unsharp-mask amount (sigma 1), for inputs softer than the real photos
-    noise        missing noise std (real residual minus synthetic residual)
-    compression  JPEG round-trip
-    LED specks   optional: the real camera's small red points (fixed spots + random specks),
-                 fitted with fit_led_model and painted with add_led_dots
-"""
+"""Stage 0: camera model fitted on synthetic/real pairs (Track A v2 drop-in with shadow-toe detail mask, pre-JPEG/pre-target
+luma correction, and continuous lighting interpolation)."""
 
 import functools
 
@@ -33,7 +20,6 @@ def sharpness(img):
 
 
 def noise_std(img):
-    """Robust per-channel noise estimate from the median-filter residual (MAD)."""
     res = img.astype(np.float32) - cv2.medianBlur(img, 3).astype(np.float32)
     return 1.4826 * np.median(np.abs(res), axis=(0, 1))
 
@@ -42,7 +28,6 @@ def fit_camera_model(data_dir, stems, n_bins=16):
     sims = [load_sim(data_dir, s) for s in stems]
     reals = [load_real(data_dir, s) for s in stems]
 
-    # 1) Colour/tone: map the pooled synthetic CDF onto the pooled real CDF per channel
     lut = np.zeros((3, 256), np.uint8)
     for c in range(3):
         hs = sum(np.bincount(im[..., c].ravel(), minlength=256) for im in sims)
@@ -51,7 +36,6 @@ def fit_camera_model(data_dir, stems, n_bins=16):
         lut[c] = np.clip(np.interp(cs, cr, np.arange(256)), 0, 255).astype(np.uint8)
     mapped = [np.stack([lut[c][im[..., c]] for c in range(3)], -1) for im in sims]
 
-    # 2) Vignetting: ratio of radial brightness profiles (each normalised to its centre)
     bins = np.minimum((radial_grid(sims[0].shape) * n_bins).astype(int), n_bins - 1)
 
     def profile(img):
@@ -63,7 +47,6 @@ def fit_camera_model(data_dir, stems, n_bins=16):
     centres = (np.arange(n_bins) + 0.5) / n_bins
     vignette = np.polyfit(centres**2, np.clip(ratio, 0.4, 1.2), 3)
 
-    # 3) Blur: smallest Gaussian sigma whose sharpness matches the real images
     target = np.median([sharpness(r) for r in reals])
     blur_sigma = 0.0
     for sigma in np.arange(0.0, 3.01, 0.1):
@@ -72,7 +55,6 @@ def fit_camera_model(data_dir, stems, n_bins=16):
         if cur <= target:
             break
 
-    # 4) Noise: what the real camera has on top of the (blurred) synthetic render
     real_noise = np.median([noise_std(r) for r in reals], 0)
     sim_noise = np.median(
         [noise_std(cv2.GaussianBlur(m, (0, 0), blur_sigma) if blur_sigma else m) for m in mapped], 0
@@ -89,10 +71,34 @@ def _vignette_gain(shape, vignette):
 
 @functools.lru_cache(maxsize=2)
 def _sensor_noise(shape, seed, noise, dtype):
-    """The same for every image of a size, model and seed, so it is drawn once (2026-10-31: 44 ms/scene saved)."""
     out = np.random.default_rng(seed).normal(0, 1, shape).astype(np.float32) * np.frombuffer(noise, dtype)
     out.setflags(write=False)
     return out
+
+
+def interpolate_light_setting(setting_light: dict, exp_val: float, lf_val: float):
+    """Exact match within <= 0.05 float tolerance; continuous bilinear / inverse-distance interpolation for unseen tuples."""
+    if not setting_light:
+        return None
+    key = (float(exp_val), float(lf_val))
+    if key in setting_light:
+        return setting_light[key]
+    near = min(setting_light, key=lambda k: max(abs(a - b) for a, b in zip(k, key)))
+    if max(abs(a - b) for a, b in zip(near, key)) <= 0.05:
+        return setting_light[near]
+    # Inverse-distance interpolation in normalized (exp / 2.0, light_front / 0.5) coordinates
+    weights, gains, targs = [], [], []
+    for k, (g, t) in setting_light.items():
+        d = float(np.hypot((k[0] - key[0]) / 2.0, (k[1] - key[1]) / 0.5))
+        w = 1.0 / max(d, 1e-4) ** 2
+        weights.append(w)
+        gains.append(g)
+        targs.append(t)
+    w_arr = np.asarray(weights, dtype=np.float64)
+    w_arr /= w_arr.sum()
+    g_interp = sum(float(w) * g for w, g in zip(w_arr, gains)).astype(np.float32)
+    t_interp = sum(float(w) * t for w, t in zip(w_arr, targs)).astype(np.float64)
+    return g_interp, t_interp
 
 
 def apply_camera(img, cam, seed=0):
@@ -102,19 +108,35 @@ def apply_camera(img, cam, seed=0):
         out = cv2.GaussianBlur(out, (0, 0), cam["blur_sigma"])
     if cam.get("sharpen"):
         out += cam["sharpen"] * (out - cv2.GaussianBlur(out, (0, 0), 1.0))
-    if cam.get("curve") is not None:  # per-channel colour curve (knots), in float before noise and JPEG: no histogram comb
+    if cam.get("curve") is not None:
         out = np.stack([np.interp(out[..., c], *cam["curve"][c]).astype(np.float32) for c in range(3)], -1)
     pre = out
-    if cam.get("setting_gain") is not None:  # brightness map of the scene's lighting setting (illumination only), in float
+    pre_corr = cam.get("pre_corr")
+    pre_corr_stage = cam.get("pre_corr_stage", "before_jpeg")
+    if cam.get("setting_gain") is not None:
         h, w = out.shape[:2]
         out = out * cv2.resize(cam["setting_gain"], (w, h), interpolation=cv2.INTER_LINEAR)
-    if cam.get("setting_target") is not None:  # this image's own per-channel quantiles -> the setting's real-photo quantiles
+    if pre_corr is not None and pre_corr_stage == "before_target":
+        out = np.clip(out + pre_corr, 0, 255)
+    if cam.get("setting_target") is not None:
         q = np.linspace(0, 1, cam["setting_target"].shape[1])
         out = np.stack([np.interp(out[..., c], *_unique_knots(np.quantile(out[..., c], q), cam["setting_target"][c]))
                         .astype(np.float32) for c in range(3)], -1)
-    if cam.get("setting_detail") is not None:  # (sigma, k): the mapping changes only the low frequencies; fine detail is
-        sig, k = cam["setting_detail"]        # k x the image's own before the map (the map otherwise over-sharpens texture)
-        out = cv2.GaussianBlur(out, (0, 0), sig) + k * (pre - cv2.GaussianBlur(pre, (0, 0), sig))
+    if cam.get("setting_detail") is not None:
+        sig, k = cam["setting_detail"]
+        low = cv2.GaussianBlur(out, (0, 0), sig)
+        hi = pre - cv2.GaussianBlur(pre, (0, 0), sig)
+        toe = cam.get("shadow_toe")
+        if toe is not None:
+            # Preserve flat clipped black blocks (LBP bin 8) in dark exposures instead of injecting pre-map micro-ramps
+            t0, t1 = toe
+            lum_low = 0.299 * low[..., 0] + 0.587 * low[..., 1] + 0.114 * low[..., 2]
+            w_sh = np.clip((lum_low - t0) / max(t1 - t0, 1.0), 0.0, 1.0)[..., None]
+            out = low + (k * w_sh) * hi
+        else:
+            out = low + k * hi
+    if pre_corr is not None and pre_corr_stage == "before_jpeg":
+        out = np.clip(out + pre_corr, 0, 255)
     noise = np.asarray(cam["noise"])
     out += _sensor_noise(out.shape, seed, noise.tobytes(), noise.dtype.str)
     out = np.clip(out, 0, 255).astype(np.uint8)
@@ -132,7 +154,6 @@ def _unique_knots(x, y):
 
 
 def load_light_model(path):
-    """Per lighting setting (exposure_compensation, light_front): {key: (gain map 135x240x3, target quantiles 3xN)}."""
     z = np.load(path)
     n = sum(1 for k in z.files if k.startswith("key"))
     return {tuple(float(v) for v in z[f"key{i}"]): (z[f"gain{i}"].astype(np.float32), z[f"target{i}"].astype(np.float64))
@@ -140,7 +161,6 @@ def load_light_model(path):
 
 
 def load_colour_curve(path):
-    """Per-channel colour curve for apply_camera: [(x knots, y knots)] x 3, saved by save_colour_curve."""
     z = np.load(path)
     return [(z[f"x{c}"].astype(np.float64), z[f"y{c}"].astype(np.float64)) for c in range(3)]
 
@@ -158,14 +178,7 @@ def load_camera_model(path):
     }
 
 
-# --- LED specks ---------------------------------------------------------------
-# The real camera shows small saturated red points: about 10 fixed spots (hot pixels or LED
-# reflections, each present in 30-90% of photos) plus ~15 random specks per photo. A learned
-# discriminator latches onto them (student v3 painted red blobs), so they are painted here
-# deterministically instead, and removed from real photos before any discriminator sees them.
-
 def red_speck_mask(img, max_area=40):
-    """Small saturated red points (the real camera's LED / hot-pixel specks)."""
     f = img.astype(np.int16)
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
     cand = (r > 150) & (r - np.maximum(g, b) > 70) & ((r - cv2.medianBlur(img[..., 0], 9).astype(np.int16)) > 40)
@@ -175,7 +188,6 @@ def red_speck_mask(img, max_area=40):
 
 
 def remove_red_specks(img):
-    """Inpaint the specks away (two passes catch partly removed ones)."""
     out = img
     for _ in range(2):
         m = cv2.dilate(red_speck_mask(out).astype(np.uint8), np.ones((5, 5), np.uint8))
@@ -186,7 +198,6 @@ def remove_red_specks(img):
 
 
 def fit_led_model(data_dir, stems, min_frac=0.3):
-    """Fixed spots (position, how often they appear) and the rate and colour of random specks."""
     masks = [red_speck_mask(load_real(data_dir, s)) for s in stems]
     heat = cv2.GaussianBlur(cv2.dilate(np.sum(masks, 0).astype(np.float32), np.ones((7, 7), np.uint8)), (0, 0), 2)
     n, comp, _, cent = cv2.connectedComponentsWithStats((heat >= min_frac * len(stems)).astype(np.uint8))
@@ -203,7 +214,6 @@ def fit_led_model(data_dir, stems, min_frac=0.3):
 
 
 def save_led_model(led, path):
-    """Fitted once from the real photos and shipped: the photos may not be read at inference (Lev, 2026-10-22)."""
     np.savez(path, fixed=np.asarray(led["fixed"], np.float64).reshape(-1, 3), random_rate=led["random_rate"],
              colour=led["colour"], colour_std=led["colour_std"])
 
@@ -215,13 +225,12 @@ def load_led_model(path):
 
 
 def add_led_dots(img, led, seed=0):
-    """Paint the camera's red specks: fixed spots with their observed frequency plus random ones."""
     rng = np.random.default_rng(seed + 12345)
     out = img.astype(np.float32).copy()
     h, w = out.shape[:2]
     pts = [(x, y) for x, y, p in led["fixed"] if rng.random() < p]
     pts += [(int(rng.integers(0, w)), int(rng.integers(0, h))) for _ in range(rng.poisson(led["random_rate"]))]
-    m = 5  # dots are tiny: draw and blur only a small window around each one
+    m = 5
     for x, y in pts:
         col = np.clip(led["colour"] + rng.normal(0, 1, 3) * led["colour_std"] * 0.5, 0, 255)
         radius = 1 if rng.random() < 0.7 else 2
@@ -234,11 +243,6 @@ def add_led_dots(img, led, seed=0):
 
 
 def red_blob_pixels(img, ref, min_area=40):
-    """Pixels in saturated-red blobs larger than an LED speck that are not red in `ref`.
-
-    A sanity check for generated images (student v3 painted such blobs in 57/60 scenes, v3b in
-    44/60, v3c in 0/60). `ref` is the input the image was generated from.
-    """
     f = img.astype(np.int16)
     red = (f[..., 0] > 150) & (f[..., 0] - np.maximum(f[..., 1], f[..., 2]) > 70)
     rf = ref.astype(np.int16)

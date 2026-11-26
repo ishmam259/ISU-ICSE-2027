@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-26)
 
+## Farhan (FYI, no tasks): Track A uses your v2 generator (2026-11-26, afternoon)
+
+Nothing for you to do here.
+
+- **What:** your `farhan/candidates_2026_11_26/track_a_v2/` translator, camera model and pipeline (clean shirts, refitted
+  light and correction maps) with our current attack (`qwen_attack.py` unchanged). Copied into `track_a/`.
+- **Checks on 0-29 (in-sample):** 30/30, 120/120 answers unchanged under other numerics, KID 0.126 -> 0.106, FID 136.9 ->
+  125.8, LBP 0.910 -> 0.920. GLCM and MSE got slightly worse.
+- **Kit:** `30cfbec` replaces `f40861d` (never pushed); the push is timed for 23:30 BDT on 26 Nov. Board simulation: 1st
+  (estimate). Your folder itself stays untracked; Track B C29 there was not used (C28 failed officially).
+
 ## Farhan (FYI, no tasks): Track B C28, fewer GPU calls and routing by the real gate (2026-11-26)
 
 Nothing for you to do here.
@@ -10,7 +21,8 @@ Nothing for you to do here.
 - **Checks (scenes 30-59 never used):** real 0-29, garage renders 0-29, renders 60-1029, clean and under 5 image
   changes: no scored answer differs from C27. Upscaled renders: 0 errors (C27 31 of 8,072). Kit evaluator 21,046/21,046.
 - **Speed (fast GPU):** real photos 230 -> 218 ms, garage renders 196 -> 163 ms, outdoor renders unchanged. Expected
-  official latency about 0.060 s/image (C27 0.0616). Pushed as kit `27b700e`; official result pending.
+  official latency about 0.060 s/image (C27 0.0616). Pushed as kit `27b700e`: **rejected officially** (failed on public
+  scene sample_00000; cause being reproduced under torch 2.6). C27 `a929859` stays our scored entry.
 
 ## Farhan (FYI, no tasks): Track B C27, fewer classifier passes on outdoor renders (2026-11-26)
 
@@ -32,7 +44,7 @@ Nothing for you to do here.
   and grey-level texture untouched), plus faster decoding for our own Qwen checks.
 - **Held out on 0-29:** 30/30, 120/120 answers unchanged under other numerics, KID 0.129 -> 0.126, LBP 0.900 -> 0.910.
   In-sample kit check 30/30, KID 0.125.
-- **Kit:** `f40861d` committed; the push is timed for 23:15 BDT on 26 Nov (the 3-per-24-h limit). Our simulation of the
+- **Kit:** `f40861d` committed; replaced by `30cfbec` before it was pushed. Our simulation of the
   board puts it 1st (estimate).
 
 ## Farhan (FYI, no tasks): Track A sturdier flips (2026-11-26, early morning)

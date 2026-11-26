@@ -491,7 +491,7 @@ simulation: realism normalised over all entries 0.831; the entry is dominated on
 The same metrics under 17.09 s/scene would rank 1st, so the next step is speed with identical outputs (the total includes
 model loading, divided over the 30 scenes).
 
-### Colour-only run-time perturbation (2026-11-26, morning, kit `f40861d`, push timed for 23:15 BDT)
+### Colour-only run-time perturbation (2026-11-26, morning, kit `f40861d`, not pushed, replaced by `30cfbec`)
 
 No precomputed field any more (`UAP = None`). For each garage scene the hybrid starts from zero and the top-up changes colour
 only (`ATTACK_CHROMA`: the BT.601 luma part of the perturbation is removed, so grey-level texture and LBP stay as they are),
@@ -514,3 +514,27 @@ In-sample kit check of the folder: 30/30 under both rules, 30/30 verified, 0 fal
 loading (Qwen loads in 5.8 s); KID 0.125, FID 135.4, LBP 0.910, VGG 0.627, SSIM 0.578, MSE 1485; highest SSIM against any
 real photo 0.648. Expected on L4: about 18-20 s/scene. Board simulation (96612fb's official metrics scaled by the held-out
 ratios): realism 0.848 against 0.842 for team-36's `26a95dd`, not dominated up to 27 s/scene, rank 1 (an estimate).
+
+### Clean shirts and refitted light and correction maps (2026-11-26, afternoon, kit `30cfbec`, push timed for 23:30 BDT)
+
+Replaces `f40861d` before it was pushed. Same attack (`qwen_attack.py` unchanged: colour-only top-up from zero, eps 5,
+prompt lookup). Only the generator part changed (drafted by Farhan's line, `farhan/candidates_2026_11_26/track_a_v2/`):
+
+- `SHIRT_MODE = None`, `E110 = False`: shirts keep their rendered colour (no dark-shirt edit).
+- `SETTING_LIGHT = light_gain_first30_clean_g082_s32.npz`: the per-setting brightness map refitted on the clean-shirt
+  outputs of scenes 0-29, gain damped to gain^0.82, interpolated between lighting settings (`interpolate_light_setting`).
+- `CORR = corr_luma_first30_clean_c45_k12.npy`, `CORR_STRENGTH = 0.22`, applied before the JPEG step; clipped to +-45.
+- Shadow toe (12, 35) in the camera model.
+
+Kit translate + evaluator on 0-29 (fast GPU; weights fitted on 0-29, so in-sample), robust = answers unchanged under
+bf16-sdpa / bf16-eager / fp16 / fp32:
+
+| Build | Failures | Robust | KID | FID | LBP | VGG | SSIM | MSE | GLCM | s/scene |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `f40861d` rebuilt | 30/30 | 118/120 | 0.126 | 136.9 | 0.910 | 0.627 | 0.578 | 1485 | 3.79 | 6.2 |
+| v2 generator + v2 attack | 30/30 | 120/120 | 0.108 | 126.0 | 0.920 | 0.604 | 0.575 | 1555 | 4.45 | 5.8 |
+| **v2 generator + our attack (`30cfbec`)** | **30/30** | **120/120** | **0.106** | **125.8** | **0.920** | **0.604** | **0.575** | **1556** | **4.45** | **6.5** |
+
+Highest SSIM against any real photo 0.65 (no copying). Board simulation (96612fb's official metrics with this build's
+deltas): realism 0.820 against 0.788 for team-36's `26a95dd`, rank 1 at 18 s/scene (an estimate). Worse: GLCM and MSE.
+Risk: the dark-shirt hedge for the unseen industrial VLM is gone.

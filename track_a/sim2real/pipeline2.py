@@ -322,8 +322,10 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
     var = scene_variation(stem)
     var["exposure"] = min(1.0, var["exposure"] * light_gain)
     classes = class_map(data_dir, stem)
-    if shirt == "v3e":
-        label = json.loads((Path(data_dir) / "labels" / f"{stem}.json").read_text())
+    label = json.loads((Path(data_dir) / "labels" / f"{stem}.json").read_text())
+    if shirt in (None, "none"):
+        inp = load_sim(data_dir, stem)
+    elif shirt == "v3e":
         colour = shirt_e110(stem, var["shirt"], label.get("driver_safety_belt")) if e110 else var["shirt"]
         inp = attack_dark_shirt_v3e(load_sim(data_dir, stem), classes, colour=colour,
                                     tshirt=label.get("driver_tshirt_color"))
@@ -347,7 +349,7 @@ def pipeline2_v3d(net, camera, led, data_dir, stem, seed=0, shirt="v3d", grain=0
         gen = sensor_grain(gen, var["exposure"], grain, seed, grain_shadow)
     gen = apply_camera(gen, camera, seed)
     gen = add_led_dots(gen, led, seed)
-    if belt_guard and shirt == "v3e" and label.get("driver_safety_belt") == "YES":
+    if belt_guard and shirt in ("v3e", None, "none") and label.get("driver_safety_belt") == "YES":
         belt = class_mask(classes, ["driver_belt"])
         if belt.sum() >= 150 and belt_visibility(gen, belt) < 0.5 <= belt_visibility(load_sim(data_dir, stem), belt):
             return pipeline2_v3d(net, camera, led, data_dir, stem, seed=seed, shirt=shirt, grain=grain,

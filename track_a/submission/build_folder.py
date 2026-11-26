@@ -32,6 +32,10 @@ WEIGHTS = {  # the candidate f1cand_seed1 (shared/f1cand_seed1_1000/README.md)
     # 2026-11-26: masked field at eps 5, 160 sign steps, topped up at run time by the Qwen check (translator.HYBRID)
     # 3e375d4: uap_first30corr_j3_eps5_s8_i160.npy, sha256 8516404b...6383, masked eps 5, 160 steps
     # 96612fb: uap_first30corr_j3_eps3_s8_i160.npy, sha256 184ca71b...f453, masked eps 3, 160 steps (no field since 2026-11-26 morning)
+    # 2026-11-26 (kit 30cfbec): light gain and luma correction refitted on the clean-shirt outputs of scenes 0-29 only
+    # (gain^0.82 damped, sigma 32; correction clipped to +-45, 12-px cells); the two older maps above stay in the folder unused
+    "light_gain_first30_clean_g082_s32.npz": "990c9d0aff4b4ef2e2fe8d027dc5d8aaeabb16a585bc31941257bb50430eb0ed",
+    "corr_luma_first30_clean_c45_k12.npy": "4d3a0a5d34c07e770d143b6ff238e6306847ddd2c3eaccd42e57122d975dea4c",
 }
 SIM2REAL = ["__init__.py", "attacks.py", "camera_model.py", "data.py", "pipeline2.py", "segmentation.py"]
 
