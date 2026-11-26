@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-27)
 
+## Farhan (FYI, no tasks): Track B C32c, garage renders without the VLM (2026-11-27)
+
+Nothing for you to do here.
+
+- **What:** garage renders now get the classifiers' answers plus `driver_phone` from the phone towers, no Qwen3-VL-4B
+  (156 -> 56 ms each); also C30's one-pass question groups and early phone stop. Startup unchanged (cutting warm-up and
+  CUDA graphs saved <= 0.3 s per run).
+- **Checks (30-59 never used):** 0 scored answers differ from C28 on real 0-29, garage 0-29, renders 60-1029, clean and
+  under 5 changes. Classifiers alone (no phone towers) missed phone on 14/30 garage renders, so that variant was dropped.
+- **Kit `eebbacd`**, push timed for 10:05 BDT 27 Nov. Expected about 6-8 s faster per run; still 4th on time.
+
 ## Farhan (FYI, no tasks): Track A attacks outdoor scenes too; 1st on the board (2026-11-27)
 
 Nothing for you to do here.

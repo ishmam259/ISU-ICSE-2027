@@ -379,6 +379,16 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C32c: garage renders without the VLM (2026-11-27, kit `eebbacd`, push timed for 10:05 BDT).** The tie-break is the
+whole run's s/scene, start-up included. Timing study first (fast GPU, s310 sets): no warm-up, no phone/suitcase CUDA
+graphs, or both change a 530-scene run by <= 0.3 s with identical answers, so start-up stays as in C28. Then garage
+renders: C32b (classifiers only) missed `driver_phone` on 14 of 30 garage renders 0-29 in every set, nothing else;
+C32c takes `driver_phone` from the phone towers there (`GARAGE_PHONE_ONLY`) and skips the VLM. With C30's one-pass
+question groups and two-tower phone stop, C28's warm-up (`WARM_REAL_PATH = False`): real 0-29, garage renders 0-29,
+renders 60-1029, clean and under 5 changes, upscaled renders: 0 scored answers differ from C28; 2 errors in 106k (belt,
+real + noise, as C28). Garage renders 156 -> 56 ms, others unchanged. Risk: the phone towers were fine-tuned on real
+photos 0-29, the same scenes as garage renders 0-29.
+
 **C30: one VLM pass per question group, a real warm-up, two-tower phone stop (2026-11-26, `iut_system.py`, not pushed
 yet).** (B1) C28's warm-up photo (1920x1080 noise) scored P(real) 0.028 < `GATE_ROUTE`, so the warm-up never ran the
 real-photo path (2B VLM, phone towers); `WARM_REAL_PATH` turns the gate off during the warm-up. (B2) `TREE_PASS`: a

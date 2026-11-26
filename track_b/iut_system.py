@@ -164,9 +164,18 @@ GATE_ROUTE = 0.3
 # mask (prefix causal, each suffix sees the prefix and its own earlier tokens), no KV cache, so the weights are read
 # once instead of twice. (B4) the phone towers stop after two when the third cannot change either decision
 # (3 * PHONE_THRESHOLD and 3 * EMOTION_HAPPY_THRESHOLD on the sums).
-WARM_REAL_PATH = True
+WARM_REAL_PATH = False
 TREE_PASS = True
 PHONE_BOUND = True
+# C31 (2026-11-26): ties are broken by the WHOLE run's s/scene (start-up included), so start-up work must pay for
+# itself within one run. Switches to time each piece: the suitcase-pose and phone-tower CUDA graphs (same answers
+# eager) and the warm-up.
+# C32c: garage renders skip the VLM; the classifiers answer and the phone towers give driver_phone (C32b: the
+# classifiers alone missed driver_phone on 14 of 30 garage renders, nothing else).
+GARAGE_PHONE_ONLY = True
+SUIT_GRAPHS = True
+PHONE_GRAPHS = True
+WARM_UP = True
 
 
 def _parent(k: str) -> str | None:
@@ -560,14 +569,14 @@ class IUTSystem(ISUSystem):
                 print(f"CUDA graphs off ({type(e).__name__}: {e})", flush=True)
                 self.nets = [n.net if isinstance(n, _GraphNet) else n for n in self.nets]
                 torch.cuda.synchronize()
-            if self.suit_nets and self._suit_graphs is None:
+            if SUIT_GRAPHS and self.suit_nets and self._suit_graphs is None:
                 try:
                     self._suit_graphs = _SuitGraphs(self.suit_nets, (1, 3, SUIT_SIZE[1], SUIT_SIZE[0]))
                 except Exception as e:  # never fatal: the eager nets give the same answers
                     print(f"suitcase CUDA graphs off ({type(e).__name__}: {e})", flush=True)
                     self._suit_graphs = None
                     torch.cuda.synchronize()
-            if self.phone_nets and self._phone_graphs is None:
+            if PHONE_GRAPHS and self.phone_nets and self._phone_graphs is None:
                 try:
                     self._phone_graphs = _PhoneGraphs(self.phone_nets)
                 except Exception as e:  # never fatal: the eager towers give the same answers
@@ -575,7 +584,7 @@ class IUTSystem(ISUSystem):
                     self._phone_graphs = None
                     torch.cuda.synchronize()
             gc.unfreeze()
-        if self.warm_up:
+        if self.warm_up and WARM_UP:
             self._warm_up()
 
     def _warm_up(self) -> None:
@@ -1036,12 +1045,14 @@ class IUTSystem(ISUSystem):
         if other_size and not real and GATE_ROUTE is not None and self._p_real is not None and self._p_real < GATE_ROUTE:
             other_size, fut, mix, rgb = False, None, None, None  # C28 option: a render at another size (inputs unused)
         real = real or other_size  # real photos: any size but the renders', or the real gate
-        if self._pool is not None and self.vlm is not None and fut is None and (real or garage):
+        if self._pool is not None and self.vlm is not None and fut is None and (real or (garage and not GARAGE_PHONE_ONLY)):
             fut, mix = self._submit(image, {"driver_phone"} if self.phone_nets and real else set(), real)
         # The VLM helps on the garage scenes and hurts on the others (2026-10-31, driver_phone / driver_emotion right):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
-        if real or garage:
+        if garage and not real and GARAGE_PHONE_ONLY and self.phone_nets:
+            pred["driver_phone"], _ = self._phone(image)
+        elif real or garage:
             if self.suit_nets and not (SUIT_SKIP_P and pred.get("suitcase") == "NO" and self._p_suitcase is not None
                                        and self._p_suitcase < SUIT_SKIP_P):  # C28: pose unscored without a suitcase
                 pred["suitcase_pose"] = self._suitcase_pose(image)
