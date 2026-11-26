@@ -21,8 +21,11 @@ Nothing for you to do here.
 - **Checks (scenes 30-59 never used):** real 0-29, garage renders 0-29, renders 60-1029, clean and under 5 image
   changes: no scored answer differs from C27. Upscaled renders: 0 errors (C27 31 of 8,072). Kit evaluator 21,046/21,046.
 - **Speed (fast GPU):** real photos 230 -> 218 ms, garage renders 196 -> 163 ms, outdoor renders unchanged. Expected
-  official latency about 0.060 s/image (C27 0.0616). Pushed as kit `27b700e`: **rejected officially** (failed on public
-  scene sample_00000; cause being reproduced under torch 2.6). C27 `a929859` stays our scored entry.
+  official latency about 0.060 s/image (C27 0.0616). Pushed as kit `27b700e`: rejected with "failed on public scene
+  sample_00000", "Evaluated on unknown": an evaluator outage. Since 06:47 UTC on 26 Nov every submission of every team
+  (PRs 20, 21, 23, 30, 31, 36, 37, both tracks) was rejected the same way, with no GPU named. Under the official torch
+  2.6 image C28 runs cleanly (graphs = eager on 157 images, batched VLM pass fine, read-only + non-root). C27 `a929859`
+  stays our scored entry until C28 can be re-run.
 
 ## Farhan (FYI, no tasks): Track B C27, fewer classifier passes on outdoor renders (2026-11-26)
 
