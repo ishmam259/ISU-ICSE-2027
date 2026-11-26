@@ -379,6 +379,16 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C27: fewer b18 passes on outdoor renders (2026-11-26, `B18_SKIP_TAU` 0.995 -> 0.98).** Profile of C26 on 4 CPU
+cores (fast GPU): real photos 234 ms (2B gender/emotion pass 77, 4B belt close-up 67, phone towers 40, 2B belt second
+opinion 21, classifiers 14, suitcase nets 6), garage renders 197 ms, outdoor renders 9.1 ms (classifiers only). On
+renders 60-1029, clean and under 5 changes (JPEG 70, brightness 0.8 and 1.2, blur 1, noise 5), no scored answer differs
+from running all six classifiers at any threshold down to 0.8 (s301). At 0.98 b18 still runs on 7% of renders (41.5% at
+0.995); outdoor renders 9.5 -> 7.6 ms. Kit evaluator on real 0-29 and renders 0-29, 60-1029, 4 cores: 21,046/21,046,
+scored answers identical to C26 in all 1,030 scenes. Scenes 30-59 were not used.
+**C27 official result (kit `a929859`, 2026-11-26): 10,749 of 10,749, all 530 scenes exact, latency 0.0616 s/image
+(C26 0.0642), whole run 69.4 s, 0.131 s per scene.** The other perfect teams are at about 0.050 s/image.
+
 **C20-C26: exact speed-ups of predict (2026-11-24, `iut_system.py`, `prefetch=True` in `submission/system.py`).** A CPU
 worker prepares each question group's VLM inputs, rope position ids, shared prefix and mask check while the GPU runs the
 classifiers and earlier groups (C20, C25); the phone towers and the suitcase-pose specialists run as CUDA graphs (C21,

@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-26)
 
+## Farhan (FYI, no tasks): Track B C27, fewer classifier passes on outdoor renders (2026-11-26)
+
+Nothing for you to do here.
+
+- **What:** on outdoor renders the second classifier trio (b18) is skipped when the first (b17) is at least 0.98 sure
+  (was 0.995). b18 now runs on 7% of clean renders instead of 41.5%. Real photos and garage renders are unchanged.
+- **Checks (scenes 30-59 never used):** renders 60-1029 clean and under 5 image changes, no scored answer differs from
+  running all six. Kit evaluator on real 0-29 and renders 0-29, 60-1029: 21,046/21,046, scored answers identical to C26.
+- **Official (kit `a929859`):** 10,749/10,749, latency 0.0616 s/image (C26 0.0642), whole run 69.4 s (0.131 s/scene).
+  The other perfect teams are at about 0.050 s/image, so on time we stay 4th of 4. The rest of our time is the real
+  photos' VLM passes, which can't be cut without changing answers.
+
 ## Farhan (FYI, no tasks): Track A colour-only run-time perturbation (2026-11-26, morning)
 
 Nothing for you to do here.
