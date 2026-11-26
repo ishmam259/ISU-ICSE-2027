@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-26)
 
+## Farhan (FYI, no tasks): Track B C28, fewer GPU calls and routing by the real gate (2026-11-26)
+
+Nothing for you to do here.
+
+- **What:** each classifier trio now runs as one CUDA graph; a group's VLM questions run in one pass; the suitcase-pose
+  nets are skipped when there is clearly no suitcase. An image that isn't 960x540 now takes the real-photo path only if
+  the real gate says real (score >= 0.3), so a render at another size keeps the classifier answers.
+- **Checks (scenes 30-59 never used):** real 0-29, garage renders 0-29, renders 60-1029, clean and under 5 image
+  changes: no scored answer differs from C27. Upscaled renders: 0 errors (C27 31 of 8,072). Kit evaluator 21,046/21,046.
+- **Speed (fast GPU):** real photos 230 -> 218 ms, garage renders 196 -> 163 ms, outdoor renders unchanged. Expected
+  official latency about 0.060 s/image (C27 0.0616). Pushed as kit `27b700e`; official result pending.
+
 ## Farhan (FYI, no tasks): Track B C27, fewer classifier passes on outdoor renders (2026-11-26)
 
 Nothing for you to do here.

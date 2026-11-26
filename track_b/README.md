@@ -379,6 +379,22 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
+**C28: fewer GPU calls, and routing by the real gate (2026-11-26, `iut_system.py`).** (1) Each classifier trio runs as
+one CUDA graph together with the input scaling, the per-head softmax and the probability sums, in _classify's order of
+additions (`_TrioGraph`; the buffers the graphs share are allocated before capture). (2) A question group's suffixes run
+in one VLM pass on the shared prefix, each with its own rope positions and a block-diagonal mask (`BATCH_SUFFIX`; not
+bit-identical: max |margin change| 0.5). (3) No suitcase-pose specialists when the classifiers' P(suitcase YES) < 0.05
+(the pose is unscored without a suitcase). (4) Classifier answers are restricted to the options the prompt offers (same
+answers with the published prompt). (5) An image of another size than the renders' takes the real-photo path only if
+the real gate's probability is at least `GATE_ROUTE` = 0.3 (C27: every such image did). Checks (s310, 4 cores, scenes
+30-59 never used): real 0-29, garage renders 0-29 and renders 60-1029, clean and under 5 changes (JPEG 70, brightness
+0.8 / 1.2, blur 1, noise 5): no scored answer differs from C27. Real gate: real 0-29 >= 0.992 under every change,
+renders <= 0.019. Renders 60-1029 every 5th upscaled to 1920x1080 and 1280x720: C28 0 errors of 8,072 answers (C27 31,
+on the VLM path), 15 ms instead of 210 ms each. Fast GPU: real photos 230 -> 218 ms, garage renders 196 -> 163 ms,
+outdoor renders 7.6 ms (unchanged: they are GPU-bound). Kit evaluator on real 0-29 and renders 0-29, 60-1029: 21,046/21,046.
+The routing trusts the real gate, which was fitted with real photos 0-29: a new real photo scoring below 0.3 would lose
+the VLM answers.
+
 **C27: fewer b18 passes on outdoor renders (2026-11-26, `B18_SKIP_TAU` 0.995 -> 0.98).** Profile of C26 on 4 CPU
 cores (fast GPU): real photos 234 ms (2B gender/emotion pass 77, 4B belt close-up 67, phone towers 40, 2B belt second
 opinion 21, classifiers 14, suitcase nets 6), garage renders 197 ms, outdoor renders 9.1 ms (classifiers only). On

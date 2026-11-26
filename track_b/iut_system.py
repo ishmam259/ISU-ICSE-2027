@@ -150,6 +150,14 @@ REAL_VLM_WIDTH = 1280
 # blur 1, noise 5), no scored answer differs from running all six at any threshold down to 0.8; at 0.98 b18 still runs
 # on 7% of renders (41.5% at 0.995), 9.5 -> 7.6 ms per render on 4 cores. Real photos and garage renders always run six.
 B18_SKIP_TAU = 0.98
+# C28 (2026-11-26): speed switches, each checked against C27's answers (see README, C28).
+TRIO_GRAPHS = True  # the b17 three (and the b18 three) with input scaling, per-head softmax and sums in one CUDA graph
+BATCH_SUFFIX = True  # a group's question suffixes in one VLM pass on the shared prefix (block-diagonal mask)
+SUIT_SKIP_P = 0.05  # no suitcase-pose specialists when the classifiers' P(suitcase YES) is below this (pose unscored)
+# An image of another size than the renders' takes the real-photo path only if the real gate's probability is at least
+# GATE_ROUTE (None: every such image does, as in C27). s310: real 0-29 >= 0.992 under 5 image changes, renders <= 0.019
+# (60-1029 every 5th upscaled to 1920x1080 / 1280x720: 0 errors of 8,072 answers, C27 31 on the VLM path).
+GATE_ROUTE = 0.3
 
 
 def _parent(k: str) -> str | None:
@@ -179,6 +187,11 @@ BELT_MIX = (0.7, 0.6, 2.75)
 # of 30 photos; the 4B's wrong answers under the 12 changes were all within 2.5 of it (belted >= +1.5, not belted
 # <= +5.75), and the errors are the same as asking the 2B always (s112 margins).
 BELT_MIX_WINDOW = 4.0
+
+
+def _np(p) -> np.ndarray:
+    """A probability vector as numpy (CPU or GPU tensor, or array)."""
+    return p.detach().float().cpu().numpy() if torch.is_tensor(p) else np.asarray(p)
 
 
 class TrackBNet(nn.Module):
@@ -302,6 +315,57 @@ class _GraphNet:
         return self.out if with_features else self.out[0]
 
 
+class _TrioGraph:
+    """C28: three classifiers in one CUDA graph with what _classify does around them: (first trio) uint8 input ->
+    /255 -> ImageNet normalisation -> clamp; each net under bf16 autocast; per head the fp32 softmax, summed over the
+    nets in list order (the second trio continues the first trio's sums, so the order of the additions is _classify's);
+    the pooled features in fp32. Every tensor shared between graphs or read back is a buffer allocated before capture
+    (`x`, `xn`, `probs`, `feats`, `flat`), written inside the graph with copy_. `flat` = [features of every net so far,
+    summed probabilities of every head], the layout _classify copies to the CPU once."""
+
+    def __init__(self, nets, shape, device, heads, prev=None):
+        self.prev = prev
+        if prev is None:
+            self.x = torch.zeros(shape, device=device, dtype=torch.uint8)
+            self.xn = torch.zeros(shape, device=device)
+        else:
+            self.x, self.xn = prev.x, prev.xn
+        k = (len(prev.feats) if prev is not None else 0) + len(nets)
+        self.feats = [torch.zeros(768, device=device) for _ in range(k)]
+        self.probs = [torch.zeros(1, c, device=device) for c in heads]
+        self.flat = torch.zeros(768 * k + sum(heads), device=device)
+        # kept on the object: the graph reads them by address, so they must outlive this constructor
+        self.mean, self.std = IMAGENET_MEAN.to(device), IMAGENET_STD.to(device)
+
+        def run():
+            if prev is None:
+                self.xn.copy_(((self.x.float() / 255 - self.mean) / self.std).clamp(-3, 3))
+                probs, feats = None, []
+            else:
+                probs, feats = list(prev.probs), list(prev.feats)
+            for net in nets:
+                with torch.autocast("cuda", dtype=torch.bfloat16):
+                    outs, f = net(self.xn, with_features=True)
+                p = [o.float().softmax(1) for o in outs]
+                probs = p if probs is None else [a + b for a, b in zip(probs, p)]
+                feats.append(f.float()[0])
+            for dst, src in zip(self.probs, probs):
+                dst.copy_(src)
+            for dst, src in zip(self.feats, feats):
+                dst.copy_(src)
+            self.flat.copy_(torch.cat([torch.cat(feats), torch.cat([q[0] for q in probs])]))
+
+        with torch.inference_mode():
+            side = torch.cuda.Stream()
+            side.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(side):
+                run()
+            torch.cuda.current_stream().wait_stream(side)
+            self.graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(self.graph):
+                run()
+
+
 class IUTSystem(ISUSystem):
     def __init__(self, weights: str | Path | list[str | Path], space: str | Path, device: str = "cuda",
                  use_vlm: bool = True, garage_gate: str | Path | None = None,
@@ -343,6 +407,8 @@ class IUTSystem(ISUSystem):
             self._pool = ThreadPoolExecutor(1)  # 2 workers: no faster (s228)
             self._rpool = ThreadPoolExecutor(RESIZE_STRIPS)  # C24
         self.graph_nets = graph_nets and str(device).startswith("cuda")  # C17: classifiers replayed as CUDA graphs
+        self._trios = None  # C28: (b17 trio, b18 trio) graphs, made in set_prompt
+        self._p_suitcase = self._p_real = None  # C28: the classifiers' P(suitcase YES), the real gate's P (last image)
         # C19: with fast_load the state dicts are read straight onto the GPU (no CPU float copies; same values)
         self._map = device if self.fast_load else "cpu"
         self.space = json.loads(Path(space).read_text())
@@ -457,8 +523,20 @@ class IUTSystem(ISUSystem):
             import gc
             gc.collect()
             gc.freeze()  # C19: torch.cuda.graph's gc.collect per capture then skips every object already alive
+            if TRIO_GRAPHS and self.fast and len(self.nets) in (3, 6) and self._trios is None:
+                try:
+                    shape = (1, 3, INPUT_SIZE[1], INPUT_SIZE[0])
+                    heads = [len(v) for v in self.space.values()]
+                    t1 = _TrioGraph(self.nets[:3], shape, self.device, heads)
+                    self._trios = (t1, _TrioGraph(self.nets[3:], shape, self.device, heads, t1) if len(self.nets) == 6
+                                   else None)
+                except Exception as e:  # never fatal: C27's one graph per net below
+                    print(f"trio CUDA graphs off ({type(e).__name__}: {e})", flush=True)
+                    self._trios = None
+                    torch.cuda.synchronize()
             try:
-                self.nets = [_GraphNet(net, (1, 3, INPUT_SIZE[1], INPUT_SIZE[0])) for net in self.nets]
+                if self._trios is None:
+                    self.nets = [_GraphNet(net, (1, 3, INPUT_SIZE[1], INPUT_SIZE[0])) for net in self.nets]
             except Exception as e:  # never fatal: the plain nets give the same answers, only slower
                 print(f"CUDA graphs off ({type(e).__name__}: {e})", flush=True)
                 self.nets = [n.net if isinstance(n, _GraphNet) else n for n in self.nets]
@@ -503,6 +581,9 @@ class IUTSystem(ISUSystem):
         """The classifier's answers, whether the scene looks like a garage (the gate's probability >= threshold) and
         whether it looks like a real photo (the real gate's probability >= its threshold)."""
         rgb = self._resize_input(image if image.mode == "RGB" else image.convert("RGB"))
+        self._p_suitcase = self._p_real = None
+        if self._trios is not None:
+            return self._classify_trios(image, rgb)
         x = torch.from_numpy(rgb).permute(2, 0, 1)[None].to(self.device).float() / 255
         x = ((x - IMAGENET_MEAN.to(x.device)) / IMAGENET_STD.to(x.device)).clamp(-3, 3)
         probs, feats = None, []
@@ -521,6 +602,40 @@ class IUTSystem(ISUSystem):
             flat = torch.cat([torch.cat(feats), torch.cat([q[0] for q in probs])]).cpu()
             feats = list(flat[:768 * len(self.nets)].numpy().reshape(len(self.nets), 768))
             probs = [t[None] for t in torch.split(flat[768 * len(self.nets):], n)]
+        return self._gates(feats, probs)
+
+    def _classify_trios(self, image, rgb):
+        """C28: _classify with the trio graphs (same steps, same order; two GPU->CPU copies at most)."""
+        t1, t2 = self._trios
+        t1.x.copy_(torch.from_numpy(np.ascontiguousarray(rgb)).permute(2, 0, 1)[None])
+        t1.graph.replay()
+        if t2 is not None and self.real_gate_b17 is not None and image.size == RENDER_SIZE:
+            sure = self._b17_sure_flat(t1.flat.cpu())
+            if sure is not None:
+                return sure, False, False
+        last = t1
+        if t2 is not None:
+            t2.graph.replay()
+            last = t2
+        k = len(last.feats)
+        flat = last.flat.cpu()
+        feats = list(flat[:768 * k].numpy().reshape(k, 768))
+        probs = [t[None] for t in torch.split(flat[768 * k:], [len(v) for v in self.space.values()])]
+        return self._gates(feats, probs)
+
+    def _pick(self, k, p) -> str:
+        """C28: the most probable option the evaluator's prompt offers for feature k (C27: the most probable option,
+        dropped later if not offered; the same answer whenever the prompt offers every option, as the published one does)."""
+        opts = self.space[k]
+        voc = (self.vocabulary or {}).get(k)
+        order = np.argsort(-_np(p).astype(np.float64).reshape(-1), kind="stable")
+        if voc:
+            for i in order:
+                if normalize(opts[int(i)]) in voc:
+                    return opts[int(i)]
+        return opts[int(order[0])]
+
+    def _gates(self, feats, probs):
         garage = False
         if self.gate is not None:
             logit = float(np.concatenate(feats[:self.gate_members]) @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
@@ -528,8 +643,12 @@ class IUTSystem(ISUSystem):
         real = False
         if self.real_gate is not None:
             logit = float(np.concatenate(feats) @ np.asarray(self.real_gate["coef"])) + self.real_gate["intercept"]
-            real = 1 / (1 + np.exp(-logit)) >= self.real_gate["threshold"]
-        return {k: self.space[k][int(p.argmax(1))] for k, p in zip(self.space, probs)}, garage, real
+            self._p_real = 1 / (1 + np.exp(-logit))
+            real = self._p_real >= self.real_gate["threshold"]
+        if "suitcase" in self.space and "YES" in self.space["suitcase"]:
+            i = list(self.space).index("suitcase")
+            self._p_suitcase = float(_np(probs[i]).reshape(-1)[self.space["suitcase"].index("YES")]) / len(feats)
+        return {k: self._pick(k, p) for k, p in zip(self.space, probs)}, garage, real
 
     def _resize_input(self, image: Image.Image) -> np.ndarray:
         """The classifiers' bilinear resize to INPUT_SIZE. C24: for 960x540 and 1920x1080 in RESIZE_STRIPS row strips on
@@ -547,15 +666,17 @@ class IUTSystem(ISUSystem):
 
     def _b17_sure(self, probs, feats) -> dict[str, str] | None:
         """C14: the b17 three's answers if they alone are sure about an outdoor render, else None (run the rest)."""
-        n = [len(v) for v in self.space.values()]
         f3 = feats[:3]
         if not isinstance(f3[0], np.ndarray):
-            flat = torch.cat([torch.cat(f3), torch.cat([q[0] for q in probs])]).cpu()
-            f3 = flat[:768 * 3].numpy()
-            mean = [t.numpy() / 3 for t in torch.split(flat[768 * 3:], n)]
-        else:
-            f3 = np.concatenate(f3)
-            mean = [q[0].cpu().numpy() / 3 for q in probs]
+            return self._b17_sure_flat(torch.cat([torch.cat(f3), torch.cat([q[0] for q in probs])]).cpu())
+        return self._b17_sure_np(np.concatenate(f3), [q[0].cpu().numpy() / 3 for q in probs])
+
+    def _b17_sure_flat(self, flat) -> dict[str, str] | None:
+        """_b17_sure from the b17 three's [features, summed probabilities] on the CPU (C28: the trio graph's output)."""
+        n = [len(v) for v in self.space.values()]
+        return self._b17_sure_np(flat[:768 * 3].numpy(), [t.numpy() / 3 for t in torch.split(flat[768 * 3:], n)])
+
+    def _b17_sure_np(self, f3, mean) -> dict[str, str] | None:
         if self.gate is not None and self.gate_members == 3:
             logit = float(f3 @ np.asarray(self.gate["coef"])) + self.gate["intercept"]
             if 1 / (1 + np.exp(-logit)) >= self.gate["threshold"]:
@@ -563,7 +684,7 @@ class IUTSystem(ISUSystem):
         g = self.real_gate_b17
         if 1 / (1 + np.exp(-(float(f3 @ np.asarray(g["coef"])) + g["intercept"]))) >= g["threshold"]:
             return None
-        ans = {k: self.space[k][int(np.argmax(m))] for k, m in zip(self.space, mean)}
+        ans = {k: self._pick(k, m) for k, m in zip(self.space, mean)}
         for (k, _), m in zip(self.space.items(), mean):
             if k.endswith("_head_angle"):
                 continue  # not scored
@@ -699,6 +820,12 @@ class IUTSystem(ISUSystem):
         cache = vlm(input_ids=first["input_ids"][:, :n], attention_mask=first["attention_mask"][:, :n],
                     pixel_values=first["pixel_values"], image_grid_thw=first["image_grid_thw"],
                     position_ids=pos[features[0]][..., :n], use_cache=True, logits_to_keep=1).past_key_values
+        if BATCH_SUFFIX and all(plan["ones"][k] if plan is not None else bool(xs[k]["attention_mask"].all())
+                                for k in features):
+            try:
+                return self._batched_suffixes(vlm, answer_ids, xs, features, pos, n, cache)
+            except Exception:  # noqa: BLE001 - one pass per suffix below (C27)
+                cache.crop(n)
         out = {}
         for k in features:
             length = xs[k]["input_ids"].shape[1]
@@ -714,6 +841,28 @@ class IUTSystem(ISUSystem):
             out[k] = logits[a] - logits[b]  # C25: read back once for the group, not once per question
             cache.crop(n)
         return dict(zip(out, torch.stack(list(out.values())).tolist()))
+
+    def _batched_suffixes(self, vlm, answer_ids, xs, features, pos, n, cache) -> dict[str, float]:
+        """C28: every question's suffix in one pass on the shared prefix's cache: the suffixes side by side, each with
+        its own rope position ids, and a block mask so each token sees the prefix and the earlier tokens of its own
+        suffix only (what each separate pass sees); the logits of each suffix's last token."""
+        lens = [xs[k]["input_ids"].shape[1] - n for k in features]
+        total = sum(lens)
+        mask = torch.zeros(total, n + total, dtype=torch.bool, device=self.device)
+        mask[:, :n] = True
+        ends, s = [], 0
+        for m in lens:
+            mask[s:s + m, n + s:n + s + m] = torch.ones(m, m, dtype=torch.bool, device=self.device).tril()
+            s += m
+            ends.append(s - 1)
+        ids = torch.cat([xs[k]["input_ids"][:, n:] for k in features], 1)
+        position_ids = torch.cat([pos[k][..., n:] for k in features], -1)
+        logits = vlm(input_ids=ids, attention_mask=mask[None, None], position_ids=position_ids, past_key_values=cache,
+                     cache_position=torch.arange(n, n + total, device=self.device), use_cache=True,
+                     logits_to_keep=torch.tensor(ends, device=self.device)).logits[0].float()
+        out = torch.stack([logits[j, answer_ids[k][0]] - logits[j, answer_ids[k][1]] for j, k in enumerate(features)])
+        cache.crop(n)
+        return dict(zip(features, out.tolist()))
 
     @staticmethod
     def _prefix(xs, features, vlm):
@@ -827,14 +976,18 @@ class IUTSystem(ISUSystem):
         if self._pool is not None and self.vlm is not None and image.size != RENDER_SIZE:  # C20: a real photo for sure
             fut, mix = self._submit(image, {"driver_phone"} if self.phone_nets else set(), True)
         pred, garage, real = self._classify(image)
-        real = real or image.size != RENDER_SIZE  # real photos: any size but the renders', or the real gate
+        other_size = image.size != RENDER_SIZE
+        if other_size and not real and GATE_ROUTE is not None and self._p_real is not None and self._p_real < GATE_ROUTE:
+            other_size, fut, mix, rgb = False, None, None, None  # C28 option: a render at another size (inputs unused)
+        real = real or other_size  # real photos: any size but the renders', or the real gate
         if self._pool is not None and self.vlm is not None and fut is None and (real or garage):
             fut, mix = self._submit(image, {"driver_phone"} if self.phone_nets and real else set(), real)
         # The VLM helps on the garage scenes and hurts on the others (2026-10-31, driver_phone / driver_emotion right):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
         if real or garage:
-            if self.suit_nets:
+            if self.suit_nets and not (SUIT_SKIP_P and pred.get("suitcase") == "NO" and self._p_suitcase is not None
+                                       and self._p_suitcase < SUIT_SKIP_P):  # C28: pose unscored without a suitcase
                 pred["suitcase_pose"] = self._suitcase_pose(image)
             skip, p_happy = set(), None
             if self.phone_nets and real:  # real photos only; garage renders keep Qwen's phone
