@@ -1,4 +1,17 @@
-# Team update: Ishmam (updated 2026-11-26)
+# Team update: Ishmam (updated 2026-11-27)
+
+## Farhan (FYI, no tasks): Track A attacks outdoor scenes too; 1st on the board (2026-11-27)
+
+Nothing for you to do here.
+
+- **Why:** the organisers said the hidden set can include outdoor scenes; our translator only attacked garage scenes.
+- **What:** one `if` in `track_a/submission/translator.py`: the run-time perturbation now runs on every scene; the luma
+  correction stays garage-only. Garage outputs are unchanged. 41 outdoor renders: 40/41 flipped (renders alone 2-3).
+- **Official (kit `464414d`, pushed 23:32 BDT 26 Nov, replacing `30cfbec` before it was scored): 30/30, KID 0.1205,
+  FID 136.7, 20.7 s/scene.** Board simulation: rank 1, 0.944 vs team-36 0.941 and no-27 0.934 (close).
+- **Track B:** startup cuts (no warm-up, no phone/suitcase CUDA graphs) measured at <= 0.3 s on a whole run with identical
+  answers, so not pushed; we stay 4th of 4 perfect-accuracy teams on time (C28 is our scored entry).
+
 
 ## Farhan (FYI, no tasks): Track A uses your v2 generator (2026-11-26, afternoon)
 

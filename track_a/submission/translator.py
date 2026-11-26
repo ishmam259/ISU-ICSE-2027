@@ -123,9 +123,7 @@ class IUTTranslator(Translator):
             return image.convert("RGB")
         finally:
             self.cleanup(aux.get("stem"))
-        if str((aux.get("label") or {}).get("env", "")).upper() != ATTACK_ENV:
-            return out
-        if CORR_STAGE == "after":
+        if CORR_STAGE == "after" and str((aux.get("label") or {}).get("env", "")).upper() == ATTACK_ENV:
             try:
                 out = self.correct_after(out)
             except Exception as e:  # noqa: BLE001

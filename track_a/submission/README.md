@@ -515,7 +515,28 @@ loading (Qwen loads in 5.8 s); KID 0.125, FID 135.4, LBP 0.910, VGG 0.627, SSIM 
 real photo 0.648. Expected on L4: about 18-20 s/scene. Board simulation (96612fb's official metrics scaled by the held-out
 ratios): realism 0.848 against 0.842 for team-36's `26a95dd`, not dominated up to 27 s/scene, rank 1 (an estimate).
 
-### Clean shirts and refitted light and correction maps (2026-11-26, afternoon, kit `30cfbec`, push timed for 23:30 BDT)
+### Attack on every scene, not only garage scenes (2026-11-26, evening, kit `464414d`)
+
+The organisers said the hidden set can hold garage **or outdoor** scenes. `30cfbec` returned outdoor scenes before
+the perturbation (`env != ATTACK_ENV`), so they were almost never failures. Now only the luma correction (fitted on
+garage scenes) stays garage-only; the run-time perturbation runs on every scene. Garage scenes take the same code
+path as `30cfbec`, so their outputs are unchanged.
+
+41 outdoor renders (every 24th scene from 60 to 1029; 32 with passengers), Qwen re-asked on the outputs:
+
+| | bf16 | fp32 | s/scene (fast GPU) |
+|---|---|---|---|
+| renders as they are | 2/41 | 3/41 | - |
+| `464414d` | **40/41** | **40/41** | 6.0 |
+
+Scene structure unchanged by eye (8 checked). **Official (`464414d`, 30-59): 30/30, KID 0.1205, FID 136.7, LBP 0.925,
+20.7 s/scene** (96612fb: KID 0.140, FID 149.1, 18.0 s). Board simulation: rank 1 (0.944, team-36 0.941, no-27 0.934).
+
+Tried and dropped (fast GPU, 0-29 in-sample + the 41 outdoor scenes): the run-time check decoding without prompt
+lookup, margin 1.5 (`c10`): 120/120 robust, outdoor 40/41, KID 0.109, 10.9 s/scene; the same at margin 1.0
+(`c10b`): outdoor 41/41 but 117/120 robust on garage (scene 27), KID 0.107, 7.4 s/scene.
+
+### Clean shirts and refitted light and correction maps (2026-11-26, afternoon, kit `30cfbec`, pushed, replaced by `464414d` before scoring)
 
 Replaces `f40861d` before it was pushed. Same attack (`qwen_attack.py` unchanged: colour-only top-up from zero, eps 5,
 prompt lookup). Only the generator part changed (drafted by Farhan's line, `farhan/candidates_2026_11_26/track_a_v2/`):
