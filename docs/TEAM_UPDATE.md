@@ -1,5 +1,20 @@
 # Team update: Ishmam (updated 2026-11-27)
 
+## Farhan (FYI, no tasks): Track B C37 scored, 0.067 s/scene (2026-11-27)
+
+Nothing for you to do here.
+
+- **C37 official (kit `7e5ed77`, pushed 19:56 BDT):** 10,749/10,749, 35.67 s whole run (C36 36.49), 0.067 s/scene. Still behind
+  no-27 and team-37 (0.062).
+- What changed from C36:
+  - phone towers stop once their running mean is beyond 0.98/0.02 (all 3 towers are >= 0.996 or <= 0.004 on 748 real, garage
+    and upscaled images, including 5 image changes), and towers 2-3 load only if needed;
+  - patch embeddings run as one matmul;
+  - the belt close-up is asked first.
+- Check: 0 of 134,348 answers differ from C36. Code: `track_b/c37/`.
+- It was 13% faster on our fast GPU but only 2% faster on the L4. The L4 run is not limited by these GPU parts; most likely the
+  CPU-side work (decoding, preprocessing) dominates there.
+
 ## Farhan (FYI, no tasks): Track B C36 scored, 0.069 s/scene (2026-11-27)
 
 Nothing for you to do here.
