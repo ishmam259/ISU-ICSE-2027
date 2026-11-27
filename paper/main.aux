@@ -7,11 +7,11 @@
 \citation{sorokin2026isutest}
 \citation{bai2025qwen25vl}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Contributions.}{4}{section*.1}\protected@file@percent }
 \citation{chen2018metamorphic}
 \citation{tian2018deeptest}
 \citation{zhang2018deeproad}
 \citation{sorokin2026isutest}
-\@writefile{toc}{\contentsline {paragraph}{Contributions.}{4}{section*.1}\protected@file@percent }
 \citation{goodfellow2014gan}
 \citation{isola2017pix2pix}
 \citation{richter2022epe}
@@ -31,82 +31,82 @@
 \newlabel{sec:related}{{2}{5}{Related work}{section.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{Testing perception systems with generated inputs.}{5}{section*.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Sim-to-real translation.}{5}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Adversarial perturbations of vision models.}{5}{section*.4}\protected@file@percent }
 \citation{bai2025qwen25vl}
 \citation{zhu2025internvl3}
 \citation{sorokin2026isutest}
 \citation{liu2022convnext}
+\@writefile{toc}{\contentsline {paragraph}{Adversarial perturbations of vision models.}{6}{section*.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{In-cabin perception.}{6}{section*.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Methodology}{6}{section.3}\protected@file@percent }
 \newlabel{sec:method}{{3}{6}{Methodology}{section.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Data and the structure of the task}{6}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Scene \texttt  {sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator.}}{7}{figure.1}\protected@file@percent }
+\newlabel{fig:data}{{1}{7}{Scene \texttt {sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator}{figure.1}{}}
 \citation{kirillov2023sam}
 \citation{bai2025qwen25vl}
 \citation{heusel2017fid}
 \citation{binkowski2018kid}
 \citation{radford2021clip}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Scene \texttt  {sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator.}}{7}{figure.1}\protected@file@percent }
-\newlabel{fig:data}{{1}{7}{Scene \texttt {sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator}{figure.1}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Evaluation protocol}{8}{subsection.3.2}\protected@file@percent }
 \newlabel{sec:protocol}{{3.2}{8}{Evaluation protocol}{subsection.3.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{Official evaluator.}{8}{section*.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Held-out discipline.}{8}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Held-out discipline.}{9}{section*.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Validity.}{9}{section*.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Stand-in judges.}{9}{section*.9}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Track A generator}{9}{subsection.3.3}\protected@file@percent }
 \newlabel{sec:method-a}{{3.3}{9}{Track A generator}{subsection.3.3}{}}
-\@writefile{toc}{\contentsline {paragraph}{1. Label-aware appearance edits.}{9}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{1. Label-aware appearance edits (shirt edit in early versions only).}{9}{section*.10}\protected@file@percent }
 \citation{rombach2022ldm}
 \citation{zhang2023controlnet}
 \citation{richter2022epe}
 \@writefile{toc}{\contentsline {paragraph}{2. Distilled diffusion-plus-GAN student.}{10}{section*.11}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{3. Camera model.}{10}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{4. Belt guard.}{10}{section*.13}\protected@file@percent }
 \citation{madry2018pgd}
-\citation{moosavi2017universal}
+\@writefile{toc}{\contentsline {paragraph}{4. Belt guard.}{11}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{5. Bounded perturbation (garage scenes only).}{11}{section*.14}\protected@file@percent }
+\citation{moosavi2017universal}
 \citation{liu2022convnext}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Track B system}{12}{subsection.3.4}\protected@file@percent }
-\newlabel{sec:method-b}{{3.4}{12}{Track B system}{subsection.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Track B system}{14}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:method-b}{{3.4}{14}{Track B system}{subsection.3.4}{}}
 \citation{zhu2025internvl3}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic. $^{a}$A rebuild of v3c (56/60); the original run, scored with all 1,060 labels in the failure prompt, gave 0.917 (55/60).}}{14}{table.1}\protected@file@percent }
-\newlabel{tab:dev}{{1}{14}{Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic. $^{a}$A rebuild of v3c (56/60); the original run, scored with all 1,060 labels in the failure prompt, gave 0.917 (55/60)}{table.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{14}{section.4}\protected@file@percent }
-\newlabel{sec:results}{{4}{14}{Results}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Track A: development of the realism pipeline}{14}{subsection.4.1}\protected@file@percent }
-\newlabel{sec:results-a-dev}{{4.1}{14}{Track A: development of the realism pipeline}{subsection.4.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants.}}{15}{table.2}\protected@file@percent }
-\newlabel{tab:judges}{{2}{15}{Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants}{table.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Does the trick transfer to bigger VLMs?}{15}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Track A: official results}{15}{subsection.4.2}\protected@file@percent }
-\newlabel{sec:results-a}{{4.2}{15}{Track A: official results}{subsection.4.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). Failures are out of 30 scenes under the evaluator of the time. $^{b}$Scored under the organisers' stricter failure rule of 24 November (88/285 and 72/285 features failing); the earlier rows used the old rule and are not directly comparable. Dashes: not recorded in our logs.}}{16}{table.3}\protected@file@percent }
-\newlabel{tab:official}{{3}{16}{Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). Failures are out of 30 scenes under the evaluator of the time. $^{b}$Scored under the organisers' stricter failure rule of 24 November (88/285 and 72/285 features failing); the earlier rows used the old rule and are not directly comparable. Dashes: not recorded in our logs}{table.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Track B results. All use the 23 \texttt  {TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs); rows 4--5 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, and row 5 reuses the same images after repeated resubmissions.}}{18}{table.4}\protected@file@percent }
-\newlabel{tab:trackb}{{4}{18}{Track B results. All use the 23 \texttt {TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs); rows 4--5 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, and row 5 reuses the same images after repeated resubmissions}{table.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Track B}{18}{subsection.4.3}\protected@file@percent }
-\newlabel{sec:results-b}{{4.3}{18}{Track B}{subsection.4.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{19}{section.5}\protected@file@percent }
-\newlabel{sec:discussion}{{5}{19}{Discussion}{section.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{Realism and failure rate trade off.}{19}{section*.16}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What the 30/30 means.}{19}{section*.17}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Cost of failures in realism and time.}{20}{section*.18}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fitting on 30 photographs.}{20}{section*.19}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Track B.}{21}{section*.20}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{21}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Limitations}{22}{section.7}\protected@file@percent }
-\newlabel{sec:limitations}{{7}{22}{Limitations}{section.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Contribution}{24}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9}Code availability}{24}{section.9}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic. $^{a}$A rebuild of v3c (56/60); the original run, scored with all 1,060 labels in the failure prompt, gave 0.917 (55/60).}}{16}{table.1}\protected@file@percent }
+\newlabel{tab:dev}{{1}{16}{Development of the Track A generator on the 60 scored scenes with Qwen2.5-VL-3B. Dashes: not recorded. Components were partly fitted on these photographs, so realism is optimistic. $^{a}$A rebuild of v3c (56/60); the original run, scored with all 1,060 labels in the failure prompt, gave 0.917 (55/60)}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{16}{section.4}\protected@file@percent }
+\newlabel{sec:results}{{4}{16}{Results}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Track A: development of the realism pipeline}{16}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:results-a-dev}{{4.1}{16}{Track A: development of the realism pipeline}{subsection.4.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants.}}{17}{table.2}\protected@file@percent }
+\newlabel{tab:judges}{{2}{17}{Failures out of 60 on three sizes of Qwen2.5-VL for appearance-only variants}{table.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Does the trick transfer to bigger VLMs?}{17}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Track A: official results}{17}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:results-a}{{4.2}{17}{Track A: official results}{subsection.4.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). The last row is the final entry (colour-only top-up, clean shirts, refitted maps). Failures are out of 30 scenes under the evaluator of the time. $^{b}$Scored under the organisers' stricter failure rule of 24 November (for example 88/285 features failing for \texttt  {a09e68a} and 72/285 for \texttt  {529da88}); the earlier rows used the old rule and are not directly comparable. Dashes: not recorded in our logs.}}{18}{table.3}\protected@file@percent }
+\newlabel{tab:official}{{3}{18}{Official Track A results on the 30 withheld scenes (NVIDIA L4, time includes model loading). The last row is the final entry (colour-only top-up, clean shirts, refitted maps). Failures are out of 30 scenes under the evaluator of the time. $^{b}$Scored under the organisers' stricter failure rule of 24 November (for example 88/285 features failing for \texttt {a09e68a} and 72/285 for \texttt {529da88}); the earlier rows used the old rule and are not directly comparable. Dashes: not recorded in our logs}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Track B}{20}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:results-b}{{4.3}{20}{Track B}{subsection.4.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Track B results. All use the 23 \texttt  {TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs). Rows 4--8 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, with 100\% meaning 10,749 of 10,749 answers; rows 5--8 reuse the same images after repeated resubmissions. The time column changes from per-image latency to the whole run per scene, because the ranking changed to the latter.}}{22}{table.4}\protected@file@percent }
+\newlabel{tab:trackb}{{4}{22}{Track B results. All use the 23 \texttt {TRACK\_B\_FEATURES}. Rows 1--3 are on real photographs 0--29 (our runs). Rows 4--8 are on the 530 withheld images (30 real, 500 synthetic) as timed by the runner, with 100\% meaning 10,749 of 10,749 answers; rows 5--8 reuse the same images after repeated resubmissions. The time column changes from per-image latency to the whole run per scene, because the ranking changed to the latter}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion}{22}{section.5}\protected@file@percent }
+\newlabel{sec:discussion}{{5}{22}{Discussion}{section.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Realism and failure rate trade off.}{22}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What the 30/30 means.}{22}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cost of failures in realism and time.}{23}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fitting on 30 photographs.}{24}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Track B.}{24}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{25}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Limitations}{26}{section.7}\protected@file@percent }
+\newlabel{sec:limitations}{{7}{26}{Limitations}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Contribution}{28}{section.8}\protected@file@percent }
 \bibstyle{unsrt}
 \bibdata{references}
 \bibcite{sorokin2026isutest}{1}
 \bibcite{isuchallenge2026}{2}
 \bibcite{bai2025qwen25vl}{3}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Code availability}{29}{section.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conflict of interest}{29}{section.10}\protected@file@percent }
 \bibcite{chen2018metamorphic}{4}
 \bibcite{tian2018deeptest}{5}
 \bibcite{zhang2018deeproad}{6}
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conflict of interest}{25}{section.10}\protected@file@percent }
 \bibcite{goodfellow2014gan}{7}
 \bibcite{isola2017pix2pix}{8}
 \bibcite{richter2022epe}{9}
@@ -126,4 +126,4 @@
 \bibcite{liu2022convnext}{23}
 \bibcite{kirillov2023sam}{24}
 \bibcite{radford2021clip}{25}
-\gdef \@abspage@last{28}
+\gdef \@abspage@last{32}

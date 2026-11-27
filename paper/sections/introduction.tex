@@ -8,10 +8,10 @@ Our team, IUT\_event\_horizon, entered both tracks. This paper describes what we
 
 \paragraph{Contributions.}
 \begin{itemize}
-	\item A layered, appearance-only Track~A generator that combines a camera model fitted on real photographs, a distilled diffusion-plus-GAN student, label-aware shirt and light changes with copy-back of protected regions, and a texture-masked, bounded perturbation with a run-time check (Section~\ref{sec:method-a}).
+	\item A layered, appearance-only Track~A generator that combines a camera model fitted on real photographs, a distilled diffusion-plus-GAN student, label-aware shirt and light changes with copy-back of protected regions, and a texture-masked, colour-only perturbation that is verified at run time (Section~\ref{sec:method-a}).
 	\item An evaluation protocol that does not rely on the official structural score alone: a stricter in-house mask-based validity check, a panel of 19 VLMs from more than five model families as stand-ins for the unseen industrial system, and a held-out discipline that fits every learned component on scenes 0--29 only (Section~\ref{sec:protocol}).
-	\item Official results on 30 withheld scenes for ten successive Track~A variants, including negative results and the realism cost of each step (Section~\ref{sec:results-a}).
-	\item A Track~B system that combines a ConvNeXt ensemble with a small VLM for hard questions and reaches 99.98\% feature accuracy at 0.064~s per image (Sections~\ref{sec:method-b} and~\ref{sec:results-b}).
+	\item Official results on 30 withheld scenes for twelve successive Track~A variants, including negative results and the realism cost of each step (Section~\ref{sec:results-a}).
+	\item A Track~B system that combines a ConvNeXt ensemble, fine-tuned vision towers and a small VLM for hard questions, correct on all scored answers of the withheld set in its final official runs, at 0.069~s per scene including start-up (Sections~\ref{sec:method-b} and~\ref{sec:results-b}).
 \end{itemize}
 
 The paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:method} describes the data, protocol and systems, Section~\ref{sec:results} the results, and Sections~\ref{sec:discussion}--\ref{sec:limitations} discuss, conclude and state limitations.
