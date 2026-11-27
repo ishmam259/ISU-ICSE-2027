@@ -1,1 +1,0 @@
-| E1.7-7b | 2026-10-14 | Farhan | V1.7_proxy-edits (nasreenakhter229/isu-v17-proxy-edits) | Third-VLM proxy pilot, Qwen/Qwen2.5-VL-7B-Instruct 4-bit | – | – | v10_fabric_0.4 30/60, v11_right_cool_0.35 36/60, camera_v2 36/60 (7B) | – | – | – | – | 1.77 GPU-h/120 answers | drop (cost) | <fill in> |

@@ -1,1 +1,0 @@
-| E1.9-v3e-noise50 v3e_noise50 | 2026-10-17 | Farhan | V1.9_v3e-noise50-check (farhantahsinkhan/isu-v3e-noise50-t1) | v3e_noise50 vs v3d_div, T1 on the 60 | fallback 0%; SAM ≤0.10 0%, 1 imgs > ref+0.10 | 56 (55) | 51/60 (ref 51); conf D+ 2 D− 3 net -1, genuine 1 | 119.8 | 0.1090 | – | 0.0999 official / 0.1006 fixed60 | 0.05 s/img | drop | <fill in> |

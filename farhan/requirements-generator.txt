@@ -1,4 +1,0 @@
-# Pinned libraries for every image generator (PLAN V1 entry condition 6). Same versions locally and on Kaggle, so
-# JPEG/blur/RNG produce identical bytes. Check with: python Scripts/repro_check.py
-pillow==12.3.0
-numpy==2.5.2

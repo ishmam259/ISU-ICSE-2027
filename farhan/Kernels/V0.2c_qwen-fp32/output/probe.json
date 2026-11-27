@@ -1,1 +1,0 @@
-{"seconds": 14.33990337199998, "pred": {"driver_safety_belt": "YES", "suitcase": "NO"}, "raw": "```json\n{\n  \"driver_safety_belt\": [\"YES\"],\n  \"suitcase\": [\"NO\"]\n}\n```"}

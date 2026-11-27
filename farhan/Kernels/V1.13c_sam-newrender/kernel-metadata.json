@@ -1,3 +1,0 @@
-{"id": "farhantahsinkhan/isu-e113c-sam-newrender", "title": "isu-e113c-sam-newrender", "code_file": "sam_newrender.py",
- "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": true,
- "dataset_sources": ["farhantahsinkhan/isu-sam-newrender-0-29"], "competition_sources": [], "kernel_sources": []}
