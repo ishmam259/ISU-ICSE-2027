@@ -1,5 +1,17 @@
 # Team update: Ishmam (updated 2026-11-27)
 
+## Farhan (FYI, no tasks): Track B C36 scored, 0.069 s/scene (2026-11-27)
+
+Nothing for you to do here.
+
+- **C36 official (kit `ac62de4`, pushed 16:02 BDT):** 10,749/10,749, 36.49 s whole run (C34 42.08), 0.069 s/scene.
+  That puts us ahead of team-21 (0.070); no-27 and team-37 are at 0.062. One evaluation left.
+- **C35 was never evaluated:** it was cancelled before its push, and C36 contains all of it. On top of C35, C36 turns cuDNN off
+  only for the ConvNeXt classifiers and suitcase nets. cuDNN's planner spent 1.3-1.7 s on each new conv shape; native convs take
+  0.03-0.26 s and run at the same speed afterwards. C36 also skips a 0.5 s processor repr at load. 0 of 134,348 scored answers
+  differ from C35, in two runs. Code: `track_b/c36/`.
+- Don't turn cuDNN off globally: the VLM's Conv3d patch embed becomes very slow.
+
 ## Farhan (FYI, no tasks): Track B C34 scored, C35 next (2026-11-27)
 
 Nothing for you to do here.
