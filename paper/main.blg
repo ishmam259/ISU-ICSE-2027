@@ -1,46 +1,56 @@
 This is BibTeX, Version 0.99d (TeX Live 2025/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
-The style file: unsrt.bst
+The style file: IEEEtran.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: references.bib
+-- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
+-- http://www.michaelshell.org/tex/ieeetran/bibtex/
+-- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
+
+Done.
 You've used 25 entries,
-            1791 wiz_defined-function locations,
-            548 strings with 7575 characters,
-and the built_in function-call counts, 4577 in all, are:
-= -- 300
-> -- 271
-< -- 0
-+ -- 99
+            4087 wiz_defined-function locations,
+            925 strings with 11307 characters,
+and the built_in function-call counts, 12055 in all, are:
+= -- 834
+> -- 312
+< -- 2
++ -- 149
 - -- 74
-* -- 202
-:= -- 750
-add.period$ -- 75
+* -- 534
+:= -- 1924
+add.period$ -- 50
 call.type$ -- 25
-change.case$ -- 25
+change.case$ -- 26
 chr.to.int$ -- 0
 cite$ -- 25
-duplicate$ -- 269
-empty$ -- 554
-format.name$ -- 74
-if$ -- 1051
+duplicate$ -- 1027
+empty$ -- 1329
+format.name$ -- 98
+if$ -- 2802
 int.to.chr$ -- 0
 int.to.str$ -- 25
-missing$ -- 24
-newline$ -- 128
+missing$ -- 223
+newline$ -- 98
 num.names$ -- 24
-pop$ -- 148
+pop$ -- 627
 preamble$ -- 1
 purify$ -- 0
-quote$ -- 0
-skip$ -- 86
+quote$ -- 2
+skip$ -- 953
 stack$ -- 0
-substring$ -- 0
-swap$ -- 43
-text.length$ -- 0
+substring$ -- 27
+swap$ -- 557
+text.length$ -- 2
 text.prefix$ -- 0
-top$ -- 0
-type$ -- 0
+top$ -- 5
+type$ -- 25
 warning$ -- 0
 while$ -- 24
 width$ -- 27
-write$ -- 253
+write$ -- 224

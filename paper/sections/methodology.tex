@@ -5,26 +5,26 @@
 
 The base set has 1,060 simulated scenes with a 42-feature label each (Fig.~\ref{fig:data}). Scenes 0--59 are special: they have a real photograph (1920$\times$1080), and they are the only scenes that the Track~A evaluator executes. Our analysis of them showed that they differ systematically from the other 1,000 scenes: all 60 are set in a garage, none has a passenger, they contain only three real drivers, and they use four fixed lighting settings; 27 have a suitcase on the rear seat and 45 a baby seat. Compared with the renders, the real photographs are about 2.7$\times$ more saturated, warmer, have lifted blacks and blown-out windows, are smoother and show more fisheye distortion. The real camera auto-exposes, so the mean brightness of all real photographs lies in a narrow band (88--98 of 255) whatever the render's exposure label says; a camera model must therefore normalise brightness from the image rather than from the label. A black seat belt on a black shirt is almost invisible in the real photographs but clear in the render, which makes shirt colour a strong lever.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 	\centering
-	\begin{minipage}{0.32\textwidth}\centering
+	\begin{minipage}{0.31\textwidth}\centering
 		\includegraphics[width=\linewidth]{images/images/sample_00000_sim.png}\\[-2pt]{\small (a) simulated render}
 	\end{minipage}\hfill
-	\begin{minipage}{0.32\textwidth}\centering
+	\begin{minipage}{0.31\textwidth}\centering
 		\includegraphics[width=\linewidth]{images/real/sample_00000_real.jpg}\\[-2pt]{\small (b) real photograph}
 	\end{minipage}\hfill
-	\begin{minipage}{0.32\textwidth}\centering
+	\begin{minipage}{0.31\textwidth}\centering
 		\includegraphics[width=\linewidth]{images/instance_seg/sample_00000_instance_seg.png}\\[-2pt]{\small (c) instance segmentation}
 	\end{minipage}\\[4pt]
-	\begin{minipage}{0.32\textwidth}\centering
+	\begin{minipage}{0.31\textwidth}\centering
 		\includegraphics[width=\linewidth]{images/canny/sample_00000_canny.png}\\[-2pt]{\small (d) Canny edges}
 	\end{minipage}\hspace{0.03\textwidth}
-	\begin{minipage}{0.32\textwidth}\centering
+	\begin{minipage}{0.31\textwidth}\centering
 		\includegraphics[width=\linewidth]{images/depth/png/sample_00000_depth.png}\\[-2pt]{\small (e) depth}
 	\end{minipage}
 	\caption{Scene \texttt{sample\_00000}: the simulated render, the organisers' real reconstruction, and the auxiliary channels available to a Track~A generator.}
 	\label{fig:data}
-\end{figure}
+\end{figure*}
 
 Which features may change was clarified by the organisers on 3 October 2026. Twenty features must keep their value: driver phone and belt, co-driver presence, head angle and belt, rear-seat presence, head angles and belts, phone, cola bottle and cola can on the co-driver seat, suitcase presence, location and pose, baby seat and its orientation, and baby. Everything else may change, including clothing and shirt colour, emotion, gender, environment and lighting. The Track~A evaluator scores a subset of these (names containing \texttt{color}, \texttt{emotion}, \texttt{gender}, \texttt{env} or \texttt{light} and numeric values are skipped), so only 11--14 features per paired scene are scored. On our 60 scenes the three passenger-presence answers are always NO; a VLM that reads a baby seat or suitcase as a person therefore fails.
 
