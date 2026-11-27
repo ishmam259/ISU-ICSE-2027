@@ -379,7 +379,17 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
-**C34: no Qwen3-VL-4B (2026-11-27, kit `8cf95c7`, push timed for 10:05 BDT).** Our official runs spend about 4 s per GB of
+**C35: faster loading and outdoor renders (2026-11-27, kit `9977826`, push timed for 15:50 BDT).** Built from the
+code in `c35/` (written with Antigravity in `farhan/track_b_c33/`, copied here unchanged): the 12 `.pt` specialists
+repacked as two safetensors files (`repack_specialists.py`, sha256-checked sources), a one-net outdoor fast path
+(b18 s0 alone when `cascade_gate_b18_s0.json` is sure, else all six), no warm-up and no phone/suitcase CUDA graphs,
+and the 2B packed `8lm` (language-layer matrices per-row int8, vision tower, norms, embeddings and head exact 12-bit;
+int8 everywhere broke the belt on clean real 22 and 24 and was dropped). Fast-GPU s310 sets, two runs: 0 scored
+answers differ from C34 in 134,348 (13k unscored answers on empty-label features differ); load 7.5 -> 4.0 s,
+outdoor renders 7.9 -> 4.3 ms, first real photos 179 -> 236 ms (no warm-up). All 14 submitted files byte-identical
+to the tested build.
+
+**C34: no Qwen3-VL-4B (2026-11-27, kit `8cf95c7`; official: 10,749/10,749, whole run 42.08 s = 0.079 s/scene, predict 27.44 s, start-up 14.6 s, was 29-43 s; 4th).** Our official runs spend about 4 s per GB of
 weights before the first scene (4.1 GB: 15 s, 8.3 GB: 34 s, 10.6 GB: 30-49 s), the teams ahead of us 8-12 s in all. After
 C32c the 4B answered only the real-photo seat belt, so the 2B (already answering gender and emotion there) takes the belt
 too, alone, threshold 0.1875 on its margin (`NO_MAIN_VLM`, `BELT_THRESHOLD_2B`; belt mix off); the image holds the 2B

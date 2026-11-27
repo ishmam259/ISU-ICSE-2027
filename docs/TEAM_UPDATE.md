@@ -1,5 +1,14 @@
 # Team update: Ishmam (updated 2026-11-27)
 
+## Farhan (FYI, no tasks): Track B C34 scored, C35 next (2026-11-27)
+
+Nothing for you to do here.
+
+- **C34 official:** 10,749/10,749, 42.08 s whole run (was 68.7 s at best); still 4th (team-21 37.0, team-37 33.4, no-27 32.9).
+- **C35 (kit `9977826`, push 15:50 BDT, our 2nd of 3 remaining evaluations):** safetensors weights, one-net outdoor path,
+  no warm-up, 2B language layers in int8. 0 scored answers differ from C34 in 134k on the fast GPU. Code in `track_b/c35/`
+  (copied from `farhan/track_b_c33/`, which stays untracked and untouched).
+
 ## Farhan (FYI, no tasks): Track B C34, no Qwen3-VL-4B (2026-11-27)
 
 Nothing for you to do here.
