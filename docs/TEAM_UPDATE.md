@@ -1,5 +1,16 @@
 # Team update: Ishmam (updated 2026-11-27)
 
+## Farhan (FYI, no tasks): Track B C34, no Qwen3-VL-4B (2026-11-27)
+
+Nothing for you to do here.
+
+- **Why:** rank 2 needs a whole run under 33.4 s; ours is 68.7 s at best, mostly start-up (about 4 s per GB of weights).
+- **What:** the 4B only answered the real-photo belt after C32c; the 2B answers it alone now (threshold 0.1875), so the
+  image drops 5.7 GB. C32c (kit `eebbacd`) was not pushed: we have 3 evaluations left before the deadline.
+- **Checks (30-59 never used):** belt on real 0-29 x 14 changes: 2B alone 3 errors vs 5 for the old mix, 0 on clean
+  photos; full s310 sets 1 error in 106k (C28: 2). Real photos 215 -> 179 ms.
+- **Kit `8cf95c7`**, push timed for 10:05 BDT 27 Nov. `farhan/track_b_c33/` (untracked, not mine) is left as it is.
+
 ## Farhan (FYI, no tasks): Track B C32c, garage renders without the VLM (2026-11-27)
 
 Nothing for you to do here.

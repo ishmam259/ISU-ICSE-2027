@@ -176,6 +176,18 @@ GARAGE_PHONE_ONLY = True
 SUIT_GRAPHS = True
 PHONE_GRAPHS = True
 WARM_UP = True
+# C33 (2026-11-27), exact: (1) the phone-tower stop is checked after every tower but the last, with the towers still to
+# come each allowed any P in [0, 1]; on garage renders (GARAGE_PHONE_ONLY) P(happy) is thrown away, so there only
+# P(phone) must be settled (after one tower a sum below 3 * 0.7 - 2 = 0.1 already fixes NO). A phone=YES answer can
+# never be settled early (2 towers sum to at most 2.0 < 2.1). (2) The warm-up skips the 4B render-size pass, which no
+# timed call takes when garage renders skip the VLM.
+PHONE_BOUND_ANY = True
+WARM_SKIP_RENDER_VLM = True
+# C34 (2026-11-27): no 4B. After C32c the 4B answers only the real-photo belt (garage renders skip the VLM, the phone
+# towers answer phone, the 2B gender and emotion), so the 2B takes the belt too, alone, with BELT_THRESHOLD_2B on its
+# margin (belt_mix off); start-up reads 5.85 GB less. The 2B is loaded once and serves both backends.
+NO_MAIN_VLM = True
+BELT_THRESHOLD_2B = 0.1875  # middle of the clean gap on real 0-29 (not belted <= -0.38, belted >= +0.75); 3 errors in 420 changed photos (C28 mix: 5)
 
 
 def _parent(k: str) -> str | None:
@@ -272,23 +284,24 @@ class _PhoneGraphs:
                     y = net(self.x)
                 self.graphs.append((g, y))
 
-    def __call__(self, x):
+    def __call__(self, x, phone_only: bool = False):
         self.x.copy_(x)
         out = []
+        k = len(self.graphs)
         for i, (g, y) in enumerate(self.graphs):
             g.replay()
             out.append(y.float().softmax(-1)[0, :, 1])
-            if PHONE_BOUND and i == len(self.graphs) - 2 and _phone_settled(sum(out).cpu(), len(self.graphs)):
-                break  # C30 (B4): the last tower cannot change either decision
+            if PHONE_BOUND and i < k - 1 and (PHONE_BOUND_ANY or i == k - 2) and                     _phone_settled(sum(out).cpu(), k, k - 1 - i, phone_only):
+                break  # C30 (B4) / C33: the towers still to come cannot change the decisions used
         return out
 
 
-def _phone_settled(s, k: int) -> bool:
-    """Whether one more tower (P in [0, 1]) cannot move the k-tower means of P(phone) and P(happy) across their
-    thresholds (with a 1e-4 margin for rounding)."""
+def _phone_settled(s, k: int, left: int = 1, phone_only: bool = False) -> bool:
+    """Whether `left` more towers (each P in [0, 1]) cannot move the k-tower means of P(phone) and (unless
+    phone_only) P(happy) across their thresholds (with a 1e-4 margin for rounding)."""
     def fixed(v, thr):
-        return v > k * thr + 1e-4 or v + 1 < k * thr - 1e-4
-    return fixed(float(s[0]), PHONE_THRESHOLD) and fixed(float(s[1]), EMOTION_HAPPY_THRESHOLD)
+        return v > k * thr + 1e-4 or v + left < k * thr - 1e-4
+    return fixed(float(s[0]), PHONE_THRESHOLD) and (phone_only or fixed(float(s[1]), EMOTION_HAPPY_THRESHOLD))
 
 
 class _SuitGraphs:
@@ -490,7 +503,7 @@ class IUTSystem(ISUSystem):
         self.vlm = self.processor = None
         if use_vlm:
             if packed:  # C18: chunked, vocabulary-cut weights (iut_loader.py), cached chunks first
-                self.processor = AutoProcessor.from_pretrained(packed["main"])
+                self.processor = AutoProcessor.from_pretrained(packed["real" if NO_MAIN_VLM else "main"])
                 self.vlm, rows, _ = self._packed["main"]
             else:
                 self.processor = AutoProcessor.from_pretrained(VLM_NAME, revision=VLM_REVISION)
@@ -503,7 +516,7 @@ class IUTSystem(ISUSystem):
             if rows is not None:
                 self.answer_ids = {k: [rows[i] for i in v] for k, v in self.answer_ids.items()}
         self.backends = {"main": (self.vlm, self.processor, getattr(self, "answer_ids", None))}
-        self.belt_mix = belt_mix  # C13: on real photos the belt margin is BELT_MIX's mix of the 4B and 2B margins
+        self.belt_mix = belt_mix and not NO_MAIN_VLM  # C13: on real photos the belt margin is BELT_MIX's mix of the 4B and 2B margins
         if use_vlm and real_vlm:  # C12: the small VLM for REAL_VLM_FEATURES on real photos
             if packed:
                 proc = AutoProcessor.from_pretrained(packed["real"])
@@ -522,8 +535,15 @@ class IUTSystem(ISUSystem):
     def _load_packed(self) -> None:
         """C18: build the packed VLMs on the GPU and fill them, cached chunks first (iut_loader)."""
         packed, device, real_vlm, cached_own = self._vlm_args
-        self._packed = {k: build_packed_vlm(packed[k], device) for k in (("main", "real") if real_vlm else ("main",))}
-        self.residency = fill_packed([(m, c) for m, _, c in self._packed.values()])
+        if NO_MAIN_VLM:  # C34: the 2B only, as both backends
+            assert real_vlm and BELT_THRESHOLD_2B is not None
+            self._packed = {"real": build_packed_vlm(packed["real"], device)}
+            self.residency = fill_packed([(m, c) for m, _, c in self._packed.values()])
+            self._packed["main"] = self._packed["real"]
+            QUESTIONS["driver_safety_belt"] = QUESTIONS["driver_safety_belt"][:2] + (BELT_THRESHOLD_2B,)
+        else:
+            self._packed = {k: build_packed_vlm(packed[k], device) for k in (("main", "real") if real_vlm else ("main",))}
+            self.residency = fill_packed([(m, c) for m, _, c in self._packed.values()])
         if self.residency:  # one line for the run log: how much of the weights the page cache already held
             import sys
             cached = sum(self.residency.values()) / len(self.residency)
@@ -600,7 +620,7 @@ class IUTSystem(ISUSystem):
             for _ in range(1):  # C16: one pass is enough (s127: first timed calls at steady-state speed)
                 self.predict(render)
                 self.predict(photo)
-                if self.vlm is not None:
+                if self.vlm is not None and not (WARM_SKIP_RENDER_VLM and GARAGE_PHONE_ONLY):
                     self._ask_vlm(render)
                     if self.suit_nets:
                         self._suitcase_pose(render)
@@ -760,8 +780,9 @@ class IUTSystem(ISUSystem):
         return torch.from_numpy(rgb.copy()).permute(2, 0, 1)[None]
 
     @torch.inference_mode()
-    def _phone(self, image: Image.Image, rgb=None) -> tuple[str, float]:
-        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD, and their averaged P(happy)."""
+    def _phone(self, image: Image.Image, rgb=None, phone_only: bool = False) -> tuple[str, float]:
+        """The phone specialists' averaged P(phone) against PHONE_THRESHOLD, and their averaged P(happy) (not valid
+        when phone_only stopped the towers early: the caller throws it away)."""
         if rgb is not None:
             try:
                 rgb = rgb.result()
@@ -769,7 +790,7 @@ class IUTSystem(ISUSystem):
                 rgb = None
         x = (self._phone_rgb(image) if rgb is None else rgb).to(self.device).float() / 255
         x = ((x - 0.5) / 0.5).half()
-        outs = self._phone_graphs(x) if self._phone_graphs is not None else             [net(x).float().softmax(-1)[0, :, 1] for net in self.phone_nets]
+        outs = self._phone_graphs(x, phone_only) if self._phone_graphs is not None else             [net(x).float().softmax(-1)[0, :, 1] for net in self.phone_nets]
         p = sum(outs).cpu()
         if len(outs) < len(self.phone_nets):  # C30 (B4): stopped early; the decisions are those of the full mean
             k = len(self.phone_nets)
@@ -1051,7 +1072,7 @@ class IUTSystem(ISUSystem):
         # garage renders 0-29 VLM 29/30, 30/30 vs classifier 16/30, 26/30; real photos 0-29 VLM 29/30, 26/30; renders
         # 60-1029 (1,000 with 0-29) VLM 98.2%, 84.4% vs classifier 100%, 100%.
         if garage and not real and GARAGE_PHONE_ONLY and self.phone_nets:
-            pred["driver_phone"], _ = self._phone(image)
+            pred["driver_phone"], _ = self._phone(image, phone_only=True)
         elif real or garage:
             if self.suit_nets and not (SUIT_SKIP_P and pred.get("suitcase") == "NO" and self._p_suitcase is not None
                                        and self._p_suitcase < SUIT_SKIP_P):  # C28: pose unscored without a suitcase

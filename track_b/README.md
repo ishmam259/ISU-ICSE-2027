@@ -379,7 +379,17 @@ as C12 on real 0-29 (478/478), garage (478/478) and renders 60-1029 (20,090/20,0
 Real photo 0.324 -> 0.360 s (the 2B belt pass runs only for unsure belts); garage and renders unchanged. Caveat: the
 weights and window were chosen on the same 30 real photos, so the robustness gain is optimistic.
 
-**C32c: garage renders without the VLM (2026-11-27, kit `eebbacd`, push timed for 10:05 BDT).** The tie-break is the
+**C34: no Qwen3-VL-4B (2026-11-27, kit `8cf95c7`, push timed for 10:05 BDT).** Our official runs spend about 4 s per GB of
+weights before the first scene (4.1 GB: 15 s, 8.3 GB: 34 s, 10.6 GB: 30-49 s), the teams ahead of us 8-12 s in all. After
+C32c the 4B answered only the real-photo seat belt, so the 2B (already answering gender and emotion there) takes the belt
+too, alone, threshold 0.1875 on its margin (`NO_MAIN_VLM`, `BELT_THRESHOLD_2B`; belt mix off); the image holds the 2B
+only (5.7 GB less). s34, belt margins on real 0-29 under 14 image changes (420 photos): 2B alone 3 errors, the C28 mix
+5, 4B alone 13; clean photos: 0 for each (2B: belted >= +0.75, not belted <= -0.38). s310: 1 error in 106k (C28: 2,
+belt, real + noise5); real photos 215 -> 179 ms. Also C33 (exact, 0 answers differ from C32c): the phone towers stop as
+soon as the towers left cannot change the answer (garage renders: P(phone) only), and the warm-up skips the 4B render
+pass. Risk: on clean real photos the 2B's closest not-belted margin is 0.57 below the threshold.
+
+**C32c: garage renders without the VLM (2026-11-27, kit `eebbacd`, not pushed: superseded by C34).** The tie-break is the
 whole run's s/scene, start-up included. Timing study first (fast GPU, s310 sets): no warm-up, no phone/suitcase CUDA
 graphs, or both change a 530-scene run by <= 0.3 s with identical answers, so start-up stays as in C28. Then garage
 renders: C32b (classifiers only) missed `driver_phone` on 14 of 30 garage renders 0-29 in every set, nothing else;
