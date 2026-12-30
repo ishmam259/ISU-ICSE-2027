@@ -1,16 +1,18 @@
 PAPER 19 (TRACK A): ANSWERS TO THE 11 TEAM CONCERNS
 ===================================================
 
-Prepared 29 December 2026 in reply to ISU_concerns.pdf. Nothing in the paper or the repository
-has been changed. "Edit N" refers to paper19_proposed_edits.md.
+Prepared 29 December 2026 in reply to ISU_concerns.pdf. Updated 30 December with the results of
+experiments A, B and D (paper19_experiments_ABD.md). Nothing in the paper has been changed.
+"Edit N" refers to paper19_proposed_edits.md.
 
 
 SUMMARY
 -------
 
-- 1. Final system on other VLMs: Result of the check: Not tested. A later 8-VLM test also
-  exists, still without S6; What is left: Approve Experiment A
-- 2. JPEG and resizing: Result of the check: Not tested; What is left: Approve Experiment B
+- 1. Final system on other VLMs: Result of the check: Now tested: the failures caused by S6 do
+  not carry over to 18 other VLMs; What is left: Use the result (edit 11)
+- 2. JPEG and resizing: Result of the check: Now tested: they survive JPEG 95 and 75% resizing,
+  and are gone at JPEG 70; What is left: Use the result (edit 12)
 - 3. 15 versions, 9 shown: Result of the check: All 15 confirmed on the official leaderboard;
   What is left: Nothing
 - 4. 17 questions, 380, 285: Result of the check: All confirmed; What is left: Nothing
@@ -20,8 +22,8 @@ SUMMARY
   What is left: Nothing
 - 7. Formula and pseudocode: Result of the check: Correct, with four details to add; What is
   left: Space in the paper
-- 8. Validity check: Result of the check: All numbers confirmed; What is left: Approve
-  Experiment D
+- 8. Validity check: Result of the check: All numbers confirmed; the final version has 41
+  flagged scenes instead of 74; What is left: Use the result (edit 6)
 - 9. Weights and code: Result of the check: Licence condition found; What is left: Team decision
 - 10. Two ASE papers: Result of the check: Authors and venues confirmed; both claims supported;
   What is left: Nothing
@@ -32,8 +34,21 @@ scenes, including the withheld ones (concern 1), and the paper and the records d
 ran the 19-VLM tests (concern 11).
 
 
-1. THE FINAL SYSTEM WAS NEVER TESTED ON OTHER VLMS
---------------------------------------------------
+1. THE FINAL SYSTEM ON OTHER VLMS
+---------------------------------
+
+New result (experiment A, 30 December): we tested the final system on scenes 0-29 with 19 VLMs,
+under the stricter rule.
+
+- Qwen2.5-VL 3B (the VLM S6 targets): Untouched render: 10 of 30; Translator only: 12 of 30;
+  Final version: 30 of 30
+- 18 other VLMs together: Untouched render: 192 of 540; Translator only: 223 of 540; Final
+  version: 230 of 540
+
+S6 adds 1.3 percentage points on the other VLMs (95% interval -1.3 to +3.7), so it has no clear
+effect there. The paper should say this openly (edit 11).
+
+About the older study in the submitted paper:
 
 - Confirmed: the 19-VLM study used a build called v3e_div, first made on 14-15 October. 22
   October is the date on which the results were re-scored on scenes 0-29 only, not the date of
@@ -44,23 +59,25 @@ ran the 19-VLM tests (concern 11).
   This was still before the final fine-tuning and S6. In total, 164 of 240 cases failed, against
   168 for the renders. The largest increase was on the reference VLM (27 scenes against 24); on
   the other seven, changes ranged from -4 to +2.
-- Text if we do not run Experiment A: "This study used an early translator (mid-October, before
-  the final training and without S6), re-scored on scenes 0-29. We have not tested the final
-  system on other VLMs."
 - New problem: Sec. IV says that dark shirts raised Llama's belt errors "from 8 to 14-16". These
   counts are out of all 60 scenes, including 30-59. On scenes 0-29, Llama failed less often with
   our images (13 scenes) than with the renders (20). I suggest removing the sentence.
-- Still needed: Experiment A. The scoring script for the other VLMs still exists.
 
 
 2. DO THE FAILURES SURVIVE JPEG OR RESIZING?
 --------------------------------------------
 
-- Confirmed: there is no such test of the final system.
-- Text if we do not run Experiment B: "We did not test whether the failures survive JPEG
-  recompression or resizing."
-- Note: the JPEG result on plain renders shows that the VLM is sensitive. It does not show what
-  happens to our failures.
+New result (experiment B, 30 December): failing scenes of 30, Qwen2.5-VL 3B, stricter rule.
+
+- None: Final version: 30; Translator only: 12
+- JPEG quality 95: Final version: 28; Translator only: 11
+- JPEG quality 85: Final version: 22; Translator only: 11
+- JPEG quality 70: Final version: 10; Translator only: 11
+- Resized to 75% and back: Final version: 30; Translator only: 9
+- Resized to 50% and back: Final version: 21; Translator only: 12
+
+The failures survive light changes, weaken at JPEG 85 and 50% resizing, and at JPEG 70 the
+effect of S6 is gone.
 
 
 3. FIFTEEN VERSIONS CLAIMED, NINE SHOWN
@@ -160,7 +177,8 @@ models a different file name.
 Your description matches the code. Add these four details:
 
 1. The limit of 5 applies before the brightness part is removed. The final change can therefore
-   reach 7/255 in red, 4/255 in green and 9/255 in blue (edit 1).
+   reach 7/255 in red, 4/255 in green and 9/255 in blue (edit 1). On 130 scenes, the largest
+   changes were exactly these.
 2. The first check can end the search. If the VLM already answers YES to a feature labelled NO,
    with a margin above 1, the translated image is returned unchanged. If the margin is 1 or
    less, the steps start from that answer.
@@ -187,7 +205,9 @@ All numbers match Farhan's calibration log:
 - The AUC uses the edge score only, not the contrast score.
 - The count of 74 of 1,000 is from the 31 October build without S6.
 
-Still needed: Experiment D for a count on the final version.
+New result (experiment D, 30 December): the final version without S6 has 41 flagged scenes of
+1,000. On 130 scenes, the same 7 are flagged with and without S6. S6 was not run on all 1,000
+scenes.
 
 
 9. PUBLISH THE WEIGHTS AND THE MISSING CODE
@@ -249,7 +269,8 @@ I found no page numbers for either paper.
 DECISIONS NEEDED
 ----------------
 
-1. Experiments: run A, B and D? I recommend all three.
+1. Experiments: A, B and D are done. Is experiment C (S6 without the translator) wanted? It is
+   optional.
 2. Scenes 30-59: state their early use openly, in the same words in both papers?
 3. Repository: publish the weights, the validity check and the 19-VLM code?
 4. Authors: the final order for both papers, Rafsan's role, and who is credited with the 19-VLM
